@@ -45,7 +45,7 @@ SCRIPTS_KEEP = {
     "backfill_nonpositive_retry.py", "backfill_sp500_breadth.py",
     "backfill_tencent_paged.py", "backfill_tencent_windows.py",
     "backfill_timing_data.py", "biao-ctl.sh", "breadth_data.py",
-    "build_module_winrate.py", "check_factor_unit_readiness.py",
+    "build_module_winrate.py", "check_archive_candidates.py", "check_factor_unit_readiness.py",
     "check_module_e_signals.py", "check_research_input.py",
     "copilot_daily.py", "copilot_weekly.py", "daily_nag.py", "daily_scan.py",
     "export_flagship_data.py", "fetch_sentiment_weekly.py",
@@ -77,7 +77,7 @@ SCRIPTS_KEEP = {
 }
 SCRIPTS_KEEP_DIRS = {
     "__pycache__",  # 含源码遗失脚本的恢复线索，勿动（见 legacy_recovery/README.md）
-    "archive", "launchd", "legacy_recovery", "logs", "round5_repro", "sync",
+    "archive", "git-hooks", "launchd", "legacy_recovery", "logs", "round5_repro", "sync",
     "agents",  # 子代理工作区（验收后删除）
 }
 

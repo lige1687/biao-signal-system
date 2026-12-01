@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# 提交前自动硬拦门禁（2026-12-01 启用）
+# 目标：把“靠 AI 自觉守规矩”升级为“提交前 1 秒自动把关”，拦截密钥/大文件/黑话/膨胀与违规目录。
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+# Check removed paths even when a commit contains only deletions.
+python3 scripts/check_archive_candidates.py --repo "$REPO_ROOT" --staged
+
+STAGED="$(git diff --cached --name-only --diff-filter=ACMR)"
+if [[ -z "$STAGED" ]]; then
+  exit 0
+fi
+
+# 1. 拦截私密配置、密钥与超过 5 MB 的单个大文件
+BLOCK_MSG=""
+while IFS= read -r f; do
+  [[ -z "$f" ]] && continue
+  base="$(basename "$f")"
+  case "$base" in
+    .env|.env.*|*.pem|*.key|*.p12|*.pfx|id_rsa|id_ed25519)
+      if [[ "$base" != ".env.example" ]]; then
+        BLOCK_MSG="${BLOCK_MSG}\n  - [防泄密拦截] 禁止提交敏感文件：$f"
+      fi
+      ;;
+  esac
+  if [[ -f "$f" ]]; then
+    sz="$(wc -c < "$f" | tr -d ' ')"
+    if (( sz > 5242880 )); then
+      mb=$(( sz / 1048576 ))
+      BLOCK_MSG="${BLOCK_MSG}\n  - [大文件拦截] $f 体积约 ${mb} MB（超过 5 MB 红线），大数据/产物请放外盘或压缩归档"
+    fi
+  fi
+done <<< "$STAGED"
+
+if [[ -n "$BLOCK_MSG" ]]; then
+  echo -e "✗ 提交前自动门禁拦截：${BLOCK_MSG}"
+  exit 1
+fi
+
+# 2. 仓库卫生、规矩体积、热进度板、源码防膨胀与新实验防过拟合/防重复硬门禁
+python3 scripts/check_repo_hygiene.py
+
+# Recheck archive decisions when the checker, its policy, or this hook changes.
+if echo "$STAGED" | grep -Eq '^(scripts/check_archive_candidates\.py|configs/archive-guard\.v1\.json|scripts/git-hooks/pre-commit|tests/unit/test_archive_candidates\.py)$'; then
+  python3 -m pytest -q tests/unit/test_archive_candidates.py
+fi
+
+# 3. 按改动范围自动触发禁用黑话守卫（静默通过，违规才拦截）
+if echo "$STAGED" | grep -q '^web/src/'; then
+  if command -v node >/dev/null 2>&1 && [[ -f web/src/components/plainLanguageGuard.test.mjs ]]; then
+    node --test web/src/components/plainLanguageGuard.test.mjs >/dev/null
+  fi
+fi
+
+if echo "$STAGED" | grep -qE '^(src/lei_signal/|docs/experiments/)'; then
+  if command -v pytest >/dev/null 2>&1 && [[ -f tests/unit/test_plain_language_guard.py ]]; then
+    pytest -q tests/unit/test_plain_language_guard.py >/dev/null
+  fi
+fi
