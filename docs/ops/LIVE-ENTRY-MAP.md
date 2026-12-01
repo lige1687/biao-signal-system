@@ -18,7 +18,11 @@
 | 旧版 Streamlit 界面 | `src/lei_signal/ui/`、`.streamlit/` | **永久冻结禁碰**，所有界面改动只走 `web/src/` |
 | 微信小程序目录 | `miniapp/` | **已冻结**，不做维护与适配 |
 | 历史归档脚本与旧文档 | `scripts/archive/`、`scripts/legacy_recovery/`、`docs/archive/`、`docs/ops/work-progress/archive-*/` | 只读历史留档，不从里面抄旧口径 |
-| 冷实验大包与运维媒体 | `docs/experiments/raw/`（历史冷包已外迁外盘）、`docs/ops/media/`、`docs/ops/recovery/` | 已封存原件见外盘 `/Volumes/win+mac通用/lei-signal-lab-cold-archive/`，不占本地检索 |
+| 冷实验大包与运维媒体 | [外迁清单与研究进度原件恢复索引](archive-inventory/2026-12-01.json)、[本机媒体位置](media/README-MOVED-TO-EXTERNAL.md)、[本机恢复包位置](recovery/README-MOVED-TO-EXTERNAL.md) | 2026-12-01 批次登记在外盘 `lei-signal-lab-cold-archive-20261201/`。本机保留的实验和正在写入的研究仍沿用原路径。 |
+
+旧实验在本机找不到时，先查实验登记和迁移清单。已登记为外迁的资料接盘核对后可复用；外盘未接时注明“原件待核”，保留原结论的出处，避免重复开题。判定杂项前要核对看板、测试、研究登记和当前任务实际读取的资料。移走被引用的原件会让已有研究失去依据。
+
+研究进度依赖的 28 份原件另有本机校验副本，索引中记有包名、位置和逐文件指纹。恢复时解到空目录，核对内容后只补缺失项。每周巡检同时核对研究进度页使用的资料，月度盘点只列出需要复核的旧资料。
 
 ## 三、启动与日常验收唯一命令
 

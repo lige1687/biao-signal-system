@@ -35,9 +35,13 @@ test("calendar rollover is rejected even when dates stay ordered", () => {
 });
 
 test("dated local margin and focus snapshots produce the displayed comparisons", () => {
-  const rates = JSON.parse(readFileSync(new URL("../../../../docs/experiments/raw/cross-market-risk-context-2026-11-02/rates-api-snapshot.json", import.meta.url)));
-  const ratio = rates.series.margin_rzyezb.dates.map((date, i) => ({ date, value: rates.series.margin_rzyezb.values[i] }));
+  // Use the versioned rates snapshot, cut to the last observation in the original comparison.
+  const rates = JSON.parse(readFileSync(new URL("../../../../docs/ops/breadth-reading-aid-20261101/us-sigma-yields-v13/rates-snapshot.json", import.meta.url)));
+  const series = rates.series.margin_rzyezb;
+  const ratio = series.dates.map((date, i) => ({ date, value: series.values[i] }))
+    .filter(point => point.date <= "2026-10-30");
   const ratioDelta = recentDelta(ratio, 20);
+  assert.equal(ratioDelta.current.date, "2026-10-30");
   assert.equal(ratioDelta.previous.date, "2026-09-24");
   assert.equal(ratioDelta.current.value, 2.63);
   assert.ok(Math.abs(ratioDelta.difference + .02) < 1e-10);

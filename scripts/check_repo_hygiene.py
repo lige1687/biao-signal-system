@@ -10,7 +10,7 @@
 5. configs/ 与 docs/experiments 关键数据文件必须被 git 跟踪；
 6. 工作区与分支卫生硬防线：无多余分身工作区、本地分支不超过上限、`.gitignore` 保持忽略 `/.codex/`。
 
-用法：python3 scripts/check_repo_hygiene.py [--quiet]
+用法：python3 scripts/check_repo_hygiene.py [--quiet] [--workbench-evidence]
 """
 from __future__ import annotations
 
@@ -223,9 +223,36 @@ def check_layer(base: Path, keep_files: set[str], keep_dirs: set[str], label: st
             problems.append(f"[{label}] 多出文件: {name} {hint}")
 
 
+def check_workbench_evidence(repo: Path, problems: list[str]) -> int:
+    """Read the same saved research and source checks as the research progress page."""
+    sys.path.insert(0, str(repo / "src"))
+    try:
+        from lei_signal.factor_workbench.catalog_progress import extend_progress
+        from lei_signal.factor_workbench.progress import build_progress
+
+        view = extend_progress(repo, build_progress(repo))
+        for source in view["sources"]:
+            if source["status"] != "verified":
+                problems.append(f"[研究进度] 已有研究的依据缺失或变动：{source['path']}")
+        historical_changes = 0
+        for issue in view["catalog"]["issues"]:
+            # Historical catalogs also compare continually updated registries with an old version.
+            if issue.startswith("旧研究目录来源已变化："):
+                historical_changes += 1
+            else:
+                problems.append(f"[研究进度] {issue}")
+        return historical_changes
+    except (OSError, ImportError, ValueError, KeyError, TypeError) as exc:
+        problems.append(f"[研究进度] 无法核对已登记资料：{exc}")
+        return 0
+    finally:
+        sys.path.pop(0)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quiet", action="store_true", help="只输出违规项数")
+    parser.add_argument("--workbench-evidence", action="store_true", help="同时核对研究进度页实际读取的资料")
     args = parser.parse_args()
 
     problems: list[str] = []
@@ -241,6 +268,10 @@ def main() -> int:
             problems.append(f"[跟踪] {rel} 未被 git 跟踪但被代码按默认路径依赖")
 
     check_workspace_governance(REPO, problems)
+    if args.workbench_evidence:
+        historical_changes = check_workbench_evidence(REPO, problems)
+        if historical_changes and not args.quiet:
+            print(f"旧研究目录有 {historical_changes} 份来源与历史版本不同，详见看板的研究进度。")
 
     if problems:
         print(f"✗ 归置自检发现 {len(problems)} 处违规（规约见 AGENTS.md「工作区与分支卫生铁律」与「文件归置规约」）：")

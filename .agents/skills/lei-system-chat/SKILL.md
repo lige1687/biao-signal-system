@@ -20,7 +20,7 @@ description: 直接查询本机 LeiSignal 的今日买卖机会、持仓、自�
 
 ## 找到系统
 
-- 本机服务：`http://127.0.0.1:8000`；页面：`http://127.0.0.1:5188/opportunities`。
+- 本机服务：`http://127.0.0.1:8000`。日常网页从[今日总览](http://127.0.0.1:5173/onepage)进入。
 - 仓库默认位置：`/Users/yongbiaoli/Desktop/lei-signal-lab`。本 Skill 随仓库维护；其他目录执行可用脚本绝对路径，搬机后使用实际仓库路径。
 - 普通查询优先用已注册的 `lei_system` MCP 对应工具；完整路由和脚本参数见 [接口与输出](references/api-usage.md)。没有该 MCP 时直接用随 Skill 附带的脚本，不安装新平台。
 - `health` 只能证明服务在线。资料是否足够、新鲜，必须看各响应中的原始日期、范围和错误。
