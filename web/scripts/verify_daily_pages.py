@@ -46,14 +46,21 @@ def check_daily_pages(page: Page, origin: str) -> None:
     holding_panel = page.get_by_role("region", name="手头持仓健康灯")
     expect(holding_panel).to_be_visible()
     expect(holding_panel.locator("article")).to_have_count(len(holdings))
-    deadline = time.monotonic() + 180
+    # The closing list is recalculated in the background when the backend starts.
+    deadline = time.monotonic() + 600
+    waiting_notice = False
     while True:
         closing = page_data(page.request.get(f"{origin}/api/smart-prompts/candidates?top=8"))
         if closing["status"] in ("ready", "partial"):
             break
-        if closing["status"] != "pending" or time.monotonic() > deadline:
-            raise ValueError("最近收盘的候选名单尚未就绪")
-        page.wait_for_timeout(3000)
+        if closing["status"] != "pending":
+            raise ValueError("最近收盘的候选名单暂时不可用")
+        if time.monotonic() >= deadline:
+            raise TimeoutError("看板服务已响应，最近收盘的候选名单仍在准备。稍后可用 biao verify 继续核实。")
+        if not waiting_notice:
+            print("看板服务已响应，正在等待最近收盘的候选名单。", flush=True)
+            waiting_notice = True
+        page.wait_for_timeout(8000)
     groups = (
         "right_side_sector_funds",
         "left_side_turnaround_funds",
@@ -131,6 +138,9 @@ def main() -> int:
                 page = browser.new_page(viewport={"width": 1440, "height": 900})
                 try:
                     check_daily_pages(page, origin)
+                except TimeoutError as exc:
+                    print(str(exc), file=sys.stderr)
+                    return 1
                 except Exception as exc:
                     # 页面可能带有持仓，日志只写入口和故障类型。
                     area = (
