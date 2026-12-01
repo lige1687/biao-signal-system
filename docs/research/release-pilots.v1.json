@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "cn6-full-lit",
+      "version": "v1",
+      "title": "国内六项防线全亮时怎么处理",
+      "mechanism": "高风险时期降低股票暴露，减少继续下跌的损失，也会错过快速反弹。",
+      "universe": "沪深300和中证500。",
+      "benchmark": "相同平均持仓不动；保留现有连续防守。",
+      "expected": "全亮时解除防守，只有在费用后的改善能覆盖更深下跌风险时才有价值。",
+      "actual": "已看历史按次日收盘重新对账。沪深300早段，维持连续防守的年均净收益为4.68%、最大回撤35.2%；全亮解除防守为1.21%、43.8%。",
+      "limits": ["历史行情及规则都已查看过。更正口径不能增加独立证据。", "旧份额等输入未逐日封存，只能用旧成绩核对复算输入。"],
+      "next_step": "登记可复现的版本和前向计划，再用冻结后的新行情核实；现有更正只用于研究。",
+      "historical_sources": [
+        {"path": "docs/experiments/cn6-full-lit-regime-2026-12-01.md", "locator": "六把尺子策略对比（原成绩）"},
+        {"path": "docs/experiments/raw/factor-process-repair-2026-12-01/clock/replayed_accounts.json", "locator": "国内六项防线成交时间复算（已看历史）"}
+      ],
+      "history": [
+        {"action": "imported", "at": "2026-12-01", "actor": "历史研究登记", "reason": "保留旧报告及成交更正，仅供研究查看。"}
+      ]
+    },
+    {
+      "id": "breadth-funding-conflict",
+      "version": "v1",
+      "title": "全市场低迷与融资冷清撞上防守信号",
+      "mechanism": "普遍下跌可能持续，融资参与较少也可能只是近期变化。冷清后的反弹与继续下跌都要算。",
+      "universe": "沪深300和中证500；全市场宽度纳入退市股。",
+      "benchmark": "在相同历史时期继续按原有六项防线防守。",
+      "expected": "解除防守须经不同市场轮次验证，并覆盖多交易和更深回撤的代价。",
+      "actual": "账户重算后，宽度冰点解除防守的旧档位仍未达标。近年两指数年均净收益较高，最大回撤也更深，保留为反例。",
+      "limits": ["旧报告用短间隔反复取样，长观察窗口重叠。", "融资占比同口径历史短，缺少更早熊市。", "旧区间已经查看，不能当成新证据。"],
+      "next_step": "核对按独立市场轮次的更正，用已冻结规则跟踪新行情。",
+      "historical_sources": [
+        {"path": "docs/experiments/signal-conflict-breadth-funding-vs-cn6-2026-12-01.md", "locator": "三组历史对比与融资资料限制（原成绩）"},
+        {"path": "docs/experiments/raw/factor-process-repair-2026-12-01/clock/replayed_accounts.json", "locator": "宽度冲突策略成交时间复算（已看历史）"}
+      ],
+      "history": [
+        {"action": "imported", "at": "2026-12-01", "actor": "历史研究登记", "reason": "恢复原研究范围，登记已看历史和重复市场轮次缺口。"}
+      ]
+    },
+    {
+      "id": "fund-selection-forward",
+      "version": "v1",
+      "title": "基金固定名单前向跟踪",
+      "mechanism": "固定候选名单和日期，避免用后来的数据提前计入成绩，或只计算随后仍有净值的基金。",
+      "universe": "沪深300等原已登记的基金名单和对应基准。",
+      "benchmark": "相同可成交区间的可买低费对手，双方用最后一个共同日期。",
+      "expected": "核实锁定后的真实日期、完整名单和同区间费用后差额。",
+      "actual": "实读6条本机记录。截至11月27日，2条只有一段共同净值变化，另2条只有一个共同日，最后2条缺成员净值，连起点待评价。",
+      "limits": ["两条可对账的记录只覆盖11月26日至27日，未用用户个人费用。", "基准或原定成员未齐时保持待评价。", "现有记录不支持选择或换基的盈利判断。"],
+      "next_step": "等原名单和基准的共同日期、实际可成交净值齐备，再核对首轮成绩。",
+      "historical_sources": [
+        {"path": "docs/experiments/factor-research-process-evidence-audit-2026-12-01.md", "locator": "基金账本日期和缺成员的只读核查"}
+      ],
+      "history": [
+        {"action": "imported", "at": "2026-12-01", "actor": "历史研究登记", "reason": "保留待评价状态与基金记录的实际封存事实。"}
+      ]
+    },
+    {
+      "id": "semiconductor-capital-cycle",
+      "version": "v1",
+      "preflight_fingerprint": "f394a3f40f4fcbd5",
+      "title": "半导体资本周期与当年实际公布数据",
+      "mechanism": "新增产能和库存变化可能影响行业利润；规则只能用决策当时真正看得到的数据。",
+      "universe": "美国及国内半导体市场；版本核对涉及美国半导体产能利用率。",
+      "benchmark": "同等平均持仓不动和现有简单防守办法。",
+      "expected": "先复原决策当时公开的数据，再检验规则是否仍有增量。",
+      "actual": "按逐次公布资料回放，最早从2022年8月17日开始。低利用率只有两段看满一年，费城半导体指数分别涨56.57%和跌3.92%，原先每次都涨的说法不能保留。",
+      "limits": ["截至2026年11月30日，高于或等于84%的高利用率未触发。", "低利用率只有两个有完整一年数据的事件，证据不足以确定今后胜率。", "2018年首次公布值与完整策略收益仍未知。"],
+      "next_step": "补齐更早可核验的首次公布资料，继续用冻结后的新行情验证。",
+      "historical_sources": [
+        {"path": "docs/experiments/semiconductor-capital-cycle-broad-audit-2026-11-30.md", "locator": "资本周期研究历史证据"},
+        {"path": "docs/experiments/raw/factor-process-repair-2026-12-01/vintages/thresholds.json", "locator": "按历史逐次公布日期回放利用率阈值"}
+      ],
+      "history": [
+        {"action": "imported", "at": "2026-12-01", "actor": "历史研究登记", "reason": "使用晚版本的旧研究保留为回看，时间资格仍待补证。"}
+      ]
+    }
+  ]
+}

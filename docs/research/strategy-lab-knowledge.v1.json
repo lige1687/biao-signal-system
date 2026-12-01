@@ -4,6 +4,23 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "ap-research-release-and-vintage-20261201",
+      "domain": "research_method",
+      "title": "研究完成不自动升级为看板或 AI 日常判断",
+      "keywords": [
+        "上线审批",
+        "逐次发布",
+        "成交时钟",
+        "独立行情",
+        "共同净值"
+      ],
+      "scope": "研究记录、按用途发布以及已有历史数据复核",
+      "evidence": "按当时的发布数据，芯片产能低位后两轮一年涨幅分别为 +56.57% 和 −3.92%；六防线开发期 155 个触发日仅有 5 个不重叠的成熟 60 日窗口。",
+      "economic_reason": "可获得的信息和实际承担的风险必须与被计入的收益时点相符。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/factor-process-repair-2026-12-01.md"
+    },
+    {
       "id": "ap-method-evidence-clock-episode-unit-20261201",
       "domain": "research_method",
       "title": "成交前错记收益、按冷却日重复计算同轮状态、旧资料日起算前向成绩",

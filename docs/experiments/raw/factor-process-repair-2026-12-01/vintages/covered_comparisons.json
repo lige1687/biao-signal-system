@@ -1,0 +1,706 @@
+{
+  "price_through": "2026-11-30",
+  "note": "只列真实发布版本所涉的规则；覆盖不足的区间没有账户成绩。每个区间按同一首尾日期比较。",
+  "source_features": [
+    {
+      "key": "capu",
+      "label": "① 产能利用率%(CAPUTLG3344S)",
+      "family": "资本周期",
+      "prior_dir": "低位更好",
+      "q20": 72.45,
+      "q80": 77.84,
+      "early_95_09": {
+        "first_signal": null,
+        "mature_good_120": 0,
+        "mature_bad_120": 0,
+        "n_good": 0,
+        "n_bad": 0,
+        "good_120": null,
+        "bad_120": null,
+        "diff_120": null,
+        "good_250": null,
+        "bad_250": null,
+        "diff_250": null,
+        "good_win120": null,
+        "bad_win120": null
+      },
+      "dev_10_23": {
+        "first_signal": "2022-08-17",
+        "mature_good_120": 82,
+        "mature_bad_120": 65,
+        "n_good": 82,
+        "n_bad": 74,
+        "good_120": 16.7,
+        "bad_120": 21.4,
+        "diff_120": -4.7,
+        "good_250": null,
+        "bad_250": 38.5,
+        "diff_250": null,
+        "good_win120": 100.0,
+        "bad_win120": 100.0
+      },
+      "oos_24_26": {
+        "first_signal": "2024-01-02",
+        "mature_good_120": 65,
+        "mature_bad_120": 390,
+        "n_good": 92,
+        "n_bad": 393,
+        "good_120": -7.4,
+        "bad_120": 21.0,
+        "diff_120": -28.4,
+        "good_250": -4.4,
+        "bad_250": 63.3,
+        "diff_250": -67.7,
+        "good_win120": 25.0,
+        "bad_win120": 77.0
+      }
+    },
+    {
+      "key": "capg_yoy",
+      "label": "② 行业扩产同比%(CAPG3344S)",
+      "family": "资本周期",
+      "prior_dir": "低位更好",
+      "q20": 9.88,
+      "q80": 11.34,
+      "early_95_09": {
+        "first_signal": null,
+        "mature_good_120": 0,
+        "mature_bad_120": 0,
+        "n_good": 0,
+        "n_bad": 0,
+        "good_120": null,
+        "bad_120": null,
+        "diff_120": null,
+        "good_250": null,
+        "bad_250": null,
+        "diff_250": null,
+        "good_win120": null,
+        "bad_win120": null
+      },
+      "dev_10_23": {
+        "first_signal": "2022-08-17",
+        "mature_good_120": 70,
+        "mature_bad_120": 44,
+        "n_good": 76,
+        "n_bad": 73,
+        "good_120": 10.2,
+        "bad_120": 21.3,
+        "diff_120": -11.1,
+        "good_250": null,
+        "bad_250": 38.9,
+        "diff_250": null,
+        "good_win120": 97.0,
+        "bad_win120": 100.0
+      },
+      "oos_24_26": {
+        "first_signal": "2024-01-02",
+        "mature_good_120": 0,
+        "mature_bad_120": 610,
+        "n_good": 0,
+        "n_bad": 731,
+        "good_120": null,
+        "bad_120": 22.8,
+        "diff_120": null,
+        "good_250": null,
+        "bad_250": 52.9,
+        "diff_250": null,
+        "good_win120": null,
+        "bad_win120": 77.0
+      }
+    },
+    {
+      "key": "btb_3m",
+      "label": "③ 订单出货比Book-to-Bill(3月均)",
+      "family": "华尔街景气",
+      "prior_dir": "高位更好",
+      "q20": 0.78,
+      "q80": 0.86,
+      "early_95_09": {
+        "first_signal": null,
+        "mature_good_120": 0,
+        "mature_bad_120": 0,
+        "n_good": 0,
+        "n_bad": 0,
+        "good_120": null,
+        "bad_120": null,
+        "diff_120": null,
+        "good_250": null,
+        "bad_250": null,
+        "diff_250": null,
+        "good_win120": null,
+        "bad_win120": null
+      },
+      "dev_10_23": {
+        "first_signal": "2011-06-27",
+        "mature_good_120": 634,
+        "mature_bad_120": 644,
+        "n_good": 634,
+        "n_bad": 644,
+        "good_120": 6.4,
+        "bad_120": 8.6,
+        "diff_120": -2.2,
+        "good_250": 20.5,
+        "bad_250": 15.6,
+        "diff_250": 4.9,
+        "good_win120": 65.0,
+        "bad_win120": 84.0
+      },
+      "oos_24_26": {
+        "first_signal": "2024-01-02",
+        "mature_good_120": 27,
+        "mature_bad_120": 0,
+        "n_good": 148,
+        "n_bad": 0,
+        "good_120": -16.5,
+        "bad_120": null,
+        "diff_120": null,
+        "good_250": null,
+        "bad_250": null,
+        "diff_250": null,
+        "good_win120": 19.0,
+        "bad_win120": null
+      }
+    },
+    {
+      "key": "btb_chg6m",
+      "label": "④ 订单出货比6月变化",
+      "family": "华尔街景气",
+      "prior_dir": "高位更好",
+      "q20": -0.01,
+      "q80": 0.01,
+      "early_95_09": {
+        "first_signal": null,
+        "mature_good_120": 0,
+        "mature_bad_120": 0,
+        "n_good": 0,
+        "n_bad": 0,
+        "good_120": null,
+        "bad_120": null,
+        "diff_120": null,
+        "good_250": null,
+        "bad_250": null,
+        "diff_250": null,
+        "good_win120": null,
+        "bad_win120": null
+      },
+      "dev_10_23": {
+        "first_signal": "2011-06-27",
+        "mature_good_120": 575,
+        "mature_bad_120": 630,
+        "n_good": 639,
+        "n_bad": 630,
+        "good_120": 4.8,
+        "bad_120": 13.1,
+        "diff_120": -8.3,
+        "good_250": 11.9,
+        "bad_250": 26.4,
+        "diff_250": -14.5,
+        "good_win120": 70.0,
+        "bad_win120": 87.0
+      },
+      "oos_24_26": {
+        "first_signal": "2024-01-02",
+        "mature_good_120": 158,
+        "mature_bad_120": 63,
+        "n_good": 279,
+        "n_bad": 63,
+        "good_120": 22.8,
+        "bad_120": 39.7,
+        "diff_120": -16.9,
+        "good_250": 38.1,
+        "bad_250": 143.0,
+        "diff_250": -104.9,
+        "good_win120": 67.0,
+        "bad_win120": 100.0
+      }
+    },
+    {
+      "key": "suo_yoy",
+      "label": "⑤ 未完成积压订单同比%",
+      "family": "华尔街景气",
+      "prior_dir": "高位更好",
+      "q20": 1.52,
+      "q80": 5.44,
+      "early_95_09": {
+        "first_signal": null,
+        "mature_good_120": 0,
+        "mature_bad_120": 0,
+        "n_good": 0,
+        "n_bad": 0,
+        "good_120": null,
+        "bad_120": null,
+        "diff_120": null,
+        "good_250": null,
+        "bad_250": null,
+        "diff_250": null,
+        "good_win120": null,
+        "bad_win120": null
+      },
+      "dev_10_23": {
+        "first_signal": "2011-06-27",
+        "mature_good_120": 632,
+        "mature_bad_120": 511,
+        "n_good": 632,
+        "n_bad": 632,
+        "good_120": 6.0,
+        "bad_120": 19.4,
+        "diff_120": -13.4,
+        "good_250": 19.3,
+        "bad_250": 44.9,
+        "diff_250": -25.6,
+        "good_win120": 64.0,
+        "bad_win120": 84.0
+      },
+      "oos_24_26": {
+        "first_signal": "2024-01-02",
+        "mature_good_120": 0,
+        "mature_bad_120": 519,
+        "n_good": 66,
+        "n_bad": 519,
+        "good_120": null,
+        "bad_120": 23.4,
+        "diff_120": null,
+        "good_250": null,
+        "bad_250": 49.4,
+        "diff_250": null,
+        "good_win120": null,
+        "bad_win120": 76.0
+      }
+    },
+    {
+      "key": "sis_6m",
+      "label": "⑥ 库存出货比6月变化",
+      "family": "库存周期",
+      "prior_dir": "低位更好",
+      "q20": -0.04,
+      "q80": 0.03,
+      "early_95_09": {
+        "first_signal": null,
+        "mature_good_120": 0,
+        "mature_bad_120": 0,
+        "n_good": 0,
+        "n_bad": 0,
+        "good_120": null,
+        "bad_120": null,
+        "diff_120": null,
+        "good_250": null,
+        "bad_250": null,
+        "diff_250": null,
+        "good_win120": null,
+        "bad_win120": null
+      },
+      "dev_10_23": {
+        "first_signal": "2011-06-27",
+        "mature_good_120": 799,
+        "mature_bad_120": 674,
+        "n_good": 799,
+        "n_bad": 674,
+        "good_120": 14.3,
+        "bad_120": 7.6,
+        "diff_120": 6.6,
+        "good_250": 29.6,
+        "bad_250": 18.5,
+        "diff_250": 11.0,
+        "good_win120": 90.0,
+        "bad_win120": 72.0
+      },
+      "oos_24_26": {
+        "first_signal": "2024-01-02",
+        "mature_good_120": 274,
+        "mature_bad_120": 0,
+        "n_good": 355,
+        "n_bad": 0,
+        "good_120": 31.2,
+        "bad_120": null,
+        "diff_120": null,
+        "good_250": 99.5,
+        "bad_250": null,
+        "diff_250": null,
+        "good_win120": 92.0,
+        "bad_win120": null
+      }
+    },
+    {
+      "key": "ord_inv_sp",
+      "label": "⑦ 新订单减库存剪刀差pp",
+      "family": "库存周期",
+      "prior_dir": "高位更好",
+      "q20": -2.17,
+      "q80": 5.19,
+      "early_95_09": {
+        "first_signal": null,
+        "mature_good_120": 0,
+        "mature_bad_120": 0,
+        "n_good": 0,
+        "n_bad": 0,
+        "good_120": null,
+        "bad_120": null,
+        "diff_120": null,
+        "good_250": null,
+        "bad_250": null,
+        "diff_250": null,
+        "good_win120": null,
+        "bad_win120": null
+      },
+      "dev_10_23": {
+        "first_signal": "2011-06-27",
+        "mature_good_120": 630,
+        "mature_bad_120": 631,
+        "n_good": 630,
+        "n_bad": 631,
+        "good_120": 10.6,
+        "bad_120": 9.1,
+        "diff_120": 1.4,
+        "good_250": 17.3,
+        "bad_250": 18.6,
+        "diff_250": -1.3,
+        "good_win120": 80.0,
+        "bad_win120": 77.0
+      },
+      "oos_24_26": {
+        "first_signal": "2024-01-02",
+        "mature_good_120": 116,
+        "mature_bad_120": 0,
+        "n_good": 237,
+        "n_bad": 0,
+        "good_120": 25.7,
+        "bad_120": null,
+        "diff_120": null,
+        "good_250": 57.6,
+        "bad_250": null,
+        "diff_250": null,
+        "good_win120": 74.0,
+        "bad_win120": null
+      }
+    }
+  ],
+  "strategies": {
+    "us_sox": [
+      {
+        "name": "F. 纯资本周期基本面门(产能+库存)",
+        "early": {
+          "coverage_start": null,
+          "coverage_end": null,
+          "sessions": 0,
+          "strat": {
+            "cagr": null,
+            "mdd": null,
+            "sharpe": null,
+            "calmar": null,
+            "excess_same_expo": null
+          },
+          "bh": {
+            "cagr": null,
+            "mdd": null,
+            "sharpe": null,
+            "calmar": null,
+            "excess_same_expo": null
+          },
+          "same_expo": {
+            "cagr": null,
+            "mdd": null,
+            "sharpe": null,
+            "calmar": null,
+            "excess_same_expo": null
+          },
+          "avg_expo_pct": null,
+          "ann_turnover": null,
+          "perm_p": null
+        },
+        "dev": {
+          "coverage_start": "2022-08-31",
+          "coverage_end": "2023-12-29",
+          "sessions": 335,
+          "avg_expo_pct": 100.0,
+          "ann_turnover": 0.0,
+          "strat": {
+            "cagr": 39.75,
+            "vol": 32.68,
+            "mdd": -20.83,
+            "sharpe": 1.19,
+            "calmar": 1.91,
+            "excess_same_expo": 0.0
+          },
+          "same_expo": {
+            "cagr": 39.75,
+            "vol": 32.68,
+            "mdd": -20.83,
+            "sharpe": 1.19,
+            "calmar": 1.91,
+            "excess_same_expo": null
+          },
+          "bh": {
+            "cagr": 39.75,
+            "vol": 32.68,
+            "mdd": -20.83,
+            "sharpe": 1.19,
+            "calmar": 1.91,
+            "excess_same_expo": null
+          },
+          "perm_p": 0.003
+        },
+        "oos": {
+          "coverage_start": "2024-01-02",
+          "coverage_end": "2026-11-27",
+          "sessions": 730,
+          "avg_expo_pct": 100.0,
+          "ann_turnover": 0.0,
+          "strat": {
+            "cagr": 32.91,
+            "vol": 43.59,
+            "mdd": -42.54,
+            "sharpe": 0.87,
+            "calmar": 0.77,
+            "excess_same_expo": 0.0
+          },
+          "same_expo": {
+            "cagr": 32.91,
+            "vol": 43.59,
+            "mdd": -42.54,
+            "sharpe": 0.87,
+            "calmar": 0.77,
+            "excess_same_expo": null
+          },
+          "bh": {
+            "cagr": 32.91,
+            "vol": 43.59,
+            "mdd": -42.54,
+            "sharpe": 0.87,
+            "calmar": 0.77,
+            "excess_same_expo": null
+          },
+          "perm_p": 1.0
+        },
+        "all": {
+          "coverage_start": "2022-08-31",
+          "coverage_end": "2026-11-27",
+          "sessions": 1065,
+          "avg_expo_pct": 100.0,
+          "ann_turnover": 0.0,
+          "strat": {
+            "cagr": 33.74,
+            "vol": 40.49,
+            "mdd": -42.54,
+            "sharpe": 0.92,
+            "calmar": 0.79,
+            "excess_same_expo": 0.0
+          },
+          "same_expo": {
+            "cagr": 33.74,
+            "vol": 40.49,
+            "mdd": -42.54,
+            "sharpe": 0.92,
+            "calmar": 0.79,
+            "excess_same_expo": null
+          },
+          "bh": {
+            "cagr": 33.74,
+            "vol": 40.49,
+            "mdd": -42.54,
+            "sharpe": 0.92,
+            "calmar": 0.79,
+            "excess_same_expo": null
+          },
+          "perm_p": 0.003
+        }
+      },
+      {
+        "name": "G. 资本周期+半年线双门",
+        "early": {
+          "coverage_start": null,
+          "coverage_end": null,
+          "sessions": 0,
+          "strat": {
+            "cagr": null,
+            "mdd": null,
+            "sharpe": null,
+            "calmar": null,
+            "excess_same_expo": null
+          },
+          "bh": {
+            "cagr": null,
+            "mdd": null,
+            "sharpe": null,
+            "calmar": null,
+            "excess_same_expo": null
+          },
+          "same_expo": {
+            "cagr": null,
+            "mdd": null,
+            "sharpe": null,
+            "calmar": null,
+            "excess_same_expo": null
+          },
+          "avg_expo_pct": null,
+          "ann_turnover": null,
+          "perm_p": null
+        },
+        "dev": {
+          "coverage_start": "2022-08-31",
+          "coverage_end": "2023-12-29",
+          "sessions": 335,
+          "avg_expo_pct": 63.0,
+          "ann_turnover": 4.52,
+          "strat": {
+            "cagr": 6.9,
+            "vol": 22.73,
+            "mdd": -15.95,
+            "sharpe": 0.41,
+            "calmar": 0.43,
+            "excess_same_expo": -18.09
+          },
+          "same_expo": {
+            "cagr": 24.99,
+            "vol": 20.58,
+            "mdd": -13.48,
+            "sharpe": 1.19,
+            "calmar": 1.85,
+            "excess_same_expo": null
+          },
+          "bh": {
+            "cagr": 39.75,
+            "vol": 32.68,
+            "mdd": -20.83,
+            "sharpe": 1.19,
+            "calmar": 1.91,
+            "excess_same_expo": null
+          },
+          "perm_p": 0.904
+        },
+        "oos": {
+          "coverage_start": "2024-01-02",
+          "coverage_end": "2026-11-27",
+          "sessions": 730,
+          "avg_expo_pct": 77.9,
+          "ann_turnover": 1.03,
+          "strat": {
+            "cagr": 39.77,
+            "vol": 34.85,
+            "mdd": -29.43,
+            "sharpe": 1.14,
+            "calmar": 1.35,
+            "excess_same_expo": 12.89
+          },
+          "same_expo": {
+            "cagr": 26.88,
+            "vol": 33.98,
+            "mdd": -34.29,
+            "sharpe": 0.87,
+            "calmar": 0.78,
+            "excess_same_expo": null
+          },
+          "bh": {
+            "cagr": 32.91,
+            "vol": 43.59,
+            "mdd": -42.54,
+            "sharpe": 0.87,
+            "calmar": 0.77,
+            "excess_same_expo": null
+          },
+          "perm_p": 0.116
+        },
+        "all": {
+          "coverage_start": "2022-08-31",
+          "coverage_end": "2026-11-27",
+          "sessions": 1065,
+          "avg_expo_pct": 73.2,
+          "ann_turnover": 2.12,
+          "strat": {
+            "cagr": 27.29,
+            "vol": 31.58,
+            "mdd": -29.43,
+            "sharpe": 0.93,
+            "calmar": 0.93,
+            "excess_same_expo": 1.56
+          },
+          "same_expo": {
+            "cagr": 25.72,
+            "vol": 29.65,
+            "mdd": -32.45,
+            "sharpe": 0.92,
+            "calmar": 0.79,
+            "excess_same_expo": null
+          },
+          "bh": {
+            "cagr": 33.74,
+            "vol": 40.49,
+            "mdd": -42.54,
+            "sharpe": 0.92,
+            "calmar": 0.79,
+            "excess_same_expo": null
+          },
+          "perm_p": 0.312
+        }
+      }
+    ],
+    "cn_sw801081": [
+      {
+        "name": "A6. 全球资本周期门(产能+库存)外推A股",
+        "dev": {
+          "coverage_start": "2022-08-31",
+          "coverage_end": "2023-12-29",
+          "sessions": 323,
+          "avg_expo_pct": 100.0,
+          "ann_turnover": 0.0,
+          "strat": {
+            "cagr": -12.24,
+            "vol": 28.49,
+            "mdd": -29.16,
+            "sharpe": -0.33,
+            "calmar": -0.42,
+            "excess_same_expo": 0.0
+          },
+          "same_expo": {
+            "cagr": -12.24,
+            "vol": 28.49,
+            "mdd": -29.16,
+            "sharpe": -0.33,
+            "calmar": -0.42,
+            "excess_same_expo": null
+          },
+          "bh": {
+            "cagr": -12.24,
+            "vol": 28.49,
+            "mdd": -29.16,
+            "sharpe": -0.33,
+            "calmar": -0.42,
+            "excess_same_expo": null
+          },
+          "perm_p": 0.003
+        },
+        "oos": {
+          "coverage_start": "2024-01-02",
+          "coverage_end": "2026-11-27",
+          "sessions": 699,
+          "avg_expo_pct": 100.0,
+          "ann_turnover": 0.0,
+          "strat": {
+            "cagr": 26.22,
+            "vol": 45.38,
+            "mdd": -55.45,
+            "sharpe": 0.76,
+            "calmar": 0.47,
+            "excess_same_expo": 0.0
+          },
+          "same_expo": {
+            "cagr": 26.22,
+            "vol": 45.38,
+            "mdd": -55.45,
+            "sharpe": 0.76,
+            "calmar": 0.47,
+            "excess_same_expo": null
+          },
+          "bh": {
+            "cagr": 26.22,
+            "vol": 45.38,
+            "mdd": -55.45,
+            "sharpe": 0.76,
+            "calmar": 0.47,
+            "excess_same_expo": null
+          },
+          "perm_p": 1.0
+        }
+      }
+    ]
+  }
+}

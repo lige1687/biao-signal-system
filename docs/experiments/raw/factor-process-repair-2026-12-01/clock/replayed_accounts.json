@@ -1,0 +1,2003 @@
+{
+  "qualification": "已读历史按原规则回放。原研究未封存逐日输入，输入一致性只核对原成绩所能提供的数值。",
+  "local_inputs": {
+    "沪深300和中证500收盘价": {
+      "path_from_home": ".lei_signal_lab/research_ext_data/cn_futures_spot.parquet",
+      "sha256": "244b60af97598f9ee70f21c2ffbc33eed100c02de7660736cd0de27f19a26c03"
+    },
+    "旧程序读取的全球市场收盘价": {
+      "path_from_home": ".lei_signal_lab/research_ext_data_r2/global_cross_asset.parquet",
+      "sha256": "4109c5ef6667cac4fb95466cfb46de4c54795ce970ede64ddcde8bfc6b713da9"
+    },
+    "境内十年国债利率": {
+      "path_from_home": ".lei_signal_lab/research_ext_data_r2/cn_bond_yields.parquet",
+      "sha256": "c5e656ea45fec5c6931dd65278b6116d7b4d4cd6efc2fbb7f968eb7fedf34b23"
+    },
+    "美国十年国债利率": {
+      "path_from_home": ".lei_signal_lab/cache/cn_macro_credit_liquidity/global_rates_fx.parquet",
+      "sha256": "95b4190f80e79188cfba011093529ebd25ddaa1affb48e723217927ea0fc2863"
+    },
+    "离岸中国大盘基金": {
+      "path_from_home": ".lei_signal_lab/cache/cn_macro_credit_liquidity/ext_global_signals.parquet",
+      "sha256": "0fee77563f9cdb9c62e70f62b53a55ee0253f7fd1c1f24cfb96dbd9b6ff33e9e"
+    },
+    "宽基基金份额": {
+      "path_from_home": ".lei_signal_lab/cache/cn_macro_credit_liquidity/cn_sse_broad_etf_shares.parquet",
+      "sha256": "ddcb977c896e7146c3042a9a0b71b3f47081ce8e70e9cae1aefaedfd3edc37e3"
+    },
+    "国内红利与沪深300收盘价": {
+      "path_from_home": ".lei_signal_lab/research_ext_data_r5/cn_style_indices.parquet",
+      "sha256": "da39c576d0267b63e6b9cfff319a86cc13f547cb10e2e5dd9a62c53019993242"
+    },
+    "新兴市场美元债基金": {
+      "path_from_home": ".lei_signal_lab/research_ext_data_r5/yf_asia_credit_r27.parquet",
+      "sha256": "4922bb01d0d088967b9958e9d9c302544fbb25644a70174a5ff69dd41a6511f4"
+    },
+    "含退市的全A宽度": {
+      "path_from_home": ".lei_signal_lab/research_ext_data_r5/cn_all_a_delisted_daily.parquet",
+      "sha256": "8beabe35533db2a0aec9fc488bc31b8e7da6ee387a95cc09a6ce724135b48eac"
+    }
+  },
+  "studies": {
+    "cn6-full-lit-regime-2026-12-01": {
+      "hs300": {
+        "explore": {
+          "baseline_continuous_6lights": {
+            "input_check": {
+              "n_return_days": 3747,
+              "range": [
+                "2008-08-04",
+                "2023-12-29"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "PASSED_STAGE",
+            "corrected": {
+              "verdict": "PASSED_STAGE",
+              "verdict_cn": "达到当前验证要求",
+              "passed": true,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "六项低相关跨市场与宏观防线等权共振，平时尽量满仓、多灯齐亮时渐进降仓防深熊回撤",
+              "avg_weight_pct": 77.3,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 4.68,
+                "same_weight_cagr_pct": 1.45,
+                "alpha_vs_same_weight_pct": 3.23,
+                "utility_gamma": 3.0,
+                "cer_pct": 1.5,
+                "same_weight_cer_pct": -1.96,
+                "delta_cer_vs_same_weight_pct": 3.46,
+                "delta_cer_vs_buy_hold_pct": 6.01,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -35.2,
+                "same_weight_mdd_pct": -37.8,
+                "buy_hold_mdd_pct": -46.7,
+                "cvar5_monthly_pct": -10.61,
+                "same_weight_cvar5_monthly_pct": -12.37,
+                "max_uw_months": 47.5,
+                "same_weight_uw_months": 64.7,
+                "unrecovered_drawdown": true,
+                "calmar": 0.13,
+                "sortino": 0.5,
+                "sharpe": 0.35,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2008-10",
+                  "market_month_pct": -25.85,
+                  "strategy_month_pct": -12.22,
+                  "same_weight_month_pct": -20.48
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 18,
+                "merged_defense_episodes": 18,
+                "order_count": 136,
+                "round_trips": 17,
+                "reduced_days_pct": 90.0,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 717,
+                "switches_per_yr": 8.8,
+                "ann_turnover": 1.38,
+                "total_trade_cost_pct_of_initial_nav": 1.704317,
+                "crash_month_save_pct": 2.46,
+                "rally_month_cost_pct": -1.74,
+                "cost_2x_alpha_pct": 3.15,
+                "delay_1d_alpha_pct": 2.89,
+                "breakeven_one_way_cost_bp": 239.1
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.0,
+                "half1_alpha_pct": 3.71,
+                "half2_alpha_pct": 2.72,
+                "effective_episodes": 18
+              },
+              "ruler6_portfolio_increment": null,
+              "weaknesses_cn": []
+            }
+          },
+          "contrarian_cancel_defense_at_ge80": {
+            "input_check": {
+              "n_return_days": 3747,
+              "range": [
+                "2008-08-04",
+                "2023-12-29"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "FAILED_TARGET",
+            "corrected": {
+              "verdict": "FAILED_TARGET",
+              "verdict_cn": "未达到目标",
+              "passed": false,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "反证检验：假设五到六灯齐亮代表情绪见底，强行把全亮日改回满仓抄底，核验收益与回撤究竟变好还是变差",
+              "avg_weight_pct": 86.2,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 1.21,
+                "same_weight_cagr_pct": 1.4,
+                "alpha_vs_same_weight_pct": -0.19,
+                "utility_gamma": 3.0,
+                "cer_pct": -3.18,
+                "same_weight_cer_pct": -2.86,
+                "delta_cer_vs_same_weight_pct": -0.32,
+                "delta_cer_vs_buy_hold_pct": 1.33,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -43.8,
+                "same_weight_mdd_pct": -41.4,
+                "buy_hold_mdd_pct": -46.7,
+                "cvar5_monthly_pct": -14.26,
+                "same_weight_cvar5_monthly_pct": -13.74,
+                "max_uw_months": 64.8,
+                "same_weight_uw_months": 64.8,
+                "unrecovered_drawdown": true,
+                "calmar": 0.03,
+                "sortino": 0.23,
+                "sharpe": 0.16,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2008-10",
+                  "market_month_pct": -25.85,
+                  "strategy_month_pct": -24.83,
+                  "same_weight_month_pct": -22.63
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 37,
+                "merged_defense_episodes": 37,
+                "order_count": 123,
+                "round_trips": 36,
+                "reduced_days_pct": 71.3,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 446,
+                "switches_per_yr": 8.0,
+                "ann_turnover": 1.7,
+                "total_trade_cost_pct_of_initial_nav": 1.524934,
+                "crash_month_save_pct": 1.13,
+                "rally_month_cost_pct": -1.24,
+                "cost_2x_alpha_pct": -0.28,
+                "delay_1d_alpha_pct": -0.27,
+                "breakeven_one_way_cost_bp": 0.0
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.55,
+                "half1_alpha_pct": -1.45,
+                "half2_alpha_pct": 1.07,
+                "effective_episodes": 37
+              },
+              "ruler6_portfolio_increment": {
+                "corr_with_existing_defense": 0.132,
+                "base_cagr_pct": 4.68,
+                "combined_cagr_pct": 2.99,
+                "delta_cagr_pct": -1.69,
+                "base_cer_pct": 1.5,
+                "combined_cer_pct": -0.67,
+                "delta_cer_pct": -2.17,
+                "base_mdd_pct": -35.2,
+                "combined_mdd_pct": -37.5,
+                "base_cvar5_monthly_pct": -10.61,
+                "combined_cvar5_monthly_pct": -12.32,
+                "coverage_and_cost_table": {
+                  "step_in_days_when_base_quiet": 0,
+                  "cum_loss_avoided_on_down_days_pct": 0.0,
+                  "cum_rally_cost_on_up_days_pct": 0.0,
+                  "net_step_in_contribution_pct": 0.0
+                },
+                "actual_position_table": {
+                  "base_avg_weight_pct": 77.3,
+                  "combined_avg_weight_pct": 81.8,
+                  "base_reduced_days_pct": 90.0,
+                  "combined_reduced_days_pct": 90.0,
+                  "base_max_continuous_reduced_days": 717,
+                  "combined_max_continuous_reduced_days": 717,
+                  "base_ann_turnover": 1.38,
+                  "combined_ann_turnover": 1.24
+                }
+              },
+              "weaknesses_cn": [
+                "扣费与零利息同仓对照下，净收益与效用分数均未改善",
+                "并入现有防线组合后既未提升效用也未压浅回撤，缺乏边际增量",
+                "随机平移打乱概率偏高（p=0.550），尚难排除偶然",
+                "前后两半表现不一致（前半 -1.45点 / 后半 +1.07点）"
+              ]
+            }
+          },
+          "defend_only_at_ge80": {
+            "input_check": {
+              "n_return_days": 3747,
+              "range": [
+                "2008-08-04",
+                "2023-12-29"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "FAILED_TARGET",
+            "corrected": {
+              "verdict": "FAILED_TARGET",
+              "verdict_cn": "未达到目标",
+              "passed": false,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "极简门槛检验：只在六项防线至少八成齐亮时才降仓防守，其余时间全程满仓，检验高门槛是否比渐进等权更好",
+              "avg_weight_pct": 88.8,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 5.26,
+                "same_weight_cagr_pct": 1.38,
+                "alpha_vs_same_weight_pct": 3.88,
+                "utility_gamma": 3.0,
+                "cer_pct": 0.88,
+                "same_weight_cer_pct": -3.14,
+                "delta_cer_vs_same_weight_pct": 4.02,
+                "delta_cer_vs_buy_hold_pct": 5.39,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -42.0,
+                "same_weight_mdd_pct": -42.4,
+                "buy_hold_mdd_pct": -46.7,
+                "cvar5_monthly_pct": -12.13,
+                "same_weight_cvar5_monthly_pct": -14.13,
+                "max_uw_months": 62.0,
+                "same_weight_uw_months": 64.8,
+                "unrecovered_drawdown": true,
+                "calmar": 0.13,
+                "sortino": 0.5,
+                "sharpe": 0.36,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2008-10",
+                  "market_month_pct": -25.85,
+                  "strategy_month_pct": -13.85,
+                  "same_weight_month_pct": -23.24
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 19,
+                "merged_defense_episodes": 19,
+                "order_count": 38,
+                "round_trips": 19,
+                "reduced_days_pct": 18.7,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 94,
+                "switches_per_yr": 2.5,
+                "ann_turnover": 1.48,
+                "total_trade_cost_pct_of_initial_nav": 2.146827,
+                "crash_month_save_pct": 1.59,
+                "rally_month_cost_pct": -0.63,
+                "cost_2x_alpha_pct": 3.8,
+                "delay_1d_alpha_pct": 3.55,
+                "breakeven_one_way_cost_bp": 267.6
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.0,
+                "half1_alpha_pct": 6.04,
+                "half2_alpha_pct": 1.77,
+                "effective_episodes": 19
+              },
+              "ruler6_portfolio_increment": {
+                "corr_with_existing_defense": 0.756,
+                "base_cagr_pct": 4.68,
+                "combined_cagr_pct": 4.77,
+                "delta_cagr_pct": 0.09,
+                "base_cer_pct": 1.5,
+                "combined_cer_pct": 1.45,
+                "delta_cer_pct": -0.05,
+                "base_mdd_pct": -35.2,
+                "combined_mdd_pct": -35.8,
+                "base_cvar5_monthly_pct": -10.61,
+                "combined_cvar5_monthly_pct": -10.79,
+                "coverage_and_cost_table": {
+                  "step_in_days_when_base_quiet": 0,
+                  "cum_loss_avoided_on_down_days_pct": 0.0,
+                  "cum_rally_cost_on_up_days_pct": 0.0,
+                  "net_step_in_contribution_pct": 0.0
+                },
+                "actual_position_table": {
+                  "base_avg_weight_pct": 77.3,
+                  "combined_avg_weight_pct": 78.9,
+                  "base_reduced_days_pct": 90.0,
+                  "combined_reduced_days_pct": 89.3,
+                  "base_max_continuous_reduced_days": 717,
+                  "combined_max_continuous_reduced_days": 717,
+                  "base_ann_turnover": 1.38,
+                  "combined_ann_turnover": 1.4
+                }
+              },
+              "weaknesses_cn": [
+                "并入现有防线组合后既未提升效用也未压浅回撤，缺乏边际增量"
+              ]
+            }
+          }
+        },
+        "holdout": {
+          "baseline_continuous_6lights": {
+            "input_check": {
+              "n_return_days": 702,
+              "range": [
+                "2024-01-02",
+                "2026-11-26"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "PASSED_STAGE",
+            "corrected": {
+              "verdict": "PASSED_STAGE",
+              "verdict_cn": "达到当前验证要求",
+              "passed": true,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "六项低相关跨市场与宏观防线等权共振，平时尽量满仓、多灯齐亮时渐进降仓防深熊回撤",
+              "avg_weight_pct": 84.5,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 6.63,
+                "same_weight_cagr_pct": 4.03,
+                "alpha_vs_same_weight_pct": 2.6,
+                "utility_gamma": 3.0,
+                "cer_pct": 4.05,
+                "same_weight_cer_pct": 1.67,
+                "delta_cer_vs_same_weight_pct": 2.38,
+                "delta_cer_vs_buy_hold_pct": 2.87,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -16.2,
+                "same_weight_mdd_pct": -19.7,
+                "buy_hold_mdd_pct": -23.0,
+                "cvar5_monthly_pct": -5.87,
+                "same_weight_cvar5_monthly_pct": -6.94,
+                "max_uw_months": 10.1,
+                "same_weight_uw_months": 10.1,
+                "unrecovered_drawdown": true,
+                "calmar": 0.41,
+                "sortino": 0.74,
+                "sharpe": 0.49,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2026-10",
+                  "market_month_pct": -8.54,
+                  "strategy_month_pct": -4.67,
+                  "same_weight_month_pct": -7.25
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 7,
+                "merged_defense_episodes": 7,
+                "order_count": 28,
+                "round_trips": 6,
+                "reduced_days_pct": 81.9,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 182,
+                "switches_per_yr": 9.7,
+                "ann_turnover": 1.3,
+                "total_trade_cost_pct_of_initial_nav": 0.222363,
+                "crash_month_save_pct": 1.25,
+                "rally_month_cost_pct": -0.86,
+                "cost_2x_alpha_pct": 2.53,
+                "delay_1d_alpha_pct": 2.32,
+                "breakeven_one_way_cost_bp": 205.4
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.0,
+                "half1_alpha_pct": 0.8,
+                "half2_alpha_pct": 4.41,
+                "effective_episodes": 7
+              },
+              "ruler6_portfolio_increment": null,
+              "weaknesses_cn": []
+            }
+          },
+          "contrarian_cancel_defense_at_ge80": {
+            "input_check": {
+              "n_return_days": 702,
+              "range": [
+                "2024-01-02",
+                "2026-11-26"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "FAILED_TARGET",
+            "corrected": {
+              "verdict": "FAILED_TARGET",
+              "verdict_cn": "未达到目标",
+              "passed": false,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "反证检验：假设五到六灯齐亮代表情绪见底，强行把全亮日改回满仓抄底，核验收益与回撤究竟变好还是变差",
+              "avg_weight_pct": 87.0,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 4.82,
+                "same_weight_cagr_pct": 4.11,
+                "alpha_vs_same_weight_pct": 0.71,
+                "utility_gamma": 3.0,
+                "cer_pct": 2.17,
+                "same_weight_cer_pct": 1.61,
+                "delta_cer_vs_same_weight_pct": 0.56,
+                "delta_cer_vs_buy_hold_pct": 0.99,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -20.3,
+                "same_weight_mdd_pct": -20.2,
+                "buy_hold_mdd_pct": -23.0,
+                "cvar5_monthly_pct": -7.45,
+                "same_weight_cvar5_monthly_pct": -7.15,
+                "max_uw_months": 10.1,
+                "same_weight_uw_months": 10.1,
+                "unrecovered_drawdown": true,
+                "calmar": 0.24,
+                "sortino": 0.57,
+                "sharpe": 0.38,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2026-10",
+                  "market_month_pct": -8.54,
+                  "strategy_month_pct": -8.25,
+                  "same_weight_month_pct": -7.46
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 7,
+                "merged_defense_episodes": 7,
+                "order_count": 26,
+                "round_trips": 7,
+                "reduced_days_pct": 76.9,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 179,
+                "switches_per_yr": 9.0,
+                "ann_turnover": 1.25,
+                "total_trade_cost_pct_of_initial_nav": 0.213734,
+                "crash_month_save_pct": 0.85,
+                "rally_month_cost_pct": -0.86,
+                "cost_2x_alpha_pct": 0.64,
+                "delay_1d_alpha_pct": 0.4,
+                "breakeven_one_way_cost_bp": 61.6
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.1267,
+                "half1_alpha_pct": 0.8,
+                "half2_alpha_pct": 0.87,
+                "effective_episodes": 7
+              },
+              "ruler6_portfolio_increment": {
+                "corr_with_existing_defense": 0.522,
+                "base_cagr_pct": 6.63,
+                "combined_cagr_pct": 5.73,
+                "delta_cagr_pct": -0.9,
+                "base_cer_pct": 4.05,
+                "combined_cer_pct": 3.12,
+                "delta_cer_pct": -0.93,
+                "base_mdd_pct": -16.2,
+                "combined_mdd_pct": -18.2,
+                "base_cvar5_monthly_pct": -5.87,
+                "combined_cvar5_monthly_pct": -6.55,
+                "coverage_and_cost_table": {
+                  "step_in_days_when_base_quiet": 0,
+                  "cum_loss_avoided_on_down_days_pct": 0.0,
+                  "cum_rally_cost_on_up_days_pct": 0.0,
+                  "net_step_in_contribution_pct": 0.0
+                },
+                "actual_position_table": {
+                  "base_avg_weight_pct": 84.5,
+                  "combined_avg_weight_pct": 85.7,
+                  "base_reduced_days_pct": 81.9,
+                  "combined_reduced_days_pct": 81.9,
+                  "base_max_continuous_reduced_days": 182,
+                  "combined_max_continuous_reduced_days": 182,
+                  "base_ann_turnover": 1.3,
+                  "combined_ann_turnover": 1.2
+                }
+              },
+              "weaknesses_cn": [
+                "并入现有防线组合后既未提升效用也未压浅回撤，缺乏边际增量",
+                "随机平移打乱概率偏高（p=0.127），尚难排除偶然"
+              ]
+            }
+          },
+          "defend_only_at_ge80": {
+            "input_check": {
+              "n_return_days": 702,
+              "range": [
+                "2024-01-02",
+                "2026-11-26"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "FAILED_TARGET",
+            "corrected": {
+              "verdict": "FAILED_TARGET",
+              "verdict_cn": "未达到目标",
+              "passed": false,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "极简门槛检验：只在六项防线至少八成齐亮时才降仓防守，其余时间全程满仓，检验高门槛是否比渐进等权更好",
+              "avg_weight_pct": 97.0,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 6.71,
+                "same_weight_cagr_pct": 4.43,
+                "alpha_vs_same_weight_pct": 2.28,
+                "utility_gamma": 3.0,
+                "cer_pct": 3.43,
+                "same_weight_cer_pct": 1.3,
+                "delta_cer_vs_same_weight_pct": 2.13,
+                "delta_cer_vs_buy_hold_pct": 2.25,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -18.2,
+                "same_weight_mdd_pct": -22.3,
+                "buy_hold_mdd_pct": -23.0,
+                "cvar5_monthly_pct": -7.07,
+                "same_weight_cvar5_monthly_pct": -7.96,
+                "max_uw_months": 10.1,
+                "same_weight_uw_months": 10.1,
+                "unrecovered_drawdown": true,
+                "calmar": 0.37,
+                "sortino": 0.68,
+                "sharpe": 0.46,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2026-10",
+                  "market_month_pct": -8.54,
+                  "strategy_month_pct": -4.15,
+                  "same_weight_month_pct": -8.29
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 1,
+                "merged_defense_episodes": 1,
+                "order_count": 1,
+                "round_trips": 0,
+                "reduced_days_pct": 5.0,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 35,
+                "switches_per_yr": 0.3,
+                "ann_turnover": 0.21,
+                "total_trade_cost_pct_of_initial_nav": 0.037687,
+                "crash_month_save_pct": 0.49,
+                "rally_month_cost_pct": 0.0,
+                "cost_2x_alpha_pct": 2.27,
+                "delay_1d_alpha_pct": 2.31,
+                "breakeven_one_way_cost_bp": 1090.5
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.0,
+                "half1_alpha_pct": 0.0,
+                "half2_alpha_pct": 4.23,
+                "effective_episodes": 1
+              },
+              "ruler6_portfolio_increment": {
+                "corr_with_existing_defense": 0.651,
+                "base_cagr_pct": 6.63,
+                "combined_cagr_pct": 6.65,
+                "delta_cagr_pct": 0.02,
+                "base_cer_pct": 4.05,
+                "combined_cer_pct": 3.97,
+                "delta_cer_pct": -0.08,
+                "base_mdd_pct": -16.2,
+                "combined_mdd_pct": -16.4,
+                "base_cvar5_monthly_pct": -5.87,
+                "combined_cvar5_monthly_pct": -6.04,
+                "coverage_and_cost_table": {
+                  "step_in_days_when_base_quiet": 0,
+                  "cum_loss_avoided_on_down_days_pct": 0.0,
+                  "cum_rally_cost_on_up_days_pct": 0.0,
+                  "net_step_in_contribution_pct": 0.0
+                },
+                "actual_position_table": {
+                  "base_avg_weight_pct": 84.5,
+                  "combined_avg_weight_pct": 86.2,
+                  "base_reduced_days_pct": 81.9,
+                  "combined_reduced_days_pct": 81.2,
+                  "base_max_continuous_reduced_days": 182,
+                  "combined_max_continuous_reduced_days": 182,
+                  "base_ann_turnover": 1.3,
+                  "combined_ann_turnover": 1.14
+                }
+              },
+              "weaknesses_cn": [
+                "并入现有防线组合后既未提升效用也未压浅回撤，缺乏边际增量",
+                "前后两半表现不一致（前半 +0.00点 / 后半 +4.23点）",
+                "合并防守区间仅 1 次，有效独立事件偏少"
+              ]
+            }
+          }
+        }
+      },
+      "zz500": {
+        "explore": {
+          "baseline_continuous_6lights": {
+            "input_check": {
+              "n_return_days": 3747,
+              "range": [
+                "2008-08-04",
+                "2023-12-29"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "PASSED_STAGE",
+            "corrected": {
+              "verdict": "PASSED_STAGE",
+              "verdict_cn": "达到当前验证要求",
+              "passed": true,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "六项低相关跨市场与宏观防线等权共振，平时尽量满仓、多灯齐亮时渐进降仓防深熊回撤",
+              "avg_weight_pct": 77.3,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 6.61,
+                "same_weight_cagr_pct": 3.57,
+                "alpha_vs_same_weight_pct": 3.04,
+                "utility_gamma": 3.0,
+                "cer_pct": 2.55,
+                "same_weight_cer_pct": -0.75,
+                "delta_cer_vs_same_weight_pct": 3.3,
+                "delta_cer_vs_buy_hold_pct": 6.03,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -45.8,
+                "same_weight_mdd_pct": -54.5,
+                "buy_hold_mdd_pct": -65.2,
+                "cvar5_monthly_pct": -11.95,
+                "same_weight_cvar5_monthly_pct": -13.98,
+                "max_uw_months": 99.1,
+                "same_weight_uw_months": 99.1,
+                "unrecovered_drawdown": true,
+                "calmar": 0.14,
+                "sortino": 0.58,
+                "sharpe": 0.43,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2016-01",
+                  "market_month_pct": -28.2,
+                  "strategy_month_pct": -17.89,
+                  "same_weight_month_pct": -22.33
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 18,
+                "merged_defense_episodes": 18,
+                "order_count": 136,
+                "round_trips": 17,
+                "reduced_days_pct": 90.0,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 717,
+                "switches_per_yr": 8.8,
+                "ann_turnover": 1.38,
+                "total_trade_cost_pct_of_initial_nav": 2.236755,
+                "crash_month_save_pct": 2.75,
+                "rally_month_cost_pct": -2.0,
+                "cost_2x_alpha_pct": 2.97,
+                "delay_1d_alpha_pct": 2.66,
+                "breakeven_one_way_cost_bp": 226.1
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.01,
+                "half1_alpha_pct": 4.7,
+                "half2_alpha_pct": 1.54,
+                "effective_episodes": 18
+              },
+              "ruler6_portfolio_increment": null,
+              "weaknesses_cn": []
+            }
+          },
+          "contrarian_cancel_defense_at_ge80": {
+            "input_check": {
+              "n_return_days": 3747,
+              "range": [
+                "2008-08-04",
+                "2023-12-29"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "FAILED_TARGET",
+            "corrected": {
+              "verdict": "FAILED_TARGET",
+              "verdict_cn": "未达到目标",
+              "passed": false,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "反证检验：假设五到六灯齐亮代表情绪见底，强行把全亮日改回满仓抄底，核验收益与回撤究竟变好还是变差",
+              "avg_weight_pct": 86.2,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 3.1,
+                "same_weight_cagr_pct": 3.7,
+                "alpha_vs_same_weight_pct": -0.6,
+                "utility_gamma": 3.0,
+                "cer_pct": -2.48,
+                "same_weight_cer_pct": -1.69,
+                "delta_cer_vs_same_weight_pct": -0.79,
+                "delta_cer_vs_buy_hold_pct": 1.0,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -61.6,
+                "same_weight_mdd_pct": -59.0,
+                "buy_hold_mdd_pct": -65.2,
+                "cvar5_monthly_pct": -16.73,
+                "same_weight_cvar5_monthly_pct": -15.53,
+                "max_uw_months": 99.1,
+                "same_weight_uw_months": 99.1,
+                "unrecovered_drawdown": true,
+                "calmar": 0.05,
+                "sortino": 0.34,
+                "sharpe": 0.25,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2016-01",
+                  "market_month_pct": -28.2,
+                  "strategy_month_pct": -26.98,
+                  "same_weight_month_pct": -24.68
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 37,
+                "merged_defense_episodes": 37,
+                "order_count": 123,
+                "round_trips": 36,
+                "reduced_days_pct": 71.3,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 446,
+                "switches_per_yr": 8.0,
+                "ann_turnover": 1.7,
+                "total_trade_cost_pct_of_initial_nav": 1.998918,
+                "crash_month_save_pct": 1.18,
+                "rally_month_cost_pct": -1.33,
+                "cost_2x_alpha_pct": -0.68,
+                "delay_1d_alpha_pct": -0.56,
+                "breakeven_one_way_cost_bp": 0.0
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.73,
+                "half1_alpha_pct": -1.33,
+                "half2_alpha_pct": 0.32,
+                "effective_episodes": 37
+              },
+              "ruler6_portfolio_increment": {
+                "corr_with_existing_defense": 0.132,
+                "base_cagr_pct": 6.61,
+                "combined_cagr_pct": 4.93,
+                "delta_cagr_pct": -1.68,
+                "base_cer_pct": 2.55,
+                "combined_cer_pct": 0.25,
+                "delta_cer_pct": -2.3,
+                "base_mdd_pct": -45.8,
+                "combined_mdd_pct": -54.1,
+                "base_cvar5_monthly_pct": -11.95,
+                "combined_cvar5_monthly_pct": -14.25,
+                "coverage_and_cost_table": {
+                  "step_in_days_when_base_quiet": 0,
+                  "cum_loss_avoided_on_down_days_pct": 0.0,
+                  "cum_rally_cost_on_up_days_pct": 0.0,
+                  "net_step_in_contribution_pct": 0.0
+                },
+                "actual_position_table": {
+                  "base_avg_weight_pct": 77.3,
+                  "combined_avg_weight_pct": 81.8,
+                  "base_reduced_days_pct": 90.0,
+                  "combined_reduced_days_pct": 90.0,
+                  "base_max_continuous_reduced_days": 717,
+                  "combined_max_continuous_reduced_days": 717,
+                  "base_ann_turnover": 1.38,
+                  "combined_ann_turnover": 1.24
+                }
+              },
+              "weaknesses_cn": [
+                "扣费与零利息同仓对照下，净收益与效用分数均未改善",
+                "并入现有防线组合后既未提升效用也未压浅回撤，缺乏边际增量",
+                "随机平移打乱概率偏高（p=0.730），尚难排除偶然",
+                "前后两半表现不一致（前半 -1.33点 / 后半 +0.32点）"
+              ]
+            }
+          },
+          "defend_only_at_ge80": {
+            "input_check": {
+              "n_return_days": 3747,
+              "range": [
+                "2008-08-04",
+                "2023-12-29"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "PASSED_STAGE",
+            "corrected": {
+              "verdict": "PASSED_STAGE",
+              "verdict_cn": "达到当前验证要求",
+              "passed": true,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "极简门槛检验：只在六项防线至少八成齐亮时才降仓防守，其余时间全程满仓，检验高门槛是否比渐进等权更好",
+              "avg_weight_pct": 88.8,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 8.0,
+                "same_weight_cagr_pct": 3.73,
+                "alpha_vs_same_weight_pct": 4.27,
+                "utility_gamma": 3.0,
+                "cer_pct": 2.41,
+                "same_weight_cer_pct": -1.99,
+                "delta_cer_vs_same_weight_pct": 4.4,
+                "delta_cer_vs_buy_hold_pct": 5.89,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -46.5,
+                "same_weight_mdd_pct": -60.2,
+                "buy_hold_mdd_pct": -65.2,
+                "cvar5_monthly_pct": -13.67,
+                "same_weight_cvar5_monthly_pct": -15.97,
+                "max_uw_months": 99.1,
+                "same_weight_uw_months": 99.1,
+                "unrecovered_drawdown": true,
+                "calmar": 0.17,
+                "sortino": 0.61,
+                "sharpe": 0.46,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2016-01",
+                  "market_month_pct": -28.2,
+                  "strategy_month_pct": -16.58,
+                  "same_weight_month_pct": -25.35
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 19,
+                "merged_defense_episodes": 19,
+                "order_count": 38,
+                "round_trips": 19,
+                "reduced_days_pct": 18.7,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 94,
+                "switches_per_yr": 2.5,
+                "ann_turnover": 1.48,
+                "total_trade_cost_pct_of_initial_nav": 3.036104,
+                "crash_month_save_pct": 1.93,
+                "rally_month_cost_pct": -0.84,
+                "cost_2x_alpha_pct": 4.19,
+                "delay_1d_alpha_pct": 3.66,
+                "breakeven_one_way_cost_bp": 293.2
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.0,
+                "half1_alpha_pct": 7.15,
+                "half2_alpha_pct": 1.42,
+                "effective_episodes": 19
+              },
+              "ruler6_portfolio_increment": {
+                "corr_with_existing_defense": 0.756,
+                "base_cagr_pct": 6.61,
+                "combined_cagr_pct": 6.83,
+                "delta_cagr_pct": 0.22,
+                "base_cer_pct": 2.55,
+                "combined_cer_pct": 2.58,
+                "delta_cer_pct": 0.03,
+                "base_mdd_pct": -45.8,
+                "combined_mdd_pct": -45.9,
+                "base_cvar5_monthly_pct": -11.95,
+                "combined_cvar5_monthly_pct": -12.1,
+                "coverage_and_cost_table": {
+                  "step_in_days_when_base_quiet": 0,
+                  "cum_loss_avoided_on_down_days_pct": 0.0,
+                  "cum_rally_cost_on_up_days_pct": 0.0,
+                  "net_step_in_contribution_pct": 0.0
+                },
+                "actual_position_table": {
+                  "base_avg_weight_pct": 77.3,
+                  "combined_avg_weight_pct": 78.9,
+                  "base_reduced_days_pct": 90.0,
+                  "combined_reduced_days_pct": 89.3,
+                  "base_max_continuous_reduced_days": 717,
+                  "combined_max_continuous_reduced_days": 717,
+                  "base_ann_turnover": 1.38,
+                  "combined_ann_turnover": 1.4
+                }
+              },
+              "weaknesses_cn": []
+            }
+          }
+        },
+        "holdout": {
+          "baseline_continuous_6lights": {
+            "input_check": {
+              "n_return_days": 702,
+              "range": [
+                "2024-01-02",
+                "2026-11-26"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "PASSED_STAGE",
+            "corrected": {
+              "verdict": "PASSED_STAGE",
+              "verdict_cn": "达到当前验证要求",
+              "passed": true,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "六项低相关跨市场与宏观防线等权共振，平时尽量满仓、多灯齐亮时渐进降仓防深熊回撤",
+              "avg_weight_pct": 84.5,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 7.9,
+                "same_weight_cagr_pct": 2.71,
+                "alpha_vs_same_weight_pct": 5.19,
+                "utility_gamma": 3.0,
+                "cer_pct": 2.99,
+                "same_weight_cer_pct": -2.17,
+                "delta_cer_vs_same_weight_pct": 5.16,
+                "delta_cer_vs_buy_hold_pct": 7.18,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -24.0,
+                "same_weight_mdd_pct": -30.4,
+                "buy_hold_mdd_pct": -35.1,
+                "cvar5_monthly_pct": -12.53,
+                "same_weight_cvar5_monthly_pct": -13.95,
+                "max_uw_months": 8.7,
+                "same_weight_uw_months": 8.2,
+                "unrecovered_drawdown": true,
+                "calmar": 0.33,
+                "sortino": 0.69,
+                "sharpe": 0.47,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2026-07",
+                  "market_month_pct": -17.02,
+                  "strategy_month_pct": -14.5,
+                  "same_weight_month_pct": -14.49
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 7,
+                "merged_defense_episodes": 7,
+                "order_count": 28,
+                "round_trips": 6,
+                "reduced_days_pct": 81.9,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 182,
+                "switches_per_yr": 9.7,
+                "ann_turnover": 1.3,
+                "total_trade_cost_pct_of_initial_nav": 0.228471,
+                "crash_month_save_pct": 2.3,
+                "rally_month_cost_pct": -0.86,
+                "cost_2x_alpha_pct": 5.12,
+                "delay_1d_alpha_pct": 4.67,
+                "breakeven_one_way_cost_bp": 404.6
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.0,
+                "half1_alpha_pct": 1.01,
+                "half2_alpha_pct": 9.56,
+                "effective_episodes": 7
+              },
+              "ruler6_portfolio_increment": null,
+              "weaknesses_cn": []
+            }
+          },
+          "contrarian_cancel_defense_at_ge80": {
+            "input_check": {
+              "n_return_days": 702,
+              "range": [
+                "2024-01-02",
+                "2026-11-26"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "FAILED_TARGET",
+            "corrected": {
+              "verdict": "FAILED_TARGET",
+              "verdict_cn": "未达到目标",
+              "passed": false,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "反证检验：假设五到六灯齐亮代表情绪见底，强行把全亮日改回满仓抄底，核验收益与回撤究竟变好还是变差",
+              "avg_weight_pct": 87.0,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 3.94,
+                "same_weight_cagr_pct": 2.72,
+                "alpha_vs_same_weight_pct": 1.22,
+                "utility_gamma": 3.0,
+                "cer_pct": -1.31,
+                "same_weight_cer_pct": -2.46,
+                "delta_cer_vs_same_weight_pct": 1.15,
+                "delta_cer_vs_buy_hold_pct": 2.88,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -31.9,
+                "same_weight_mdd_pct": -31.2,
+                "buy_hold_mdd_pct": -35.1,
+                "cvar5_monthly_pct": -14.79,
+                "same_weight_cvar5_monthly_pct": -14.35,
+                "max_uw_months": 8.7,
+                "same_weight_uw_months": 8.2,
+                "unrecovered_drawdown": true,
+                "calmar": 0.12,
+                "sortino": 0.42,
+                "sharpe": 0.29,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2026-07",
+                  "market_month_pct": -17.02,
+                  "strategy_month_pct": -14.5,
+                  "same_weight_month_pct": -14.9
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 7,
+                "merged_defense_episodes": 7,
+                "order_count": 26,
+                "round_trips": 7,
+                "reduced_days_pct": 76.9,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 179,
+                "switches_per_yr": 9.0,
+                "ann_turnover": 1.25,
+                "total_trade_cost_pct_of_initial_nav": 0.219256,
+                "crash_month_save_pct": 1.32,
+                "rally_month_cost_pct": -0.86,
+                "cost_2x_alpha_pct": 1.15,
+                "delay_1d_alpha_pct": 0.68,
+                "breakeven_one_way_cost_bp": 102.4
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.1567,
+                "half1_alpha_pct": 1.01,
+                "half2_alpha_pct": 1.53,
+                "effective_episodes": 7
+              },
+              "ruler6_portfolio_increment": {
+                "corr_with_existing_defense": 0.522,
+                "base_cagr_pct": 7.9,
+                "combined_cagr_pct": 5.92,
+                "delta_cagr_pct": -1.98,
+                "base_cer_pct": 2.99,
+                "combined_cer_pct": 0.9,
+                "delta_cer_pct": -2.09,
+                "base_mdd_pct": -24.0,
+                "combined_mdd_pct": -28.0,
+                "base_cvar5_monthly_pct": -12.53,
+                "combined_cvar5_monthly_pct": -13.22,
+                "coverage_and_cost_table": {
+                  "step_in_days_when_base_quiet": 0,
+                  "cum_loss_avoided_on_down_days_pct": 0.0,
+                  "cum_rally_cost_on_up_days_pct": 0.0,
+                  "net_step_in_contribution_pct": 0.0
+                },
+                "actual_position_table": {
+                  "base_avg_weight_pct": 84.5,
+                  "combined_avg_weight_pct": 85.7,
+                  "base_reduced_days_pct": 81.9,
+                  "combined_reduced_days_pct": 81.9,
+                  "base_max_continuous_reduced_days": 182,
+                  "combined_max_continuous_reduced_days": 182,
+                  "base_ann_turnover": 1.3,
+                  "combined_ann_turnover": 1.2
+                }
+              },
+              "weaknesses_cn": [
+                "并入现有防线组合后既未提升效用也未压浅回撤，缺乏边际增量",
+                "随机平移打乱概率偏高（p=0.157），尚难排除偶然"
+              ]
+            }
+          },
+          "defend_only_at_ge80": {
+            "input_check": {
+              "n_return_days": 702,
+              "range": [
+                "2024-01-02",
+                "2026-11-26"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "FAILED_TARGET",
+            "corrected": {
+              "verdict": "FAILED_TARGET",
+              "verdict_cn": "未达到目标",
+              "passed": false,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "极简门槛检验：只在六项防线至少八成齐亮时才降仓防守，其余时间全程满仓，检验高门槛是否比渐进等权更好",
+              "avg_weight_pct": 97.0,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 7.35,
+                "same_weight_cagr_pct": 2.71,
+                "alpha_vs_same_weight_pct": 4.64,
+                "utility_gamma": 3.0,
+                "cer_pct": 0.89,
+                "same_weight_cer_pct": -3.76,
+                "delta_cer_vs_same_weight_pct": 4.65,
+                "delta_cer_vs_buy_hold_pct": 5.08,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -26.2,
+                "same_weight_mdd_pct": -34.2,
+                "buy_hold_mdd_pct": -35.1,
+                "cvar5_monthly_pct": -15.25,
+                "same_weight_cvar5_monthly_pct": -15.91,
+                "max_uw_months": 8.2,
+                "same_weight_uw_months": 8.2,
+                "unrecovered_drawdown": true,
+                "calmar": 0.28,
+                "sortino": 0.61,
+                "sharpe": 0.42,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2026-07",
+                  "market_month_pct": -17.02,
+                  "strategy_month_pct": -17.02,
+                  "same_weight_month_pct": -16.54
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 1,
+                "merged_defense_episodes": 1,
+                "order_count": 1,
+                "round_trips": 0,
+                "reduced_days_pct": 5.0,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 35,
+                "switches_per_yr": 0.3,
+                "ann_turnover": 0.21,
+                "total_trade_cost_pct_of_initial_nav": 0.040052,
+                "crash_month_save_pct": 1.16,
+                "rally_month_cost_pct": 0.0,
+                "cost_2x_alpha_pct": 4.63,
+                "delay_1d_alpha_pct": 4.65,
+                "breakeven_one_way_cost_bp": 2214.3
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.0,
+                "half1_alpha_pct": 0.0,
+                "half2_alpha_pct": 9.4,
+                "effective_episodes": 1
+              },
+              "ruler6_portfolio_increment": {
+                "corr_with_existing_defense": 0.651,
+                "base_cagr_pct": 7.9,
+                "combined_cagr_pct": 7.83,
+                "delta_cagr_pct": -0.07,
+                "base_cer_pct": 2.99,
+                "combined_cer_pct": 2.73,
+                "delta_cer_pct": -0.26,
+                "base_mdd_pct": -24.0,
+                "combined_mdd_pct": -24.3,
+                "base_cvar5_monthly_pct": -12.53,
+                "combined_cvar5_monthly_pct": -12.92,
+                "coverage_and_cost_table": {
+                  "step_in_days_when_base_quiet": 0,
+                  "cum_loss_avoided_on_down_days_pct": 0.0,
+                  "cum_rally_cost_on_up_days_pct": 0.0,
+                  "net_step_in_contribution_pct": 0.0
+                },
+                "actual_position_table": {
+                  "base_avg_weight_pct": 84.5,
+                  "combined_avg_weight_pct": 86.2,
+                  "base_reduced_days_pct": 81.9,
+                  "combined_reduced_days_pct": 81.2,
+                  "base_max_continuous_reduced_days": 182,
+                  "combined_max_continuous_reduced_days": 182,
+                  "base_ann_turnover": 1.3,
+                  "combined_ann_turnover": 1.14
+                }
+              },
+              "weaknesses_cn": [
+                "并入现有防线组合后既未提升效用也未压浅回撤，缺乏边际增量",
+                "前后两半表现不一致（前半 +0.00点 / 后半 +9.40点）",
+                "合并防守区间仅 1 次，有效独立事件偏少"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "signal-conflict-breadth-funding-vs-cn6-2026-12-01": {
+      "hs300": {
+        "explore": {
+          "baseline_cn6": {
+            "input_check": {
+              "n_return_days": 3747,
+              "range": [
+                "2008-08-04",
+                "2023-12-29"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "PASSED_STAGE",
+            "corrected": {
+              "verdict": "PASSED_STAGE",
+              "verdict_cn": "达到当前验证要求",
+              "passed": true,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "国内六项低相关防守防线等权共振，逆风期渐进降仓防深熊回撤",
+              "avg_weight_pct": 77.3,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 4.68,
+                "same_weight_cagr_pct": 1.45,
+                "alpha_vs_same_weight_pct": 3.23,
+                "utility_gamma": 3.0,
+                "cer_pct": 1.5,
+                "same_weight_cer_pct": -1.96,
+                "delta_cer_vs_same_weight_pct": 3.46,
+                "delta_cer_vs_buy_hold_pct": 6.01,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -35.2,
+                "same_weight_mdd_pct": -37.8,
+                "buy_hold_mdd_pct": -46.7,
+                "cvar5_monthly_pct": -10.61,
+                "same_weight_cvar5_monthly_pct": -12.37,
+                "max_uw_months": 47.5,
+                "same_weight_uw_months": 64.7,
+                "unrecovered_drawdown": true,
+                "calmar": 0.13,
+                "sortino": 0.5,
+                "sharpe": 0.35,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2008-10",
+                  "market_month_pct": -25.85,
+                  "strategy_month_pct": -12.22,
+                  "same_weight_month_pct": -20.48
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 18,
+                "merged_defense_episodes": 18,
+                "order_count": 136,
+                "round_trips": 17,
+                "reduced_days_pct": 90.0,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 717,
+                "switches_per_yr": 8.8,
+                "ann_turnover": 1.38,
+                "total_trade_cost_pct_of_initial_nav": 1.704317,
+                "crash_month_save_pct": 2.46,
+                "rally_month_cost_pct": -1.74,
+                "cost_2x_alpha_pct": 3.15,
+                "delay_1d_alpha_pct": 2.89,
+                "breakeven_one_way_cost_bp": 239.1
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.0,
+                "half1_alpha_pct": 3.71,
+                "half2_alpha_pct": 2.72,
+                "effective_episodes": 18
+              },
+              "ruler6_portfolio_increment": null,
+              "weaknesses_cn": []
+            }
+          },
+          "override_buy_when_breadth_ice": {
+            "input_check": {
+              "n_return_days": 3747,
+              "range": [
+                "2008-08-04",
+                "2023-12-29"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "FAILED_TARGET",
+            "corrected": {
+              "verdict": "FAILED_TARGET",
+              "verdict_cn": "未达到目标",
+              "passed": false,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "冲突检验：遇到全A 50日宽度<=18%所谓机会灯时解除国内六防线、改回满仓左侧低吸",
+              "avg_weight_pct": 82.1,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 4.09,
+                "same_weight_cagr_pct": 1.43,
+                "alpha_vs_same_weight_pct": 2.66,
+                "utility_gamma": 3.0,
+                "cer_pct": -0.11,
+                "same_weight_cer_pct": -2.43,
+                "delta_cer_vs_same_weight_pct": 2.32,
+                "delta_cer_vs_buy_hold_pct": 4.4,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -42.3,
+                "same_weight_mdd_pct": -39.7,
+                "buy_hold_mdd_pct": -46.7,
+                "cvar5_monthly_pct": -13.31,
+                "same_weight_cvar5_monthly_pct": -13.1,
+                "max_uw_months": 58.8,
+                "same_weight_uw_months": 64.7,
+                "unrecovered_drawdown": true,
+                "calmar": 0.1,
+                "sortino": 0.43,
+                "sharpe": 0.3,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2008-10",
+                  "market_month_pct": -25.85,
+                  "strategy_month_pct": -25.85,
+                  "same_weight_month_pct": -21.64
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 76,
+                "merged_defense_episodes": 76,
+                "order_count": 227,
+                "round_trips": 75,
+                "reduced_days_pct": 75.7,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 232,
+                "switches_per_yr": 14.7,
+                "ann_turnover": 3.42,
+                "total_trade_cost_pct_of_initial_nav": 3.817501,
+                "crash_month_save_pct": 1.74,
+                "rally_month_cost_pct": -1.23,
+                "cost_2x_alpha_pct": 2.49,
+                "delay_1d_alpha_pct": 2.72,
+                "breakeven_one_way_cost_bp": 83.0
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.0033,
+                "half1_alpha_pct": 1.81,
+                "half2_alpha_pct": 3.54,
+                "effective_episodes": 76
+              },
+              "ruler6_portfolio_increment": {
+                "corr_with_existing_defense": 0.66,
+                "base_cagr_pct": 4.68,
+                "combined_cagr_pct": 4.42,
+                "delta_cagr_pct": -0.26,
+                "base_cer_pct": 1.5,
+                "combined_cer_pct": 0.81,
+                "delta_cer_pct": -0.69,
+                "base_mdd_pct": -35.2,
+                "combined_mdd_pct": -36.0,
+                "base_cvar5_monthly_pct": -10.61,
+                "combined_cvar5_monthly_pct": -11.91,
+                "coverage_and_cost_table": {
+                  "step_in_days_when_base_quiet": 0,
+                  "cum_loss_avoided_on_down_days_pct": 0.0,
+                  "cum_rally_cost_on_up_days_pct": 0.0,
+                  "net_step_in_contribution_pct": 0.0
+                },
+                "actual_position_table": {
+                  "base_avg_weight_pct": 77.3,
+                  "combined_avg_weight_pct": 79.7,
+                  "base_reduced_days_pct": 90.0,
+                  "combined_reduced_days_pct": 89.9,
+                  "base_max_continuous_reduced_days": 717,
+                  "combined_max_continuous_reduced_days": 717,
+                  "base_ann_turnover": 1.38,
+                  "combined_ann_turnover": 2.39
+                }
+              },
+              "weaknesses_cn": [
+                "年均订单变动 14.7 次偏频繁，实盘易磨损",
+                "并入现有防线组合后既未提升效用也未压浅回撤，缺乏边际增量"
+              ]
+            }
+          }
+        },
+        "holdout": {
+          "baseline_cn6": {
+            "input_check": {
+              "n_return_days": 678,
+              "range": [
+                "2024-01-02",
+                "2026-10-23"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "PASSED_STAGE",
+            "corrected": {
+              "verdict": "PASSED_STAGE",
+              "verdict_cn": "达到当前验证要求",
+              "passed": true,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "国内六项低相关防守防线等权共振，逆风期渐进降仓防深熊回撤",
+              "avg_weight_pct": 85.8,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 7.79,
+                "same_weight_cagr_pct": 5.85,
+                "alpha_vs_same_weight_pct": 1.94,
+                "utility_gamma": 3.0,
+                "cer_pct": 5.11,
+                "same_weight_cer_pct": 3.38,
+                "delta_cer_vs_same_weight_pct": 1.73,
+                "delta_cer_vs_buy_hold_pct": 1.91,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -14.8,
+                "same_weight_mdd_pct": -17.5,
+                "buy_hold_mdd_pct": -20.2,
+                "cvar5_monthly_pct": -5.87,
+                "same_weight_cvar5_monthly_pct": -6.07,
+                "max_uw_months": 10.1,
+                "same_weight_uw_months": 10.1,
+                "unrecovered_drawdown": true,
+                "calmar": 0.53,
+                "sortino": 0.84,
+                "sharpe": 0.56,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2026-07",
+                  "market_month_pct": -7.86,
+                  "strategy_month_pct": -6.65,
+                  "same_weight_month_pct": -6.74
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 7,
+                "merged_defense_episodes": 7,
+                "order_count": 28,
+                "round_trips": 6,
+                "reduced_days_pct": 81.3,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 179,
+                "switches_per_yr": 10.0,
+                "ann_turnover": 1.33,
+                "total_trade_cost_pct_of_initial_nav": 0.220953,
+                "crash_month_save_pct": 1.09,
+                "rally_month_cost_pct": -0.86,
+                "cost_2x_alpha_pct": 1.87,
+                "delay_1d_alpha_pct": 1.63,
+                "breakeven_one_way_cost_bp": 151.1
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.01,
+                "half1_alpha_pct": 0.85,
+                "half2_alpha_pct": 3.08,
+                "effective_episodes": 7
+              },
+              "ruler6_portfolio_increment": null,
+              "weaknesses_cn": []
+            }
+          },
+          "override_buy_when_breadth_ice": {
+            "input_check": {
+              "n_return_days": 678,
+              "range": [
+                "2024-01-02",
+                "2026-10-23"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "FAILED_TARGET",
+            "corrected": {
+              "verdict": "FAILED_TARGET",
+              "verdict_cn": "未达到目标",
+              "passed": false,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "冲突检验：遇到全A 50日宽度<=18%所谓机会灯时解除国内六防线、改回满仓左侧低吸",
+              "avg_weight_pct": 88.2,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 8.9,
+                "same_weight_cagr_pct": 5.98,
+                "alpha_vs_same_weight_pct": 2.92,
+                "utility_gamma": 3.0,
+                "cer_pct": 6.01,
+                "same_weight_cer_pct": 3.36,
+                "delta_cer_vs_same_weight_pct": 2.65,
+                "delta_cer_vs_buy_hold_pct": 2.81,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -15.3,
+                "same_weight_mdd_pct": -18.0,
+                "buy_hold_mdd_pct": -20.2,
+                "cvar5_monthly_pct": -6.49,
+                "same_weight_cvar5_monthly_pct": -6.24,
+                "max_uw_months": 10.0,
+                "same_weight_uw_months": 10.1,
+                "unrecovered_drawdown": true,
+                "calmar": 0.58,
+                "sortino": 0.93,
+                "sharpe": 0.61,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2026-07",
+                  "market_month_pct": -7.86,
+                  "strategy_month_pct": -7.26,
+                  "same_weight_month_pct": -6.93
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 19,
+                "merged_defense_episodes": 19,
+                "order_count": 52,
+                "round_trips": 18,
+                "reduced_days_pct": 70.2,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 76,
+                "switches_per_yr": 18.5,
+                "ann_turnover": 3.27,
+                "total_trade_cost_pct_of_initial_nav": 0.550253,
+                "crash_month_save_pct": 1.03,
+                "rally_month_cost_pct": -0.27,
+                "cost_2x_alpha_pct": 2.74,
+                "delay_1d_alpha_pct": 1.57,
+                "breakeven_one_way_cost_bp": 94.8
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.0,
+                "half1_alpha_pct": 2.24,
+                "half2_alpha_pct": 3.58,
+                "effective_episodes": 19
+              },
+              "ruler6_portfolio_increment": {
+                "corr_with_existing_defense": 0.773,
+                "base_cagr_pct": 7.79,
+                "combined_cagr_pct": 8.34,
+                "delta_cagr_pct": 0.55,
+                "base_cer_pct": 5.11,
+                "combined_cer_pct": 5.57,
+                "delta_cer_pct": 0.46,
+                "base_mdd_pct": -14.8,
+                "combined_mdd_pct": -15.0,
+                "base_cvar5_monthly_pct": -5.87,
+                "combined_cvar5_monthly_pct": -6.18,
+                "coverage_and_cost_table": {
+                  "step_in_days_when_base_quiet": 0,
+                  "cum_loss_avoided_on_down_days_pct": 0.0,
+                  "cum_rally_cost_on_up_days_pct": 0.0,
+                  "net_step_in_contribution_pct": 0.0
+                },
+                "actual_position_table": {
+                  "base_avg_weight_pct": 85.8,
+                  "combined_avg_weight_pct": 87.0,
+                  "base_reduced_days_pct": 81.3,
+                  "combined_reduced_days_pct": 81.3,
+                  "base_max_continuous_reduced_days": 179,
+                  "combined_max_continuous_reduced_days": 179,
+                  "base_ann_turnover": 1.33,
+                  "combined_ann_turnover": 2.29
+                }
+              },
+              "weaknesses_cn": [
+                "年均订单变动 18.5 次偏频繁，实盘易磨损"
+              ]
+            }
+          }
+        }
+      },
+      "zz500": {
+        "explore": {
+          "baseline_cn6": {
+            "input_check": {
+              "n_return_days": 3747,
+              "range": [
+                "2008-08-04",
+                "2023-12-29"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "PASSED_STAGE",
+            "corrected": {
+              "verdict": "PASSED_STAGE",
+              "verdict_cn": "达到当前验证要求",
+              "passed": true,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "国内六项低相关防守防线等权共振，逆风期渐进降仓防深熊回撤",
+              "avg_weight_pct": 77.3,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 6.61,
+                "same_weight_cagr_pct": 3.57,
+                "alpha_vs_same_weight_pct": 3.04,
+                "utility_gamma": 3.0,
+                "cer_pct": 2.55,
+                "same_weight_cer_pct": -0.75,
+                "delta_cer_vs_same_weight_pct": 3.3,
+                "delta_cer_vs_buy_hold_pct": 6.03,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -45.8,
+                "same_weight_mdd_pct": -54.5,
+                "buy_hold_mdd_pct": -65.2,
+                "cvar5_monthly_pct": -11.95,
+                "same_weight_cvar5_monthly_pct": -13.98,
+                "max_uw_months": 99.1,
+                "same_weight_uw_months": 99.1,
+                "unrecovered_drawdown": true,
+                "calmar": 0.14,
+                "sortino": 0.58,
+                "sharpe": 0.43,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2016-01",
+                  "market_month_pct": -28.2,
+                  "strategy_month_pct": -17.89,
+                  "same_weight_month_pct": -22.33
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 18,
+                "merged_defense_episodes": 18,
+                "order_count": 136,
+                "round_trips": 17,
+                "reduced_days_pct": 90.0,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 717,
+                "switches_per_yr": 8.8,
+                "ann_turnover": 1.38,
+                "total_trade_cost_pct_of_initial_nav": 2.236755,
+                "crash_month_save_pct": 2.75,
+                "rally_month_cost_pct": -2.0,
+                "cost_2x_alpha_pct": 2.97,
+                "delay_1d_alpha_pct": 2.66,
+                "breakeven_one_way_cost_bp": 226.1
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.01,
+                "half1_alpha_pct": 4.7,
+                "half2_alpha_pct": 1.54,
+                "effective_episodes": 18
+              },
+              "ruler6_portfolio_increment": null,
+              "weaknesses_cn": []
+            }
+          },
+          "override_buy_when_breadth_ice": {
+            "input_check": {
+              "n_return_days": 3747,
+              "range": [
+                "2008-08-04",
+                "2023-12-29"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "FAILED_TARGET",
+            "corrected": {
+              "verdict": "FAILED_TARGET",
+              "verdict_cn": "未达到目标",
+              "passed": false,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "冲突检验：遇到全A 50日宽度<=18%所谓机会灯时解除国内六防线、改回满仓左侧低吸",
+              "avg_weight_pct": 82.1,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 5.82,
+                "same_weight_cagr_pct": 3.65,
+                "alpha_vs_same_weight_pct": 2.17,
+                "utility_gamma": 3.0,
+                "cer_pct": 0.37,
+                "same_weight_cer_pct": -1.23,
+                "delta_cer_vs_same_weight_pct": 1.6,
+                "delta_cer_vs_buy_hold_pct": 3.85,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -53.6,
+                "same_weight_mdd_pct": -57.0,
+                "buy_hold_mdd_pct": -65.2,
+                "cvar5_monthly_pct": -15.6,
+                "same_weight_cvar5_monthly_pct": -14.81,
+                "max_uw_months": 99.1,
+                "same_weight_uw_months": 99.1,
+                "unrecovered_drawdown": true,
+                "calmar": 0.11,
+                "sortino": 0.49,
+                "sharpe": 0.37,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2016-01",
+                  "market_month_pct": -28.2,
+                  "strategy_month_pct": -24.94,
+                  "same_weight_month_pct": -23.6
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 76,
+                "merged_defense_episodes": 76,
+                "order_count": 227,
+                "round_trips": 75,
+                "reduced_days_pct": 75.7,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 232,
+                "switches_per_yr": 14.7,
+                "ann_turnover": 3.42,
+                "total_trade_cost_pct_of_initial_nav": 4.859872,
+                "crash_month_save_pct": 1.8,
+                "rally_month_cost_pct": -1.4,
+                "cost_2x_alpha_pct": 1.98,
+                "delay_1d_alpha_pct": 2.4,
+                "breakeven_one_way_cost_bp": 68.7
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.0267,
+                "half1_alpha_pct": 1.18,
+                "half2_alpha_pct": 2.95,
+                "effective_episodes": 76
+              },
+              "ruler6_portfolio_increment": {
+                "corr_with_existing_defense": 0.66,
+                "base_cagr_pct": 6.61,
+                "combined_cagr_pct": 6.27,
+                "delta_cagr_pct": -0.34,
+                "base_cer_pct": 2.55,
+                "combined_cer_pct": 1.61,
+                "delta_cer_pct": -0.94,
+                "base_mdd_pct": -45.8,
+                "combined_mdd_pct": -49.6,
+                "base_cvar5_monthly_pct": -11.95,
+                "combined_cvar5_monthly_pct": -13.75,
+                "coverage_and_cost_table": {
+                  "step_in_days_when_base_quiet": 0,
+                  "cum_loss_avoided_on_down_days_pct": 0.0,
+                  "cum_rally_cost_on_up_days_pct": 0.0,
+                  "net_step_in_contribution_pct": 0.0
+                },
+                "actual_position_table": {
+                  "base_avg_weight_pct": 77.3,
+                  "combined_avg_weight_pct": 79.7,
+                  "base_reduced_days_pct": 90.0,
+                  "combined_reduced_days_pct": 89.9,
+                  "base_max_continuous_reduced_days": 717,
+                  "combined_max_continuous_reduced_days": 717,
+                  "base_ann_turnover": 1.38,
+                  "combined_ann_turnover": 2.39
+                }
+              },
+              "weaknesses_cn": [
+                "年均订单变动 14.7 次偏频繁，实盘易磨损",
+                "并入现有防线组合后既未提升效用也未压浅回撤，缺乏边际增量"
+              ]
+            }
+          }
+        },
+        "holdout": {
+          "baseline_cn6": {
+            "input_check": {
+              "n_return_days": 678,
+              "range": [
+                "2024-01-02",
+                "2026-10-23"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "PASSED_STAGE",
+            "corrected": {
+              "verdict": "PASSED_STAGE",
+              "verdict_cn": "达到当前验证要求",
+              "passed": true,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "国内六项低相关防守防线等权共振，逆风期渐进降仓防深熊回撤",
+              "avg_weight_pct": 85.8,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 10.9,
+                "same_weight_cagr_pct": 7.61,
+                "alpha_vs_same_weight_pct": 3.29,
+                "utility_gamma": 3.0,
+                "cer_pct": 5.81,
+                "same_weight_cer_pct": 2.69,
+                "delta_cer_vs_same_weight_pct": 3.12,
+                "delta_cer_vs_buy_hold_pct": 4.11,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -19.4,
+                "same_weight_mdd_pct": -22.9,
+                "buy_hold_mdd_pct": -26.3,
+                "cvar5_monthly_pct": -12.53,
+                "same_weight_cvar5_monthly_pct": -13.17,
+                "max_uw_months": 8.7,
+                "same_weight_uw_months": 8.2,
+                "unrecovered_drawdown": true,
+                "calmar": 0.56,
+                "sortino": 0.89,
+                "sharpe": 0.59,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2026-07",
+                  "market_month_pct": -17.02,
+                  "strategy_month_pct": -14.5,
+                  "same_weight_month_pct": -14.7
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 7,
+                "merged_defense_episodes": 7,
+                "order_count": 28,
+                "round_trips": 6,
+                "reduced_days_pct": 81.3,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 179,
+                "switches_per_yr": 10.0,
+                "ann_turnover": 1.33,
+                "total_trade_cost_pct_of_initial_nav": 0.226964,
+                "crash_month_save_pct": 1.77,
+                "rally_month_cost_pct": -0.86,
+                "cost_2x_alpha_pct": 3.22,
+                "delay_1d_alpha_pct": 2.74,
+                "breakeven_one_way_cost_bp": 253.4
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.02,
+                "half1_alpha_pct": 1.12,
+                "half2_alpha_pct": 5.53,
+                "effective_episodes": 7
+              },
+              "ruler6_portfolio_increment": null,
+              "weaknesses_cn": []
+            }
+          },
+          "override_buy_when_breadth_ice": {
+            "input_check": {
+              "n_return_days": 678,
+              "range": [
+                "2024-01-02",
+                "2026-10-23"
+              ],
+              "matched_all_archived_checks": true,
+              "mismatches": {}
+            },
+            "archived_verdict": "FAILED_TARGET",
+            "corrected": {
+              "verdict": "FAILED_TARGET",
+              "verdict_cn": "未达到目标",
+              "passed": false,
+              "purpose": "defense",
+              "prerequisite_ok": true,
+              "prerequisite_note_cn": "四时间链顺序核验通过",
+              "economic_rationale_cn": "冲突检验：遇到全A 50日宽度<=18%所谓机会灯时解除国内六防线、改回满仓左侧低吸",
+              "avg_weight_pct": 88.2,
+              "ruler1_economic_logic_ok": true,
+              "ruler2_return_and_utility": {
+                "cagr_pct": 11.96,
+                "same_weight_cagr_pct": 7.76,
+                "alpha_vs_same_weight_pct": 4.2,
+                "utility_gamma": 3.0,
+                "cer_pct": 6.24,
+                "same_weight_cer_pct": 2.55,
+                "delta_cer_vs_same_weight_pct": 3.69,
+                "delta_cer_vs_buy_hold_pct": 4.54,
+                "note_cn": "普通年化净收益与效用分数分开报告，效用分含波动惩罚、非真实年化收益"
+              },
+              "ruler3_four_layer_risk": {
+                "mdd_pct": -20.6,
+                "same_weight_mdd_pct": -23.5,
+                "buy_hold_mdd_pct": -26.3,
+                "cvar5_monthly_pct": -14.07,
+                "same_weight_cvar5_monthly_pct": -13.53,
+                "max_uw_months": 8.1,
+                "same_weight_uw_months": 8.2,
+                "unrecovered_drawdown": true,
+                "calmar": 0.58,
+                "sortino": 0.94,
+                "sharpe": 0.62,
+                "paired_worst_month_diag": {
+                  "worst_market_month": "2026-07",
+                  "market_month_pct": -17.02,
+                  "strategy_month_pct": -15.75,
+                  "same_weight_month_pct": -15.1
+                }
+              },
+              "ruler4_friction_and_insurance": {
+                "signal_triggers": 19,
+                "merged_defense_episodes": 19,
+                "order_count": 52,
+                "round_trips": 18,
+                "reduced_days_pct": 70.2,
+                "empty_days_pct": 0.0,
+                "max_continuous_reduced_days": 76,
+                "switches_per_yr": 18.5,
+                "ann_turnover": 3.27,
+                "total_trade_cost_pct_of_initial_nav": 0.56449,
+                "crash_month_save_pct": 1.55,
+                "rally_month_cost_pct": -0.47,
+                "cost_2x_alpha_pct": 4.02,
+                "delay_1d_alpha_pct": 2.44,
+                "breakeven_one_way_cost_bp": 134.3
+              },
+              "ruler5_robustness": {
+                "placebo_p": 0.0,
+                "half1_alpha_pct": 2.71,
+                "half2_alpha_pct": 5.86,
+                "effective_episodes": 19
+              },
+              "ruler6_portfolio_increment": {
+                "corr_with_existing_defense": 0.773,
+                "base_cagr_pct": 10.9,
+                "combined_cagr_pct": 11.44,
+                "delta_cagr_pct": 0.54,
+                "base_cer_pct": 5.81,
+                "combined_cer_pct": 6.05,
+                "delta_cer_pct": 0.24,
+                "base_mdd_pct": -19.4,
+                "combined_mdd_pct": -20.0,
+                "base_cvar5_monthly_pct": -12.53,
+                "combined_cvar5_monthly_pct": -13.3,
+                "coverage_and_cost_table": {
+                  "step_in_days_when_base_quiet": 0,
+                  "cum_loss_avoided_on_down_days_pct": 0.0,
+                  "cum_rally_cost_on_up_days_pct": 0.0,
+                  "net_step_in_contribution_pct": 0.0
+                },
+                "actual_position_table": {
+                  "base_avg_weight_pct": 85.8,
+                  "combined_avg_weight_pct": 87.0,
+                  "base_reduced_days_pct": 81.3,
+                  "combined_reduced_days_pct": 81.3,
+                  "base_max_continuous_reduced_days": 179,
+                  "combined_max_continuous_reduced_days": 179,
+                  "base_ann_turnover": 1.33,
+                  "combined_ann_turnover": 2.29
+                }
+              },
+              "weaknesses_cn": [
+                "年均订单变动 18.5 次偏频繁，实盘易磨损"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
