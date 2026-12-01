@@ -1,0 +1,67 @@
+{
+  "as_of": "2026-12-01",
+  "question": "现行因子研究规范是否在近期真实入口得到执行",
+  "mode": "methodology_audit",
+  "execution_status": "completed",
+  "decision": "sampled implementations fail the stated timing, independence and forward-date criteria",
+  "strategy_backtests": 0,
+  "sealed_data_opened": false,
+  "python_probe": {
+    "timing": {
+      "chain_accepted": true,
+      "reported_change_in_down_month_pct": 0.0,
+      "cash_account_from_same_closes_pct": -10.0,
+      "fixture": "100 before signal, 90 at the following close when sale fills; zero fees"
+    },
+    "independence": {
+      "actual_continuous_runs_per_condition": [
+        1,
+        1
+      ],
+      "reported_independent_events": [
+        5,
+        5
+      ],
+      "median_pct": [
+        10.0,
+        -10.0
+      ],
+      "verdict": "COMPLEMENTARY",
+      "adjacent_60_trading_day_windows_share": 40
+    },
+    "published_eight_events": {
+      "events": 8,
+      "down": 6,
+      "mean_60d_pct": -5.475,
+      "median_adverse_move_pct": -10.85
+    }
+  },
+  "local_documents_sha256": {
+    "docs/research/quant-research-standard.v1.md": "f5a444e01725cadd8c23bf537f40cfba72f048f7aa9788d1768ea80ff147987a",
+    "docs/experiments/factor-method-standards-increment-2026-11-03.md": "17ed191996c2eb40f9104fdffe79fe8a77c590211483fb70aa6df2b3467fd66d",
+    "docs/experiments/buy-side-method-increment-2026-11-05.md": "8012d4324c612662255140214db936fe3c1f4a24b8af85c994e599bd63670182",
+    "docs/experiments/semiconductor-capital-cycle-broad-audit-2026-11-30.md": "70c1d9dfd9ab5c093fbe1a4e77d2993f3fbcc93de2c934224294de56d3643449",
+    "docs/experiments/cn6-full-lit-regime-2026-12-01.md": "c6d67a4b1e20f258a242739362ac86db44ac22fe7b16c303a3378b9a01e40f7f",
+    "docs/experiments/signal-conflict-breadth-funding-vs-cn6-2026-12-01.md": "e18a7aed0ee67d5795d10d35972fd53a1e3c46594e843788817d9028c3bbc756",
+    "docs/experiments/cn-us-leader-multifactor-study-2026-11-29.md": "5be8e61ea79888b408ebe35e3057640dbfed63d3d87005c7189821d482c6bc4d",
+    "docs/experiments/raw/cn6-full-lit-regime-2026-12-01/run_cn6_full_lit_study.py": "a765c0f382d8d7dab0626d9bc3b9c2ac083a8c8d319c7983b0011d1d3a79a098",
+    "docs/experiments/raw/signal-conflict-breadth-funding-vs-cn6-2026-12-01/run_conflict_study.py": "566b5334c36238584ee591fd519930b9d7c01f5e94d318383e00879ee445f67a",
+    "src/lei_signal/strategy_lab/validation.py": "0d0027513bf7c146f47b67a1cdc9e62a5fa0b9dcbe770d3214f553d2ab629524",
+    "src/lei_signal/strategy_lab/semi_capital_cycle_audit.py": "4f69deb6596f8c3386d65cb1918f5dd2996fa602b6927280a61ab0fb2fd89667",
+    "src/lei_signal/copilot/signal_conflict_audit.py": "65c64ef3b13f85aef8b771c2cb43ee4594ec578953ce273543426cfa501bb9d6",
+    "src/lei_signal/fundamentals/fund_forward_ledger.py": "6b6809fbc992914b30c40ba12b83d0177c4c4957dae433137885aa2eb27da7cc",
+    "docs/experiments/raw/factor-research-process-evidence-audit-2026-12-01/check_examples.py": "034bc845d94b1238711db0ff92e2548159bc70e758ec78ef5320c3cec680237e",
+    "docs/experiments/raw/factor-research-process-evidence-audit-2026-12-01/vintages.json": "e49e6bd22d515eb2a7e35111ccdb8285ec6ba5b3ff6714c8d48d03dd15f55065"
+  },
+  "hs300_snapshot_readback": {
+    "as_of_date": "2026-11-24",
+    "created_at_utc": "2026-11-26T04:15:46.194615+00:00",
+    "latest_nav_date": "2026-11-24",
+    "new_performance_verified": false
+  },
+  "source_limitations": [
+    "2019 vintage request returned HTTP 404; both available comparisons postdate the 2018 observation.",
+    "The X discussion was read via a public thread mirror.",
+    "Existing strategy performance was not re-estimated."
+  ]
+}

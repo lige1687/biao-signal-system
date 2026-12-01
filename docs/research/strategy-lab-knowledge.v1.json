@@ -4,6 +4,21 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "ap-method-evidence-clock-episode-unit-20261201",
+      "domain": "research_method",
+      "title": "成交前错记收益、按冷却日重复计算同轮状态、旧资料日起算前向成绩",
+      "keywords": [
+        "成交前错记收益",
+        "同轮状态重复计数",
+        "封存日期错置"
+      ],
+      "scope": "仅用于审核研究证据的时间和样本口径",
+      "evidence": "卖前下跌10%的零费样本被报为0%；两个连续状态各被计成5次；有一张名单的资料日比实际封存早两天。",
+      "economic_reason": "成交前涨跌属于原持仓；重复观察共享噪声；锁定前的市场变化不能验证新决定。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/factor-research-process-evidence-audit-2026-12-01.md"
+    },
+    {
       "id": "ap-lagged-quarterly-sector-rotation",
       "title": "靠滞后季报挑高景气/景气加速做行业轮动",
       "keywords": ["季报", "高景气", "景气加速", "行业轮动", "财报轮动"],
