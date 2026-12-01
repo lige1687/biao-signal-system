@@ -25,7 +25,7 @@ INDEXES = [
     ("value", "105868", "价值", "WORLD VALUE Standard (Large+Mid Cap)"),
     ("minimumVolatility", "129896", "最小波动", "WORLD MINIMUM VOLATILITY (USD) Standard (Large+Mid Cap)"),
 ]
-CACHE = Path(__file__).resolve().parents[3] / ".codex/market-style-observation-20261020/daily-history-cache.json"
+CACHE = Path(__file__).resolve().parents[3] / "data/cache/market-style-observation/daily-history-cache.json"
 _LOCK = threading.Lock()
 _MEMORY: dict | None = None
 _RETRY_AFTER = 0.0

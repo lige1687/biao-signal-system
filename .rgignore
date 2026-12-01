@@ -1,0 +1,34 @@
+# AI 与开发者默认全仓检索屏蔽清单（软隔离：原件完整保留，仅默认跳过噪音区）
+# 需要显式查历史归档时，可传 --no-ignore 或直接指定具体子目录路径
+
+# 1. 已冻结禁碰的旧前端、小程序与归档脚本
+miniapp/
+src/lei_signal/ui/
+scripts/archive/
+scripts/legacy_recovery/
+scripts/round5_repro/
+
+# 2. 海量测试样本夹具、原始行情缓存与运行日志
+tests/fixtures/
+data/
+data_cache/
+logs/
+
+# 3. 历史归档、冷实验大包、历史进度稿与运维媒体
+docs/archive/
+docs/experiments/raw/
+docs/ops/media/
+docs/ops/recovery/
+docs/ops/work-progress/archive-*/
+docs/superpowers/
+docs/timing-sweep/
+docs/literature-learning/
+docs/progress/
+
+# 4. 工具运行缓存与构建产物
+.biao/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+web/dist/
+web/node_modules/

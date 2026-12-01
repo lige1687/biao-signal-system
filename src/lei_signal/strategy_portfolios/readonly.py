@@ -82,7 +82,7 @@ def _presentation(*, history_root: Path, cache_root: Path | None = None):
     }
     history_root = Path(history_root)
     cache_root = Path(cache_root) if cache_root is not None else (
-        service.ROOT / ".codex/strategy-portfolios-display"
+        service.ROOT / "data/cache/strategy-portfolios-display"
     )
     history_path = None
     history_hash = None
