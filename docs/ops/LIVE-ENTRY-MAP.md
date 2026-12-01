@@ -34,6 +34,7 @@
 
 ## 三、启动与日常验收唯一命令
 
-- 启动/重启本机看板：`biao`（或 `bash scripts/biao-ctl.sh restart`）
+- 本机终端和 AI 后台共用 `biao`。只看状态用 `biao status`，只启动用 `biao start`，改完代码要重启仍直接打 `biao`。正式端口被其他进程占用会提示；其他窗口的调试服务保留。首次接通命令见[看板运维手册](运维手册.md)。
 - 仓库与规则健康自检：`python3 scripts/check_repo_hygiene.py`
-- 开题防重查重：走 `strategy_lab preflight` 联查五大历史底账
+- Codex 和 Antigravity 开新研究前先看[正在做的任务](work-progress/active-board.md#正在做的任务)，再用 `python3 -m lei_signal.strategy_lab preflight --topic "研究问题"` 查已做的题、原报告和适用范围。复盘中的专项研究也会读这份查重结果；相关题先核对同一市场、规则与时期，保留有实质差异的验证。
+- 到[研究进度与审批](http://127.0.0.1:5173/factors?wb=progress)接着已有版本做；两个 AI 也可用 `research-releases --surface research` 查同一份进度。确有新题时从现有开题入口加 `--register` 登记一次，自动进入共享研究目录。研究结论供查阅；放上日常看板和让 AI 用它作日常判断分别按[原审批流程](../research/research-publication.md)由本人确认。

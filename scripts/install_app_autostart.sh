@@ -13,34 +13,28 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 AGENTS="$HOME/Library/LaunchAgents"
+bash "$SCRIPT_DIR/biao-ctl.sh" check-ports
+bash "$SCRIPT_DIR/biao-ctl.sh" install-command
 mkdir -p "$AGENTS"
-
-# 接管前先清理手动占用的端口(8000 后端 / 5173 前端)，避免新旧进程抢端口导致反复崩溃重启
-for port in 8000 5173; do
-    pids="$(lsof -ti:"$port" 2>/dev/null || true)"
-    if [ -n "$pids" ]; then
-        echo "  • 清理占用 $port 的手动旧进程 (PID: $pids)"
-        echo "$pids" | xargs kill 2>/dev/null || true
-        sleep 1
-    fi
-done
 
 install_agent () {
     local name="$1"
     local src="$SCRIPT_DIR/launchd/$name.plist"
     local dst="$AGENTS/$name.plist"
     echo "▶ 安装 $name"
+    local domain="gui/$(id -u)"
+    if cmp -s "$src" "$dst" && launchctl print "$domain/$name" >/dev/null 2>&1; then
+        echo "  已加载同一配置，继续使用。"
+        return
+    fi
     cp "$src" "$dst"
     # 先卸载旧实例（兼容新旧两种方式），再 bootstrap
-    launchctl bootout "gui/$(id -u)/$name" 2>/dev/null || true
-    launchctl unload "$dst" 2>/dev/null || true
-    if launchctl bootstrap "gui/$(id -u)" "$dst" 2>/dev/null; then
-        launchctl enable "gui/$(id -u)/$name" 2>/dev/null || true
-        echo "  ✓ 已用 launchctl bootstrap 加载（新版 macOS，且 RunAtLoad 已触发立即启动）"
-    else
-        launchctl load "$dst" 2>/dev/null || true
-        echo "  ✓ 已用 launchctl load 加载（旧版 macOS）"
+    if launchctl print "$domain/$name" >/dev/null 2>&1; then
+        launchctl bootout "$domain/$name"
     fi
+    launchctl enable "$domain/$name"
+    launchctl bootstrap "$domain" "$dst"
+    echo "  ✓ 已加载 $name"
 }
 
 install_agent com.lei.backend
