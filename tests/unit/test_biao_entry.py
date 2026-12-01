@@ -95,6 +95,8 @@ def test_other_port_request_never_restarts_main_dashboard(host):
     env, log = host
     checked = run(CTL, "restart", env={**env, "API_PORT": "8019"})
     assert checked.returncode != 0 and not log.read_text()
+    checked = run(CTL, "restart", "--port", "8019", env=env)
+    assert checked.returncode != 0 and not log.read_text()
 
 
 def test_default_only_restarts_two_dashboard_services(host):

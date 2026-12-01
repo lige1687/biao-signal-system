@@ -84,6 +84,10 @@ usage() {
   echo "biao [restart|start|stop|status|verify|restart-backend|restart-frontend|logs|strays|install|install-command]，默认重启日常看板。"
 }
 
+if (( $# > 1 )); then
+  usage >&2
+  exit 2
+fi
 if [[ "${API_PORT:-8000}" != 8000 || "${WEB_PORT:-5173}" != 5173 ||
       "$(realpath "${BIAO_ROOT:-$PROJECT_ROOT}" 2>/dev/null || true)" != "$PROJECT_ROOT" ]]; then
   echo "biao 管理日常看板的 8000 和 5173；自定义目录或端口请从对应调试窗口管理。" >&2
