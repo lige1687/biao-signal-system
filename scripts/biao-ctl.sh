@@ -29,7 +29,7 @@ B=com.lei.backend
 F=com.lei.frontend
 
 verify_pages() {
-  python3 "$SCRIPT_DIR/../web/scripts/verify_daily_pages.py"
+  exec python3 "$SCRIPT_DIR/../web/scripts/verify_daily_pages.py"
 }
 
 check_port_owner() {
