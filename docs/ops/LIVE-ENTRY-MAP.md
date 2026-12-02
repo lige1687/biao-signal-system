@@ -38,3 +38,4 @@
 - 仓库与规则健康自检：`python3 scripts/check_repo_hygiene.py`
 - Codex 和 Antigravity 开新研究前先看[正在做的任务](work-progress/active-board.md#正在做的任务)，再用 `python3 -m lei_signal.strategy_lab preflight --topic "研究问题"` 查已做的题、原报告和适用范围。复盘中的专项研究也会读这份查重结果；相关题先核对同一市场、规则与时期，保留有实质差异的验证。
 - 到[研究进度与审批](http://127.0.0.1:5173/factors?wb=progress)接着已有版本做；两个 AI 也可用 `research-releases --surface research` 查同一份进度。确有新题时从现有开题入口加 `--register` 登记一次，自动进入共享研究目录。研究结论供查阅；放上日常看板和让 AI 用它作日常判断分别按[原审批流程](../research/research-publication.md)由本人确认。
+- [Dots 每周收取雷系统公开资料](public-events/README.md)，每天自动采集，原周报任务每周日北京时间 20:00 发一次。
