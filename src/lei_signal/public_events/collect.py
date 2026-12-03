@@ -339,8 +339,11 @@ def coverage_report(bundle):
 def attach_handoff(bundle, generated):
     coverage = coverage_report(bundle)
     stamp = generated.isoformat(timespec="microseconds")
-    digest = hashlib.sha256(encode(dict(bundle=bundle, generated_at=stamp, coverage=coverage))).hexdigest()
-    bundle["handoff"] = dict(schema_version=1, snapshot_id=digest, generated_at=stamp, coverage=coverage)
+    metadata = dict(generated_at=stamp, coverage=coverage)
+    if bundle.get("weekly_editor", {}).get("company_impact"):
+        metadata["editorial_scope"] = bundle["weekly_editor"]["selection"] + " 企业原件逐条标明用途，核清行业影响再入选。"
+    digest = hashlib.sha256(encode(dict(bundle=bundle, **metadata))).hexdigest()
+    bundle["handoff"] = dict(schema_version=1, snapshot_id=digest, **metadata)
 
 
 def collect(root, offline=False):
@@ -433,12 +436,12 @@ def collect(root, offline=False):
     from .manufacturing_orders import attach_survey
     from .publisher_news import collect_publisher_news, fetch_feed, include_publisher_reports
     from .publisher_review import read_review
-    from .weekly_readings import EDITOR, with_company_readings
+    from .weekly_readings import attach_editorial_review, with_company_readings
     bundle["publisher_news"] = collect_publisher_news(root, now, offline=offline)
     bundle["events"] = include_publisher_reports(bundle["events"], bundle["publisher_news"])
     bundle["events"] = with_company_readings(bundle["events"], bundle["semiconductors"], str(start), str(today))
     attach_survey(bundle["events"], root, now, offline, fetch_feed, save)
-    bundle["weekly_editor"] = EDITOR.copy()
+    attach_editorial_review(bundle)
     bundle["publisher_review"] = read_review(root, today, for_weekly=True)
     bundle["public_source_refresh"] = refresh
     attach_handoff(bundle, datetime.now(TZ))

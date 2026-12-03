@@ -11,6 +11,33 @@ from lei_signal.public_events import capex, manufacturing_orders, weekly_reading
 NOW = datetime(2026, 12, 3, 18, 30, tzinfo=ZoneInfo("Asia/Shanghai"))
 
 
+def test_weekly_editor_keeps_issuer_evidence_out_of_the_market_series_list():
+    def release(url, source, title, evidence_type=""):
+        return {"url": url, "source": source, "title": title, "evidence_type": evidence_type}
+
+    items = [
+        release("earnings", "FactSet", "S&P 500 Earnings Season Update", "机构盈利统计"),
+        release("policy", "fed", "美联储议息会议正式声明"),
+        release("memory", "集邦咨询", "Global DRAM Industry Revenue Rises", "机构原始调查"),
+        release("top-five", "集邦咨询", "Global Top Five NAND Flash Suppliers’ Combined Revenue Rose", "机构原始调查"),
+        release("vendor-study", "集邦咨询", "One Vendor Posts Quarterly Revenue Growth", "机构原始调查"),
+        release("fab", "德州仪器", "厂房开产", "公司投产公告"),
+        release("vendor", "博通", "AI 收入增加", "公司业绩公告"),
+        release("platform", "谷歌", "大客户调整算力采购协议", "公司业绩公告"),
+        release("supplier", "marvell", "单季业绩"),
+    ]
+    bundle = {"events": items}
+    weekly_readings.attach_editorial_review(bundle)
+    result = bundle["weekly_editor"]
+    assert result["market_releases"] == ["earnings", "policy", "memory", "top-five"]
+    assert result["verify_industry_impact"] == ["vendor-study", "fab", "vendor", "platform", "supplier"]
+    assert "先作旁证" in bundle["events"][-1]["weekly_use"] and "weekly_use" not in items[-1]
+    empty = {"events": []}
+    weekly_readings.attach_editorial_review(empty)
+    assert empty["weekly_editor"]["market_releases"] == []
+    assert result["limit"] == 3
+
+
 def cash_filings():
     def row(start, end, filed, fy, fp, number, value):
         accession = f"0001193125-{filed[2:4]}-{number:06d}"

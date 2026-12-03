@@ -37,6 +37,7 @@ def test_published_handoff_survives_failed_replacement_and_offline_read(tmp_path
     bundle = collect.main()
     handoff = bundle["handoff"]
     assert handoff["coverage"]["status"] == "unavailable"
+    assert bundle["weekly_editor"]["selection"] in handoff["editorial_scope"]
     assert "system/cn-nbs" in handoff["coverage"]["gaps"]
     output = root / "public/weekly.json"
     original = output.read_bytes()
