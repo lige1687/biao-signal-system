@@ -13,17 +13,23 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
 
-from . import broadcom
+from . import broadcom, commissioning
 from .economic_releases import INDEX as ECONOMIC_INDEX, read_economic_release
 
 DIRECTORY = Path(__file__).resolve().parents[3] / "docs/literature-learning/trusted-sources.v1.json"
+PUBLISHER_READERS = {
+    broadcom.INDEX: ("公司业绩公告", 120, broadcom.read_results),
+    commissioning.SMIC_INDEX: ("公司业绩公告", 120, commissioning.read_smic),
+    commissioning.EPOCH_INDEX: ("项目调查线索", 45, commissioning.read_epoch),
+    commissioning.TI_INDEX: ("公司投产公告", None, commissioning.read_ti),
+}
 
 
 def include_publisher_reports(events, news):
     """Add dated first-party releases and statistical compilations to the existing event list."""
     merged = {item["url"]: item for item in events}
     for item in news["items"]:
-        if item["evidence_type"] not in {"机构原始调查", "企业薪资样本", "官方经济数据", "机构盈利统计", "公司业绩公告"}:
+        if item["evidence_type"] not in {"机构原始调查", "企业薪资样本", "官方经济数据", "机构盈利统计", "公司业绩公告", "公司投产公告"}:
             continue
         existing = merged.setdefault(item["url"], {
             "source": item["publisher"], "date": item["date"], "title": item["title"], "url": item["url"],
@@ -52,9 +58,11 @@ def subscriptions(directory=DIRECTORY):
             if series:
                 if ECONOMIC_INDEX.get(series) != feed.get("feed_url") or feed.get("evidence_type") != "官方经济数据":
                     raise ValueError("经济数据与发布栏目未对应")
-            elif feed.get("evidence_type") == "公司业绩公告":
-                if feed.get("feed_url") != broadcom.INDEX:
-                    raise ValueError("公司业绩与发布账号未对应")
+            elif feed.get("feed_url") in PUBLISHER_READERS:
+                if feed.get("evidence_type") != PUBLISHER_READERS[feed["feed_url"]][0]:
+                    raise ValueError("专栏的证据类型与发布者不符")
+            elif feed.get("evidence_type") in {"公司业绩公告", "项目调查线索", "公司投产公告"}:
+                raise ValueError("专栏尚无已验证的读取入口")
             else:
                 needed.extend(("article_path", "include"))
             for field in needed:
@@ -184,6 +192,7 @@ def collect_publisher_news(root, now, *, offline=False, directory=DIRECTORY, fet
 
     for key, rule in feeds.items():
         url = rule["feed_url"]
+        reader = PUBLISHER_READERS.get(url)
         row = {
             "publisher": rule["publisher"], "evidence_type": rule["evidence_type"],
             "feed_url": url, "use": rule["use"], "status": "unavailable",
@@ -201,8 +210,8 @@ def collect_publisher_news(root, now, *, offline=False, directory=DIRECTORY, fet
         try:
             if rule.get("economic_series"):
                 articles, listed_urls, stats = read_economic_release(rule, now, fetcher)
-            elif url == broadcom.INDEX:
-                articles, listed_urls, stats = broadcom.read_results(now, fetcher)
+            elif reader:
+                articles, listed_urls, stats = reader[2](now, fetcher)
             else:
                 articles, listed_urls, stats = read_feed(fetcher(url), rule, now)
         except (OSError, subprocess.SubprocessError, ValueError, TypeError, LookupError,
@@ -210,14 +219,20 @@ def collect_publisher_news(root, now, *, offline=False, directory=DIRECTORY, fet
             row["note"] = "本次未读到可核实的订阅，已有条目保留原发布日期"
             continue
         row.update(stats, last_success_at=stamp, status="complete", note="已读取发布者订阅")
-        if rule.get("economic_series") or url == broadcom.INDEX:
+        if rule.get("economic_series") or rule["evidence_type"] == "公司业绩公告":
             row["note"] = "已核对最新原件，跨周旧数据只作背景"
             if stats["invalid"]:
                 row.update(status="partial", note="原件已取得，同口径数值对照未齐")
+        elif url == commissioning.TI_INDEX:
+            row["note"] = "已检查公司项目页，工厂投产公告不定期发布"
+            if stats["invalid"]:
+                row.update(status="partial", note="一处基地未能核实，另一处已有记录")
         elif missing_history or stats["invalid"] or stats["oldest_listed"] > start:
             row.update(status="partial", note="部分条目或七天内较早的日期未能从当前列表完整核实")
-        stale_days = 120 if url == broadcom.INDEX else 45
-        if date.fromisoformat(stats["latest_listed"]) < now.date() - timedelta(days=stale_days):
+        if (url == commissioning.EPOCH_INDEX or (url == commissioning.TI_INDEX and not stats["invalid"])) and "latest_release" not in stats:
+            row.pop("latest_release", None)
+        stale_days = reader[1] if reader else 45
+        if stale_days is not None and date.fromisoformat(stats["latest_listed"]) < now.date() - timedelta(days=stale_days):
             row.update(status="partial", note=f"订阅可读，最近一条已超过 {stale_days} 天，需核对发布者是否换址")
         for link in listed_urls - articles.keys():
             records.pop(link, None)
@@ -228,7 +243,8 @@ def collect_publisher_news(root, now, *, offline=False, directory=DIRECTORY, fet
             records[link] = {
                 **item, "source_id": key, "publisher": rule["publisher"], "feed_url": url,
                 "rule_id": signatures[key],
-                "evidence_type": rule["evidence_type"], "first_seen_at": old.get("first_seen_at", stamp),
+                "evidence_type": rule["evidence_type"],
+                "first_seen_at": old.get("first_seen_at", stamp) if old.get("date") == item["date"] else stamp,
             }
     entries = sorted(records.values(), key=lambda item: (item["date"], item["url"]), reverse=True)
     return {"sources": health, "items": entries}

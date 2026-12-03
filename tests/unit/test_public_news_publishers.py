@@ -48,10 +48,10 @@ def test_shared_card_is_reused_without_touching_other_editors_fields(tmp_path):
     assert old["traces"][0] in catalog["sources"][0]["traces"]
     before = deepcopy(catalog)
     register_publishers.enroll(catalog, proposal)
-    assert before == catalog and len(catalog["sources"]) == 7
+    assert before == catalog and len(catalog["sources"]) == len(proposal["sources"]) + 1
     assert catalog["sources"][2] == {**earnings, "capabilities": ["business_fund", "news_primary"],
                                      "weekly_news": catalog["sources"][2]["weekly_news"], "traces": catalog["sources"][2]["traces"]}
-    assert len(publisher_news.subscriptions(put(tmp_path / "directory.json", catalog))[0]) == 6
+    assert len(publisher_news.subscriptions(put(tmp_path / "directory.json", catalog))[0]) == len(proposal["sources"])
 
 
 def test_daily_feed_retains_dated_evidence_and_separates_survey_from_reporter(tmp_path):

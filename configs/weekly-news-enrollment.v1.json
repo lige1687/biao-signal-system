@@ -7,6 +7,103 @@
   },
   "sources": [
     {
+      "id": "ti-fab-production",
+      "name": "德州仪器 · 两座美国制造基地的投产公告",
+      "url": "https://www.ti.com/en-us/about-ti/worldwide-manufacturing",
+      "subtitle": "看谢尔曼和利哈伊哪一座厂已经开始生产，哪一座仍在建设",
+      "category": "news_primary", "capabilities": ["news_primary", "business_fund"],
+      "medium": "企业投产公告", "markets": ["美股", "全球"],
+      "access": "免费，公司项目页和有日期的公告",
+      "outcome_tag": "live",
+      "core_contribution": "项目归属、建设节点和开产公告由运营商自己公布，适合核对现场报道。",
+      "why_good": "同一基地可以有多座工厂。公司逐厂列出动工、施工和开始生产的不同节点，并链接投产原文。",
+      "boundary": "目前只覆盖两处指定基地。建设进度若只标年份就保留原精度。宣布开始生产也未说明客户销量或满产日期。",
+      "weekly_news": {
+        "enabled": true, "publisher": "德州仪器制造基地", "feed_url": "https://www.ti.com/en-us/about-ti/worldwide-manufacturing",
+        "date_zone": "America/Chicago", "evidence_type": "公司投产公告",
+        "use": "只采用项目页有明确日期的公司开产公告。规划、破土、屋顶完工只用于判断工程阶段，项目页被日常查到的日期不能充当投产日期。"
+      },
+      "traces": [{
+        "date": "2026-12-04", "topic": "谢尔曼和利哈伊逐厂核验", "verdict": "live", "verdict_label": "官方项目页已接入",
+        "summary": "谢尔曼首座厂于 2025 年 12 月宣布开产。利哈伊一厂已生产，二厂 2026 年记录为完成最后一根屋架的安装。",
+        "app_link": "https://www.ti.com/en-us/about-ti/worldwide-manufacturing/lehi", "app_link_label": "查看利哈伊两座厂的时间表"
+      }]
+    },
+    {
+      "id": "smic-foundry-operations",
+      "name": "中芯国际 · 晶圆产能、出货和开工率",
+      "url": "https://www.smics.com/en/site/company_financialSummary",
+      "subtitle": "每季度同时看公司能生产多少、实际交货多少、产能用了多少",
+      "category": "news_primary",
+      "capabilities": ["news_primary", "business_fund"],
+      "medium": "企业业绩披露",
+      "markets": ["A股", "港股", "全球"],
+      "access": "免费，公司季报原件",
+      "outcome_tag": "live",
+      "core_contribution": "三项数字一起看，可以分辨扩产之后有没有新增出货。",
+      "why_good": "公司按同一口径逐季披露月产能、季度出货和产能利用率，并列出前季数字。",
+      "boundary": "全公司数据，晶圆统一换算到八英寸。单座新厂的投产日期仍需项目公告。",
+      "weekly_news": {
+        "enabled": true, "publisher": "中芯国际", "feed_url": "https://www.smics.com/en/site/company_financialSummary",
+        "date_zone": "Asia/Shanghai", "evidence_type": "公司业绩公告",
+        "use": "读公司季度经营实绩。月产能与单季出货分别比较，不能由集团开工率推断特定厂房或先进工艺已投产。"
+      },
+      "traces": [{
+        "date": "2026-12-04", "topic": "二季和三季经营原表核对", "verdict": "live", "verdict_label": "季度公告已接入",
+        "summary": "2026 年三季度出货约 303 万片，前季约 287 万片。同期产能利用率从 93.7% 升至 97.3%。",
+        "app_link": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1112/2026111200682.pdf", "app_link_label": "查看交易所同一公告"
+      }]
+    },
+    {
+      "id": "epoch-ai-data-center-updates",
+      "name": "Epoch AI · 算力园区投运跟踪",
+      "url": "https://epoch.ai/data/ai-data-centers/updates",
+      "secondary_url": "https://x.com/EpochAIResearch", "secondary_label": "研究团队的 X 账号",
+      "subtitle": "从逐项目的更新日志里看哪些园区开始运行，哪些只是调整估计",
+      "category": "news_primary", "capabilities": ["news_primary", "business_fund"],
+      "medium": "产业调查机构", "markets": ["全球", "美股", "A股"],
+      "access": "免费，公开更新日志、项目记录和方法说明",
+      "outcome_tag": "live",
+      "core_contribution": "研究团队把工程进展、补录项目和修订旧估计分开登记，提供持续可查的项目记录。",
+      "why_good": "研究团队交叉核对公开文件、企业披露和不同时点的影像，逐项目标明估算和证据。",
+      "boundary": "团队判断可作核查线索。改表日期、建设规模、运营商实际投运日和真实用电量须分别理解。",
+      "weekly_news": {
+        "enabled": true, "publisher": "Epoch AI 数据中心研究组", "feed_url": "https://epoch.ai/data/ai-data-centers/updates",
+        "date_zone": "UTC", "evidence_type": "项目调查线索",
+        "use": "只取工程进展里新进入运行或当前运行规模发生变化的项目。新增覆盖、估值修订和未来规划不算投产，正式投运须另核运营商披露。"
+      },
+      "traces": [{
+        "date": "2026-12-04", "topic": "核对项目运行与研究估计修订", "verdict": "live", "verdict_label": "项目日志已接入",
+        "summary": "11 月 1 日更新中，研究组将乌兰察布的一个园区列为开始运行；11 月 23 日的用户归属和未来芯片型号修订单独处理。",
+        "app_link": "https://epoch.ai/data/ai-data-centers/updates", "app_link_label": "查看原始变更日志"
+      }]
+    },
+    {
+      "id": "citrini-industry-field-trips",
+      "name": "Citrini Research · 产业实地走访",
+      "url": "https://www.citriniresearch.com/", "secondary_url": "https://x.com/citrini", "secondary_label": "作者的 X 账号",
+      "subtitle": "只订有明确现场走访的算力、制造和机器人原稿",
+      "category": "news_primary", "capabilities": ["news_primary", "business_fund"],
+      "medium": "海外深度博客", "markets": ["全球", "美股"],
+      "access": "公开订阅与文章摘要，部分正文付费",
+      "outcome_tag": "live",
+      "core_contribution": "作者和团队会到园区或实验室访问，提供比单纯转发新闻更早的项目线索。",
+      "why_good": "固定的实访系列写明访问对象和现场所见。可从同一发布者的专题订阅取原文和日期。",
+      "boundary": "研究团队也写交易观点。走访或现场照片不足以确认客户验收、订单和投运，付费部分不能据标题推断。",
+      "weekly_news": {
+        "enabled": true, "publisher": "Citrini Research 实访", "feed_url": "https://www.citriniresearch.com/feed",
+        "date_zone": "America/New_York", "article_path": "/p/[a-z0-9-]+",
+        "include": "^(?=.*\\b(?:field trips?|site visits?|factory visits?)\\b)(?=.*\\b(?:stargate|data cent(?:er|re)s?|robot(?:ic)?s?|foundr(?:y|ies)|fabs?|semiconductors?|chips?|power plants?|manufactur(?:ing|ers?))\\b)",
+        "exclude": "^(?:Podcast|Repost|Preview)\\b", "evidence_type": "作者报道线索",
+        "use": "只读研究团队自己署名的产业实访，保留文章发布日。公开材料可证实曾走访，投产、交付和订单仍需公司或监管原件。"
+      },
+      "traces": [{
+        "date": "2026-12-04", "topic": "同一研究团队的两次不同实访", "verdict": "live", "verdict_label": "实访订阅已接入",
+        "summary": "2025 年 9 月发表得州算力园区走访，2026 年 9 月另赴机器人实验室。2025 年 11 月重新公开的得州走访属于同一稿件。",
+        "app_link": "https://www.citriniresearch.com/p/robotics-tipping-point-a-citrini", "app_link_label": "查看机器人实访原稿"
+      }]
+    },
+    {
       "id": "broadcom-ai-earnings",
       "name": "博通 · 季度 AI 半导体收入",
       "url": "https://investors.broadcom.com/financial-information/financial-news-releases",

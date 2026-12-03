@@ -103,3 +103,16 @@ Culpium 的 11 月 11 日文章公开部分有日期、作者和其自编指标�
 月度搜新按具体栏目查重。相同机构的家庭负债和消费者问卷两篇原文，不能代替同一指标的两期证据。此前完成的月度搜索保留原记录。新标准已用上述博通连续两期实绩复核，后续按原月度时点执行。
 
 12 月 3 日 23:53，北京时间，日常采集交给原 Dots 入口的材料含十个已启用栏目，博通和 FactSet 均读回成功。博通最近是 9 月 2 日的三季实绩，FactSet 盈利订阅最近是 11 月 26 日，两项在当周均没有更新。固定入口与该次存档逐字相同。实际周日收件仍以 12 月 6 日原任务的投递记录为准。
+
+## 2026 年 12 月 4 日补查投产、扩产和现场作者
+
+| 长期来源 | 可核的原始观察 | 日更取用与盲区 |
+| --- | --- | --- |
+| 德州仪器的美国制造项目页 | 公司在 2022 年 12 月 6 日公布利哈伊一厂开始生产，2025 年 12 月 17 日公布谢尔曼首座厂开始生产。利哈伊二厂的 2026 年时间线列的是最后一根屋架安装完成。原页能把同一园区的两座厂分清。[谢尔曼公告](https://www.ti.com/en-us/about-ti/newsroom/news-releases/2025/texas-instruments-begins-production-at-its-newest-300mm-semiconductor-manufacturing-facility-in-sherman-texas) · [利哈伊项目时间表](https://www.ti.com/en-us/about-ti/worldwide-manufacturing/lehi) | 按公司目录核两处项目页，有日期的开产公告才进新闻。时间线上仅有年份的施工变化供查阅。按事件更新，长时间没有新公告很正常；读不到某座基地另报缺口。 |
+| 中芯国际的经营数据 | 2026 年二季和三季的月产能依次为 1,096,500 和 1,116,750 片，单季出货为 2,869,495 和 3,033,683 片，产能利用率为 93.7% 和 97.3%。晶圆按八英寸等值换算。两份独立季报中交叉核对了二季数字。[二季公司原件](https://smic.cdn.shwebspace.com/uploads/6a7d7c4f/ER_EN.pdf) · [三季交易所原件](https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1112/2026111200682.pdf#page=5) | 每日检查公司财报目录。三个数值共同显示全公司扩产后的经营变化，单独一座厂的投产日需要另查。改报表格式后若只取得部分指标，会提示对照缺项。 |
+| Epoch AI 算力园区研究，团队账号 @EpochAIResearch | 11 月 1 日的研究更新中把内蒙古的一座园区判断为开始运行，11 月 5 日更新了对 Meta Aiken 运行规模的估计。11 月 23 日的记录是修订，包括用户名单和未来芯片型号。Ben Cottier 负责这一项目。[变更日志](https://epoch.ai/data/ai-data-centers/updates) · [研究方法](https://epoch.ai/data/data-centers-documentation/methodology) · [项目负责人](https://epoch.ai/about/team/ben-cottier) | 日更从团队原站查工程进展。收入、用电、芯片数量等估计不当成运营商实测；日志日期是研究方公布判断的时间。已补录的旧项目及对未来的预测不升格为投产事件。[团队账号](https://x.com/EpochAIResearch) |
+| Citrini Research 产业实访，作者账号 @citrini | 2025 年 9 月 28 日发布得州算力园区走访。2026 年 9 月 16 日发布独立的机器人实验室走访。2025 年 11 月重新开放同一篇得州文章，仍是一次走访。作者参与的 2026 年 10 月访谈附现用 X 地址。[算力园区实访](https://www.citriniresearch.com/p/stargate-a-citrini-field-trip-bde) · [机器人实访](https://www.citriniresearch.com/p/robotics-tipping-point-a-citrini) · [访谈附账号](https://podcasts.apple.com/sg/podcast/citrini-monkeys-are-the-next-bottleneck-citrini-on-ai/id1769093906?i=1000798030524) | 日更读作者原刊，只匹配明确标为实访且属芯片、算力、机器人或制造的文章。公开订阅列 20 篇，本次仅有一篇符合。现场观察作线索，部分正文付费。[原刊订阅](https://www.citriniresearch.com/feed) · [作者账号](https://x.com/citrini) |
+
+本机可匿名重复读取以上官方栏目和原刊。本次从 Mac 匿名请求 X 时间线和官方嵌入入口未取得可用内容，也没有可用的已安装平台时间线命令。账号身份通过发布方主页或作者受访节目的署名资料核对。X 独发短帖可能漏掉；持续更新按原刊实测，长期到达率需要后续运行记录。SK 海力士英文订阅当次十个条目重复同一标题，Lennart Heim 的旧博客订阅最近一篇停在 2025 年 4 月，均未接入。已有 Culpium、SemiAnalysis 保留原有卡片。补充公开搜索曾完成 22 次查询但未交回可复核清单，入选资料均另从原站核验。
+
+12 月 4 日北京时间 00:27 和 00:29，原日更任务两次交出的周报资料都读到了这四个栏目。11 月 28 日至 12 月 4 日复核时，这四个栏目均无符合条件的新稿。两次读取保留同一批原件，来源目录原有记录完整保留。在当前可访问的原件上回看四个有稿的星期，谢尔曼投产公告和中芯国际季报进入正式事件，Epoch AI 项目观察和 Citrini 实访进入待查证线索。中芯国际 2026 年前三季原件均能取得可比的产能、出货和利用率。长期更新率和 12 月 6 日首次定时收件仍待验证。
