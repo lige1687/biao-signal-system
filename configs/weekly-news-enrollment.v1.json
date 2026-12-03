@@ -1,0 +1,230 @@
+{
+  "category": {
+    "id": "news_primary",
+    "label": "新闻与一手信息",
+    "short_label": "新闻与一手信息",
+    "description": "从发布者自己的订阅读取产业调查、发薪统计和记者实地报道。每条保留日期、原文与使用范围。"
+  },
+  "sources": [
+    {
+      "id": "broadcom-ai-earnings",
+      "name": "博通 · 季度 AI 半导体收入",
+      "url": "https://investors.broadcom.com/financial-information/financial-news-releases",
+      "secondary_url": "https://www.prnewswire.com/news/broadcom-inc./?page=1",
+      "secondary_label": "博通署名公告",
+      "subtitle": "看定制 AI 加速芯片和网络需求有多少已成为博通收入",
+      "category": "news_primary",
+      "capabilities": ["news_primary", "business_fund"],
+      "medium": "企业业绩披露",
+      "markets": ["美股", "全球"],
+      "access": "免费，公司财报与署名发布账号",
+      "outcome_tag": "live",
+      "core_contribution": "博通在季度业绩里另列 AI 半导体收入，能与上季同一业务比较。",
+      "why_good": "企业直接公布自己已确认的收入，同时给出下季预期，可以区分已经发生的销售和未来预估。",
+      "boundary": "金额包括定制加速芯片及 AI 网络业务，只覆盖博通。没有单列销量、客户开支或整个行业的订单。",
+      "weekly_news": {
+        "enabled": true,
+        "publisher": "博通",
+        "feed_url": "https://www.prnewswire.com/news/broadcom-inc./?page=1",
+        "date_zone": "America/New_York",
+        "evidence_type": "公司业绩公告",
+        "use": "读取博通在美通社自己署名的季度业绩。仅把本季已确认的 AI 半导体收入用于比较，下季指引和财报发布日期预告分别处理。"
+      },
+      "traces": [
+        {
+          "date": "2026-12-03",
+          "topic": "博通季度 AI 收入与公司署名公告核对",
+          "verdict": "live",
+          "verdict_label": "季度公告已接入",
+          "summary": "博通 2026 财年二季度和三季度分别披露 108 亿和 167 亿美元 AI 半导体收入。已与公司官网原稿交叉核对。",
+          "app_link": "https://www.broadcom.com/company/news/financial-releases/64671",
+          "app_link_label": "查看博通三季度原稿"
+        }
+      ]
+    },
+    {
+      "id": "blog-factset-transcript",
+      "reuse_url": "https://insight.factset.com/",
+      "weekly_news": {
+        "enabled": true,
+        "publisher": "FactSet · 标普500盈利统计",
+        "feed_url": "https://insight.factset.com/topic/earnings/rss.xml",
+        "date_zone": "America/New_York",
+        "article_path": "/[a-z0-9][a-z0-9%/-]*",
+        "include": "^S&P 500 Earnings Season Update:\\s|^(?=.*\\bS&P 500\\b)(?=.*\\bEPS Estimates?\\b)(?=.*\\b(?:cuts?|cutting|increas\\w*|decreas\\w*|rais\\w*|lower\\w*|reduc\\w*|revis\\w*)\\b)",
+        "exclude": "\\?|^(?:Podcast|Interview|Webcast)\\b|\\b(?:could|might|would|will)\\b",
+        "evidence_type": "机构盈利统计",
+        "use": "只引用 FactSet 自己汇总的标普500财报进度和盈利预期调整。注明统计截止日、目标财季、已披露公司占比或行业分布。区分企业已报利润与分析师预期；已报值与预测混合的增速不能用来衡量纯预期调整。栏目不保证收齐每份 PDF 周刊。"
+      },
+      "traces": [
+        {
+          "date": "2026-12-03",
+          "topic": "标普500盈利 · FactSet 固定栏目",
+          "verdict": "live",
+          "verdict_label": "已接入盈利栏目",
+          "summary": "10 月 30 日和 11 月 6 日的财报季更新可比较相同财季的披露进度、超预期比例。11 月 26 日专题另给同一目标季的预期调整：11 个行业中有 5 个上调。沿用现有来源，只订 FactSet 盈利原稿。",
+          "app_link": "https://insight.factset.com/analysts-increasing-quarterly-eps-estimates-for-sp-500-for-3rd-straight-quarter",
+          "app_link_label": "查看行业盈利预期调整"
+        }
+      ]
+    },
+    {
+      "id": "trendforce-chip-news",
+      "name": "集邦咨询 · 半导体产业调查",
+      "url": "https://www.trendforce.com/presscenter/news/Semiconductors",
+      "subtitle": "追踪存储芯片、晶圆代工的营收与出货变化",
+      "category": "news_primary",
+      "capabilities": [
+        "news_primary",
+        "business_fund"
+      ],
+      "medium": "产业调查机构",
+      "markets": [
+        "全球",
+        "A股",
+        "美股"
+      ],
+      "access": "公开订阅与原文摘要，部分深度内容需订阅",
+      "outcome_tag": "live",
+      "core_contribution": "追踪存储芯片、晶圆代工的营收与出货变化",
+      "why_good": "集邦自己调查供应商和客户，并按季度公开发布可比数字。适合核对价格上涨究竟带来了多少营收增长。",
+      "boundary": "数字是集邦的调查估计。正文中的下季预测应另标，厂商实际营收以各自财报为准。",
+      "weekly_news": {
+        "enabled": true,
+        "publisher": "集邦咨询",
+        "feed_url": "https://www.trendforce.com/feed/Semiconductors.html",
+        "date_zone": "Asia/Taipei",
+        "article_path": "/presscenter/news/[0-9]{8}-[0-9]+\\.html",
+        "include": "(?=.*(?:NAND|DRAM|HBM|foundr(?:y|ies)|wafer|AI server|advanced packaging))(?=.*(?:revenues?|shipments?|utilization|capital spending))(?=.*(?:[1-4]Q\\d{2}|Q[1-4]|quarter|YoY|QoQ))",
+        "exclude": "\\b(?:forecast\\w*|outlook|projected|risk of|expect\\w*|estimate[sd]? to|set to|could|may|will)\\b",
+        "evidence_type": "机构原始调查",
+        "use": "正式发布后可按集邦调查口径引用已发生的变化，原文中的预测单独标注。"
+      },
+      "traces": [
+        {
+          "date": "2026-12-03",
+          "topic": "周报公开订阅核验 · 集邦咨询",
+          "verdict": "live",
+          "verdict_label": "日更已接入",
+          "summary": "12 月 1 日和 2 日的原稿分别给出三季度内存和闪存收入变化。订阅中同时有预测稿，已按标题筛开。",
+          "app_link": "https://www.trendforce.com/presscenter/news/20261201-13333.html",
+          "app_link_label": "查看发布者原文"
+        }
+      ]
+    },
+    {
+      "id": "adp-payroll-news",
+      "name": "ADP Research · 美国私营就业月报",
+      "url": "https://adpemploymentreport.com/",
+      "subtitle": "从企业发薪记录观察美国私营就业",
+      "category": "news_primary",
+      "capabilities": [
+        "news_primary",
+        "macro_cycle"
+      ],
+      "medium": "原始经济统计",
+      "markets": [
+        "美股",
+        "全球"
+      ],
+      "access": "免费月报与原始发布",
+      "outcome_tag": "live",
+      "core_contribution": "从企业发薪记录观察美国私营就业",
+      "why_good": "ADP 用自己处理的薪资记录估算私营就业人数，并在下期公布修订值。周报可用它补充观察美国企业是否还在招人。",
+      "boundary": "只覆盖私营部门，口径和政府非农就业报告不同。前值可能修订，月报与每周初估分开。",
+      "weekly_news": {
+        "enabled": true,
+        "publisher": "ADP Research",
+        "feed_url": "https://mediacenter.adp.com/press-releases?pagetemplate=rss",
+        "date_zone": "America/New_York",
+        "article_path": "/[A-Za-z0-9%.,_~-]+",
+        "include": "^ADP National Employment Report:\\s*Private[- ]Sector Employment\\b",
+        "exclude": "",
+        "evidence_type": "企业薪资样本",
+        "use": "可引用该月报的私营就业估计和同一期修订前值；不能充作美国官方非农就业。"
+      },
+      "traces": [
+        {
+          "date": "2026-12-03",
+          "topic": "周报公开订阅核验 · ADP Research",
+          "verdict": "live",
+          "verdict_label": "日更已接入",
+          "summary": "12 月 2 日的月报给出 11 月估计，并把 10 月初值从 8.6 万修订为 6.7 万。每周初估与公司宣传均未纳入。",
+          "app_link": "https://mediacenter.adp.com/2026-12-02-ADP-National-Employment-Report-Private-Sector-Employment-Increased-by-76%2C000-Jobs-in-November",
+          "app_link_label": "查看发布者原文"
+        }
+      ]
+    },
+    {
+      "id": "culpium-tim-culpan",
+      "name": "Culpium · Tim Culpan",
+      "url": "https://www.culpium.com/",
+      "subtitle": "驻台记者的芯片独家报道与 AI 供应链月度观察",
+      "category": "news_primary",
+      "capabilities": [
+        "news_primary",
+        "business_fund"
+      ],
+      "medium": "海外深度博客",
+      "markets": [
+        "全球",
+        "美股",
+        "A股"
+      ],
+      "access": "公开订阅与原文摘要，部分深度内容需订阅",
+      "outcome_tag": "live",
+      "core_contribution": "驻台记者的芯片独家报道与 AI 供应链月度观察",
+      "why_good": "作者在订阅里直接标出独家采访、自己的供应链指标和观点稿，便于只跟踪有原始材料的文章。",
+      "boundary": "独家采访只作线索，自编指标只代表作者口径。订阅能读到标题的付费文章仍需另查公开原件。",
+      "weekly_news": {
+        "enabled": true,
+        "publisher": "Culpium",
+        "feed_url": "https://www.culpium.com/feed",
+        "date_zone": "Asia/Taipei",
+        "article_path": "/p/[A-Za-z0-9-]+",
+        "include": "\\[(?:CASCI|Exclusive)\\]",
+        "exclude": "\\[Opinion\\]|\\brepost\\b|Executive First Look",
+        "evidence_type": "作者报道线索",
+        "use": "仅跟踪作者标为独家采访或自编供应链指标的文章。供应商订单、生效政策等需另核公开原件。",
+        "use_subtitle": true
+      },
+      "traces": [
+        {
+          "date": "2026-12-03",
+          "topic": "周报公开订阅核验 · Culpium",
+          "verdict": "live",
+          "verdict_label": "日更已接入",
+          "summary": "11 月 11 日作者发布自编 AI 供应链指标的十月观察；同一订阅中还有多篇明确标为观点的文章，已排除。",
+          "app_link": "https://www.culpium.com/p/ai-chips-are-hot-as-capacity-weakens",
+          "app_link_label": "查看发布者原文"
+        }
+      ]
+    },
+    {
+      "id": "blog-semianalysis-fab",
+      "reuse_url": "https://www.semianalysis.com/",
+      "weekly_news": {
+        "enabled": true,
+        "publisher": "SemiAnalysis",
+        "feed_url": "https://newsletter.semianalysis.com/feed",
+        "date_zone": "America/New_York",
+        "article_path": "/p/[A-Za-z0-9-]+",
+        "include": "\\b(?:we visited|site visits?|on.site|shipments?|installed capacity|capex|capital expenditures?|orders?|capacity expansion|fab construction|data.?cent(?:er|re) buildout)\\b",
+        "exclude": "\\b(?:forecast\\w*|predict\\w*|will|outlook|benchmarks?|microarchitecture|opinion|could|may)\\b",
+        "evidence_type": "作者报道线索",
+        "use": "现场观察须注明作者，宣称客户订单、项目投产或资本开支须核企业披露；规划产能与已建产能分别处理。"
+      },
+      "traces": [
+        {
+          "date": "2026-12-03",
+          "topic": "周报公开订阅核验 · SemiAnalysis",
+          "verdict": "live",
+          "verdict_label": "日更已接入",
+          "summary": "沿用原卡片，只连接 SemiAnalysis 的现役订阅。11 月 7 日实访内蒙古算力园区，文中分开写了规划与已建设施。Fabricated Knowledge 保留原参考用途。",
+          "app_link": "https://newsletter.semianalysis.com/p/we-visited-chinas-stargate-in-inner",
+          "app_link_label": "查看发布者原文"
+        }
+      ]
+    }
+  ]
+}

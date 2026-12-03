@@ -1,0 +1,178 @@
+{
+  "category": {
+    "id": "news_primary",
+    "label": "新闻与一手信息",
+    "short_label": "新闻与一手信息",
+    "description": "直接查发布机构的经济和芯片原表、行业调查与记者实访。每条保留发布日期和原文，数字注明统计期和可比前值。"
+  },
+  "replaces_category_description": "从发布者自己的订阅读取产业调查、发薪统计和记者实地报道。每条保留日期、原文与使用范围。",
+  "sources": [
+    {
+      "id": "kr-chip-exports",
+      "name": "韩国产业通商部",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c",
+      "subtitle": "每月公布韩国半导体已报关的出口金额",
+      "category": "news_primary",
+      "capabilities": [
+        "news_primary",
+        "business_fund",
+        "raw_data_tools"
+      ],
+      "medium": "原始经济统计",
+      "markets": [
+        "全球",
+        "A股",
+        "美股"
+      ],
+      "access": "免费原表与正式公告",
+      "outcome_tag": "live",
+      "core_contribution": "每月公布韩国半导体已报关的出口金额",
+      "why_good": "能用已发生的跨境销售，对照存储厂商的财报与行业调查。",
+      "boundary": "以美元计的出口额同时受数量、价格和汇率影响，不能直接折算为出货量或某家公司的 AI 收入。",
+      "weekly_news": {
+        "enabled": true,
+        "publisher": "韩国产业通商部",
+        "economic_series": "kr_chips",
+        "feed_url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c?searchKeyword=%EC%88%98%EC%B6%9C%EC%9E%85+%EB%8F%99%ED%96%A5",
+        "date_zone": "Asia/Seoul",
+        "evidence_type": "官方经济数据",
+        "use": "以美元计的出口额同时受数量、价格和汇率影响，不能直接折算为出货量或某家公司的 AI 收入。"
+      },
+      "traces": [
+        {
+          "date": "2026-12-03",
+          "topic": "正式经济数据及可比前值 · 韩国产业通商部",
+          "verdict": "live",
+          "verdict_label": "日更已接入",
+          "summary": "核到十月和十一月同口径的芯片出口额，正式月报与其他行业快讯分开。",
+          "app_link": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view",
+          "app_link_label": "查看发布者原件"
+        }
+      ],
+      "tier": "S",
+      "cost_tier": "free",
+      "horizons": [
+        "短期辅助",
+        "中期辅助"
+      ]
+    },
+    {
+      "id": "s-pbc-nbs-official",
+      "reuse_url": "http://www.pbc.gov.cn/",
+      "weekly_news": {
+        "enabled": true,
+        "publisher": "中国人民银行",
+        "economic_series": "cn_credit",
+        "feed_url": "https://www.pbc.gov.cn/diaochatongjisi/116219/116225/index.html",
+        "date_zone": "Asia/Shanghai",
+        "evidence_type": "官方经济数据",
+        "use": "社融含政府债券等渠道；两种余额增速本身不能说明是谁借款或资金最终用途。"
+      },
+      "traces": [
+        {
+          "date": "2026-12-03",
+          "topic": "正式经济数据及可比前值 · 中国人民银行",
+          "verdict": "live",
+          "verdict_label": "日更已接入",
+          "summary": "在既有央行与统计局条目上接入正式金融统计月报，核实九月与十月的余额同比。",
+          "app_link": "https://www.pbc.gov.cn/diaochatongjisi/116219/116225/2026111317040354319/index.html",
+          "app_link_label": "查看发布者原件"
+        }
+      ]
+    },
+    {
+      "id": "cn-budget-monthly",
+      "name": "中国财政部国库司",
+      "url": "https://www.mof.gov.cn/zhengwuxinxi/redianzhuanti/quanguocaizhengshouzhiqingkuang/",
+      "subtitle": "全国预算收支、地方土地出让收入",
+      "category": "news_primary",
+      "capabilities": [
+        "news_primary",
+        "macro_cycle",
+        "raw_data_tools"
+      ],
+      "medium": "原始经济统计",
+      "markets": [
+        "A股"
+      ],
+      "access": "免费原表与正式公告",
+      "outcome_tag": "live",
+      "core_contribution": "全国预算收支、地方土地出让收入",
+      "why_good": "同一份财政月报同时给出全国支出和土地出让收入，能观察已发生的政府支出与地方收入。",
+      "boundary": "均为年初至报告月的累计同比，不能当作当月增速、预算承诺或专项工程开工额。",
+      "weekly_news": {
+        "enabled": true,
+        "publisher": "中国财政部国库司",
+        "economic_series": "cn_budget",
+        "feed_url": "https://www.mof.gov.cn/zhengwuxinxi/redianzhuanti/quanguocaizhengshouzhiqingkuang/",
+        "date_zone": "Asia/Shanghai",
+        "evidence_type": "官方经济数据",
+        "use": "均为年初至报告月的累计同比，不能当作当月增速、预算承诺或专项工程开工额。"
+      },
+      "traces": [
+        {
+          "date": "2026-12-03",
+          "topic": "正式经济数据及可比前值 · 中国财政部国库司",
+          "verdict": "live",
+          "verdict_label": "日更已接入",
+          "summary": "核实前十个月及前三季度的同口径累计同比，报告发布日期从正文读取。",
+          "app_link": "https://gks.mof.gov.cn/tongjishuju/202611/t20261119_4004986.htm",
+          "app_link_label": "查看发布者原件"
+        }
+      ],
+      "tier": "S",
+      "cost_tier": "free",
+      "horizons": [
+        "中期辅助"
+      ]
+    },
+    {
+      "id": "bea-personal-outlays",
+      "name": "美国经济分析局",
+      "url": "https://www.bea.gov/data/personal-consumption-expenditures-price-index",
+      "subtitle": "居民实际消费、总物价与扣除食品能源后的物价",
+      "category": "news_primary",
+      "capabilities": [
+        "news_primary",
+        "macro_cycle",
+        "raw_data_tools"
+      ],
+      "medium": "原始经济统计",
+      "markets": [
+        "美股",
+        "全球"
+      ],
+      "access": "免费原表与正式公告",
+      "outcome_tag": "live",
+      "core_contribution": "居民实际消费、总物价与扣除食品能源后的物价",
+      "why_good": "同一张表给出实际消费、物价和上月修订值，适合辨别支出增加来自涨价还是消费本身。",
+      "boundary": "使用同一版表的环比与前值，一位小数可能掩盖微小变化；通胀数据与市场已计入的利率概率分开。",
+      "weekly_news": {
+        "enabled": true,
+        "publisher": "美国经济分析局",
+        "economic_series": "us_consumption",
+        "feed_url": "https://www.bea.gov/data/personal-consumption-expenditures-price-index",
+        "date_zone": "America/New_York",
+        "evidence_type": "官方经济数据",
+        "use": "使用同一版表的环比与前值，一位小数可能掩盖微小变化；通胀数据与市场已计入的利率概率分开。"
+      },
+      "traces": [
+        {
+          "date": "2026-12-03",
+          "topic": "正式经济数据及可比前值 · 美国经济分析局",
+          "verdict": "live",
+          "verdict_label": "日更已接入",
+          "summary": "核到九月和十月原稿，十月原稿同时列出修订后的九月，供周报采用。",
+          "app_link": "https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026",
+          "app_link_label": "查看发布者原件"
+        }
+      ],
+      "tier": "S",
+      "cost_tier": "free",
+      "horizons": [
+        "短期辅助",
+        "中期辅助"
+      ]
+    }
+  ]
+}

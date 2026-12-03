@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from lei_signal.public_events import chip_week, collect, fed_pricing, upstream
+from lei_signal.public_events import chip_week, collect, fed_pricing, publisher_news, upstream
 
 
 def test_published_handoff_survives_failed_replacement_and_offline_read(tmp_path, monkeypatch):
@@ -27,6 +27,7 @@ def test_published_handoff_survives_failed_replacement_and_offline_read(tmp_path
         raise OSError("source offline")
 
     monkeypatch.setattr(collect, "fetch", fail)
+    monkeypatch.setattr(publisher_news, "collect_publisher_news", lambda *a, **k: {"sources": {}, "items": []})
     monkeypatch.setattr(upstream, "refresh_public_sources", lambda *args: refresh_result)
     monkeypatch.setattr(chip_week, "industry_details", lambda *args: {})
     monkeypatch.setattr(fed_pricing, "observe", lambda *args, **kwargs: {"status": "报价未知"})

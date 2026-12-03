@@ -285,6 +285,14 @@ def coverage_report(bundle):
         else:
             add(name, "complete", message)
 
+    for key, source in bundle.get("publisher_news", {}).get("sources", {}).items():
+        add("publisher/" + key, source["status"], source["note"])
+
+    for event_item in bundle.get("events", []):
+        reading = event_item.get("fundamental_reading", {})
+        if reading.get("status") == "原表分项未核实":
+            add(event_item["url"], "partial", reading["note"])
+
     local = bundle["system_public_archive"]
     add("system_public_archive", "complete" if "approved_count" in local else "unavailable", local["status"])
     refresh = bundle["public_source_refresh"]
@@ -409,7 +417,7 @@ def collect(root, offline=False):
         local = dict(status="系统专用公开库缺失或无法读取")
     ordered = sorted(records.values(), key=lambda e: (e["date"], e["url"]), reverse=True)
     bundle = dict(as_of=str(today), window_start=str(start), window_end=str(today),
-                  date_basis="取上海今日和前六个日期，按官方发布当地日期筛选。标题和链接来自官方索引，正文与因果解释需另核。",
+                  date_basis="取上海今日和前六个日期，按发布者当地日期筛选。标题与链接来自原始发布页，调查数据按发布者口径引用，因果解释需另核。",
                   events=[e for e in ordered if str(start) <= e["date"] <= str(today)],
                   source_health=health, system_public_archive=local, upcoming_calendar=calendar_notes)
     try:
@@ -422,6 +430,16 @@ def collect(root, offline=False):
         bundle["fed_pricing"] = observe(now, offline=offline)
     except Exception:
         bundle["fed_pricing"] = {"status": "市场定价本次未取到"}
+    from .manufacturing_orders import attach_survey
+    from .publisher_news import collect_publisher_news, fetch_feed, include_publisher_reports
+    from .publisher_review import read_review
+    from .weekly_readings import EDITOR, with_company_readings
+    bundle["publisher_news"] = collect_publisher_news(root, now, offline=offline)
+    bundle["events"] = include_publisher_reports(bundle["events"], bundle["publisher_news"])
+    bundle["events"] = with_company_readings(bundle["events"], bundle["semiconductors"], str(start), str(today))
+    attach_survey(bundle["events"], root, now, offline, fetch_feed, save)
+    bundle["weekly_editor"] = EDITOR.copy()
+    bundle["publisher_review"] = read_review(root, today, for_weekly=True)
     bundle["public_source_refresh"] = refresh
     attach_handoff(bundle, datetime.now(TZ))
     coverage = bundle["handoff"]["coverage"]
@@ -453,3 +471,6 @@ def cli():
     p.add_argument("--offline", action="store_true", help="replay today's successful snapshots, print only")
     args = p.parse_args()
     print(json.dumps(main(args.offline), ensure_ascii=False, indent=2))
+    if not args.offline:
+        from .publisher_review import review_if_due
+        review_if_due(data_root(), datetime.now(TZ))

@@ -2,8 +2,10 @@
 import calendar
 import json
 import re
-from datetime import date
+from datetime import date, timedelta
 from zoneinfo import ZoneInfo
+
+from .weekly_readings import direction
 
 
 TAG = "PaymentsToAcquirePropertyPlantAndEquipment"
@@ -23,8 +25,43 @@ def _one_value(rows):
     return values[0]
 
 
+def _report(facts, end):
+    fiscal_year = end.year + (end.month > 6)
+    period = {9: "Q1", 12: "Q2", 3: "Q3", 6: "FY"}[end.month]
+    form = "10-K" if end.month == 6 else "10-Q"
+    rows = [row for row in facts if row["end"] == str(end) and row["fy"] == fiscal_year
+            and row["fp"] == period and row["form"] == form]
+    if not rows:
+        raise ValueError("缺少该财季原始申报")
+    return max(rows, key=lambda row: row["filed"])
+
+
+def _quarter(facts, end, report):
+    start = end.replace(month=end.month - 2, day=1)
+    rows = [row for row in facts if row["end"] == str(end) and row["accn"] == report["accn"]]
+    direct = [row for row in rows if row["start"] == str(start)]
+    point = {"period_end": str(end), "filed": report["filed"], "url": _filing_url(report["accn"])}
+    if direct or end.month != 6:
+        point["value_usd"] = _one_value(direct)
+        return point
+
+    # The June 10-K often reports the fiscal year only. The corresponding March
+    # filing supplies the nine months for both the current and the comparative year.
+    fiscal_start = date(end.year - 1, 7, 1)
+    annual = _one_value([row for row in rows if row["start"] == str(fiscal_start)])
+    march = _report(facts, date(report["fy"], 3, 31))
+    if march["filed"] >= report["filed"]:
+        raise ValueError("前三季报表晚于年度申报")
+    nine_month = _one_value([row for row in facts if row["accn"] == march["accn"]
+                             and row["start"] == str(fiscal_start) and row["end"] == str(date(end.year, 3, 31))])
+    if annual < nine_month:
+        raise ValueError("全年支出与前三季金额无法对齐")
+    return {**point, "value_usd": annual - nine_month, "nine_month_url": _filing_url(march["accn"]),
+            "calculation": "同一财年全年现金支出减前三季度累计现金支出"}
+
+
 def parse_capex(data, now):
-    """Return source dates and reported quarter cash amounts, or raise ValueError."""
+    """Return like-for-like quarterly payments known by the observation date."""
     if now.utcoffset() is None:
         raise ValueError("核验申报日需要含时区的时间")
     today = now.astimezone(ZoneInfo("America/New_York")).date()
@@ -38,47 +75,45 @@ def parse_capex(data, now):
             if row["form"] not in ("10-Q", "10-K"):
                 continue
             filed = date.fromisoformat(row["filed"])
-            if filed >= today:  # SEC supplies no acceptance time for these facts.
+            if filed >= today:  # This feed does not include an acceptance time.
                 continue
-            end = date.fromisoformat(row["end"])
-            if end > filed:
+            if date.fromisoformat(row["end"]) > filed:
                 raise ValueError("微软数据期晚于申报日")
-            eligible.append((end, row))
+            eligible.append(row)
         if not eligible:
             raise ValueError("截至核验时点没有微软报表")
-        end = max(day for day, _ in eligible)
+        end = date.fromisoformat(max(row["end"] for row in eligible))
         if end.month not in (3, 6, 9, 12) or end.day != calendar.monthrange(end.year, end.month)[1]:
             raise ValueError("微软季末日期异常")
-        start = date(end.year, end.month - 2, 1)
-        rows = [row for day, row in eligible if day == end and row["start"] == start.isoformat()]
-        # Microsoft closes its fiscal year in June. Exclude comparative rows
-        # repeated in a later report if the endpoint has lost its current facts.
-        fiscal_period = {9: "Q1", 12: "Q2", 3: "Q3", 6: "FY"}[end.month]
-        fiscal_year = end.year + (end.month > 6)
-        form = "10-K" if end.month == 6 else "10-Q"
-        rows = [row for row in rows if row["fy"] == fiscal_year
-                and row["fp"] == fiscal_period and row["form"] == form]
-        value = _one_value(rows)
-        report = max(rows, key=lambda r: r["filed"])
-        last_end = end.replace(year=end.year - 1)
-        last_start = start.replace(year=start.year - 1)
-        prior = [row for day, row in eligible if day == last_end and row["start"] == last_start.isoformat()]
-        comparable = [row for row in prior if row["accn"] == report["accn"]]
-        previous = _one_value(comparable)
+        report = _report(eligible, end)
+        current = _quarter(eligible, end, report)
+        prior_end = end.replace(year=end.year - 1)
+        comparable = _quarter(eligible, prior_end, report)
+        original = _quarter(eligible, prior_end, _report(eligible, prior_end))
+        previous, value = comparable["value_usd"], current["value_usd"]
         if previous == 0:
             raise ValueError("上年同期为零，无法计算同比")
-        originals = [row for row in prior if row["filed"] < report["filed"]
-                     and row["fy"] == fiscal_year - 1 and row["fp"] == fiscal_period
-                     and row["form"] == form]
-        if not originals:
-            raise ValueError("缺少上年同期原申报")
-        original = min(originals, key=lambda r: r["filed"])
-        return dict(period_end=end.isoformat(), filed=report["filed"], value_usd=value,
-                    prior_period_end=last_end.isoformat(), prior_value_usd=previous,
-                    prior_filed=original["filed"], prior_original_value_usd=_one_value(originals),
-                    yoy_pct=round(100 * (value - previous) / previous, 2), unit="USD",
-                    url=_filing_url(report["accn"]), prior_url=_filing_url(original["accn"]),
-                    source_url=SOURCE_URL,
-                    scope="微软全公司购置固定资产的现金支出，未计以融资租赁取得的资产，未单列人工智能投入。")
+        history = [current]
+        last = end
+        for _ in range(2):
+            last = last.replace(month=last.month - 2, day=1) - timedelta(days=1)
+            try:
+                history.insert(0, _quarter(eligible, last, _report(eligible, last)))
+            except ValueError:
+                break  # Never skip over a missing quarter to claim a continuous trend.
+        for prev, point in zip(history, history[1:]):
+            if prev["value_usd"] > 0:
+                point["qoq_pct"] = round(100 * (point["value_usd"] / prev["value_usd"] - 1), 2)
+        result = dict(period_end=str(end), filed=current["filed"], value_usd=value,
+                      prior_period_end=str(prior_end), prior_value_usd=previous,
+                      prior_filed=original["filed"], prior_original_value_usd=original["value_usd"],
+                      yoy_pct=round(100 * (value - previous) / previous, 2), unit="USD",
+                      url=current["url"], prior_url=original["url"], source_url=SOURCE_URL,
+                      quarter_history=history, direction=direction([p["value_usd"] for p in history], "季度"),
+                      next_check="下一次申报看实际支出是否延续，再对照云业务收入能否跟上。",
+                      scope="微软全公司购置固定资产的现金支出，未计以融资租赁取得的资产，未单列人工智能投入。")
+        if "nine_month_url" in comparable:
+            result["prior_comparison_nine_month_url"] = comparable["nine_month_url"]
+        return result
     except (TypeError, KeyError) as exc:
         raise ValueError("微软报表字段缺失或格式异常") from exc
