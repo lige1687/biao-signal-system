@@ -25,12 +25,15 @@ def test_cn_breadth_resolve_node_bin_finds_env_or_standard_path(monkeypatch, tmp
     assert cn_breadth_refresh._resolve_node_bin() == str(fake_node)
 
 
-def test_observation_refresh_clamps_cn_breadth_cutoff_between_16_and_18_shanghai():
+def test_observation_refresh_clamps_cn_breadth_cutoff_between_16_and_18_shanghai(monkeypatch):
+    # The downloader can change its release hour independently. Exercise the
+    # original 18:00 release scenario without coupling the scheduler to that policy.
+    monkeypatch.setattr(cn_breadth_refresh, "closed_cutoff", lambda now: "2026-11-23")
     # 2026-11-24 09:00 UTC = 17:00 Shanghai (between 16:00 and 18:00)
     now = datetime(2026, 11, 24, 9, 0, tzinfo=UTC)
     cutoffs = observation_refresh.completed_cutoffs(now)
     assert cutoffs["cn"] == "2026-11-24"
-    # breadth-cn must wait until 18:00 Shanghai so it does not collide with closed_cutoff()
+    # The earlier limit wins even when the main clock has advanced.
     assert observation_refresh._scope_cutoff("breadth-cn", cutoffs, now) == "2026-11-23"
     assert observation_refresh._scope_cutoff("erp-cn", cutoffs, now) == "2026-11-24"
 

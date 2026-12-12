@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "topics": [
+    {
+      "label": "国内六项防线全亮",
+      "subjects": [
+        [
+          "六项防线",
+          "6项防线",
+          "六项防守",
+          "6项防守",
+          "六个防线",
+          "6个防线",
+          "六项全亮",
+          "6项全亮",
+          "六项同时点亮",
+          "6项同时点亮"
+        ],
+        [
+          "全亮",
+          "都亮",
+          "同时点亮",
+          "同时亮灯",
+          "同时出现",
+          "一起亮",
+          "全部亮"
+        ]
+      ],
+      "report": "docs/experiments/cn6-full-lit-release-review-2026-12-03.md",
+      "report_sha256": "386d4c14d62252dbb525fb0c1ff9786b763f4dafc5f2c1e9c42e7620ad8591d5",
+      "heading": "恢复满仓的历史结果",
+      "observed_through": "2026-11-26",
+      "reader": "release",
+      "release": {
+        "id": "cn6-full-lit",
+        "version": "v1",
+        "signal_date": "2026-09-30"
+      },
+      "exclude_subjects": [
+        "美股",
+        "美国",
+        "港股",
+        "海外",
+        "纳斯达克"
+      ],
+      "horizons": [
+        20,
+        60,
+        120
+      ]
+    },
+    {
+      "label": "20项提醒",
+      "subjects": [
+        [
+          "20项提醒",
+          "二十项提醒",
+          "20个提醒",
+          "二十个提醒",
+          "20项风向标",
+          "二十项风向标",
+          "20个风向标",
+          "20项预警",
+          "20项风险提醒",
+          "20个预警"
+        ]
+      ],
+      "report": "docs/experiments/weekly-forward-observation-clock-2026-12-12.md",
+      "report_sha256": "4eda5c284d35e91c1f8027996fa4b801b06796dd7caabe1e07cb244330f8bd9c",
+      "heading": "一句话结论（大白话）",
+      "observed_through": "2026-12-11",
+      "reader": "observations",
+      "signals": {
+        "CN": 11,
+        "US": 9
+      },
+      "horizons": [
+        20,
+        60
+      ]
+    },
+    {
+      "label": "科创50换股",
+      "subjects": [
+        [
+          "科创50",
+          "科创五十"
+        ],
+        [
+          "换股",
+          "换名单",
+          "换了",
+          "换五只",
+          "换5只",
+          "换样",
+          "调样",
+          "名单变化",
+          "新名单",
+          "调整成分",
+          "成分调整",
+          "调入调出",
+          "调仓"
+        ]
+      ],
+      "report": "docs/experiments/weekly-breadth-rebalance-2026-12-12.md",
+      "report_sha256": "39bc9efb761bd0599242aa087fe9d52ca70c12bed173221d1a8aa0ddc211d8c3",
+      "heading": "一句话结论（大白话）",
+      "observed_through": "2026-12-11",
+      "reader": "event",
+      "event": {
+        "earliest_at": "2026-12-14T15:00:00+08:00",
+        "next_cn": "核对生效日正式名单和首日完整收盘。固定同一批股票，区分换名单产生的差别和股票自身变化。"
+      },
+      "horizons": []
+    }
+  ],
+  "origins": [
+    {
+      "subject": "换股公告来源",
+      "report_topic": "科创50换股",
+      "anchor": "上交所11月27日公告",
+      "host": "www.sse.com.cn",
+      "published_on": "2026-11-27",
+      "use_cn": "查科创50调整公告及附件。生效日的正式名单和真实收盘仍须另外核对。",
+      "lead_note_cn": "2026年12月13日仅核到格林伍德与萨蒙关于指数换股效应的作者题录和摘要。本机两处全文入口未读通，不能据此推断科创50表现。"
+    },
+    {
+      "subject": "研究方法来源",
+      "directory_id": "acad-open-asset-pricing",
+      "host": "www.openassetpricing.com",
+      "use_cn": "查原论文和公开复现资料，对比发表前后能否重复。不能直接套到国内基金。"
+    },
+    {
+      "subject": "基金季报来源",
+      "directory_id": "cn-efunds-periodic-filings",
+      "host": "cdn.efunds.com.cn",
+      "section": "secondary_url",
+      "use_cn": "看管理人原件封面和前十名持仓表，分开报告截止日和送出日。仅核过一份，不代表今天仍持有。",
+      "url_sha256": "6e208f438febb422bb4ed2da0d4be108a894a68fa3f5c5c49a7e08e9b309cb41"
+    }
+  ]
+}

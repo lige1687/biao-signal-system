@@ -8,138 +8,19 @@ from __future__ import annotations
 
 import argparse
 import json
-from bisect import bisect_right
 from collections import Counter, defaultdict
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import UTC, datetime
 from math import isfinite
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
-import pandas as pd
-
-from lei_signal.strategy_portfolios.ledger import sessions
+from lei_signal.market_context.observation_sessions import YEARS as _YEARS
+from lei_signal.market_context.observation_sessions import ZONES as _ZONES
+from lei_signal.market_context.observation_sessions import MarketClock, closes
+from lei_signal.market_context.observation_sessions import aware as _aware
+from lei_signal.market_context.observation_sessions import session_date as _date
 
 _COMBOS = {"resonance-cn-6": "sh000300", "resonance-us-2": "spy"}
 _REF_MARKET = {"sh000300": "CN", "sh000905": "CN", "spy": "US", "qqq": "US"}
-_ZONES = {"CN": ZoneInfo("Asia/Shanghai"), "US": ZoneInfo("America/New_York")}
-# Exchange schedule read on 2026-12-12: https://www.nyse.com/trade/hours-calendars
-# Supplement for this read-only review only. Keep the live ledger and its calendar unchanged.
-_EARLY_US = {"2026-11-27", "2026-12-24", "2027-11-26"}
-_US_2027_CLOSED = {
-    "01-01",
-    "01-18",
-    "02-15",
-    "03-26",
-    "05-31",
-    "06-18",
-    "07-05",
-    "09-06",
-    "11-25",
-    "12-24",
-}
-_YEARS = {"CN": (2026,), "US": (2026, 2027)}
-
-
-def _review_sessions(market: str, years: tuple[int, ...]) -> list[str]:
-    days = list(sessions(market, 2026))
-    if market == "US" and 2027 in years:
-        d = date(2027, 1, 1)
-        while d.year == 2027:
-            if d.weekday() < 5 and d.strftime("%m-%d") not in _US_2027_CLOSED:
-                days.append(d.isoformat())
-            d += timedelta(days=1)
-    return days
-
-
-def _date(text: str) -> str:
-    if not isinstance(text, str) or date.fromisoformat(text).isoformat() != text:
-        raise ValueError("需要完整的交易日")
-    return text
-
-
-def _aware(value: datetime) -> datetime:
-    if value.utcoffset() is None:
-        raise ValueError("记录时间缺少时区")
-    return value
-
-
-class MarketClock:
-    """Only calendars checked by the project may generate due dates."""
-
-    def __init__(self, market: str, now: datetime, *, use_2026_only: bool = False):
-        if market not in _ZONES:
-            raise ValueError("不支持该市场")
-        self.years = (2026,) if use_2026_only else _YEARS[market]
-        self.zone = _ZONES[market]
-        local = _aware(now).astimezone(self.zone)
-        if local.year not in self.years:
-            raise ValueError("下一年度的休市与提前收盘安排需要核实")
-        self.days = _review_sessions(market, self.years)
-        self.positions = {s: i for i, s in enumerate(self.days)}
-        self.instants = [
-            datetime.combine(
-                date.fromisoformat(day),
-                time(15 if market == "CN" else 13 if day in _EARLY_US else 16),
-                tzinfo=self.zone,
-            )
-            for day in self.days
-        ]
-        self.complete = self.days[: bisect_right(self.instants, local)]
-        self.latest = self.complete[-1] if self.complete else None
-
-    def first_after(self, stamp: datetime) -> str | None:
-        local = _aware(stamp).astimezone(self.zone)
-        if local.year not in self.years:
-            raise ValueError("记录时间超出已核实的交易日历")
-        n = bisect_right(self.instants, local)
-        return self.days[n] if n < len(self.days) else None
-
-    def window(self, start, length, prices, needs_review=False):
-        pos = self.positions.get(start)
-        end = pos + length if pos is not None else len(self.days)
-        due = self.days[end] if end < len(self.days) else None
-        result = dict(due=due, status="waiting", return_pct=None)
-        if needs_review:
-            result["status"] = "review"
-        elif due is None:
-            result["status"] = "calendar_unavailable"
-        elif end < len(self.complete):
-            # Do not skip missing data and silently move the endpoint to a later quote.
-            gap = next((d for d in self.days[pos : end + 1] if d not in prices), None)
-            if gap:
-                result.update(status="missing_quote", missing=gap)
-            else:
-                result.update(
-                    status="complete", return_pct=round((prices[due] / prices[start] - 1) * 100, 6)
-                )
-        return result
-
-
-def closes(frame: pd.DataFrame, columns: list[str]) -> dict:
-    """Validate local dates before selecting prices. A blank is never a zero return."""
-    if "date" in frame.columns:
-        frame = frame.set_index("date")
-    days = pd.to_datetime(frame.index, errors="raise")
-    if (
-        days.has_duplicates
-        or days.hasnans
-        or days.tz is not None
-        or not days.equals(days.normalize())
-        or frame.columns.has_duplicates
-    ):
-        raise ValueError("原行情存在重复或不明确的日期、列名")
-    return {
-        column: {
-            day: float(px)
-            for day, px in zip(
-                days.strftime("%Y-%m-%d"),
-                pd.to_numeric(frame[column], errors="coerce"),
-                strict=True,
-            )
-            if pd.notna(px) and isfinite(px) and px > 0
-        }
-        for column in columns
-    }
 
 
 def _row(key, day, entry, benchmark, clock, prices, baseline, now):
@@ -378,28 +259,219 @@ def audit_current(
     )
 
 
+_SCOPES = {
+    "funding-cn": "国内融资交易",
+    "erp-cn": "国内股票与债券收益率差",
+    "erp-us": "美国股票与债券收益率差",
+    "breadth-cn": "国内上涨覆盖面",
+    "breadth-us": "美国上涨覆盖面",
+}
+
+
+def _collection(path, now, summary):
+    """Project only control fields. A receipt cannot override the independent row audit."""
+    absent = {"state": "not_recorded"}
+    invalid = {"state": "unverified"}
+    try:
+        from lei_signal.market_context.observation_book import _unique
+
+        if path.is_symlink() or path.stat().st_size > 2_000_000:
+            return invalid
+        state = json.loads(path.read_bytes(), object_pairs_hook=_unique)
+        if "signal-observations" not in state:
+            return absent
+        receipt = state["signal-observations"]
+        stamp = _aware(datetime.fromisoformat(receipt["checked_at"]))
+        pending = receipt["pending_scopes"]
+        if (
+            stamp > now
+            or receipt["status"] not in {"checked", "partial"}
+            or not isinstance(receipt["recording_updated"], bool)
+            or not isinstance(pending, list)
+            or len(set(pending)) != len(pending)
+            or set(pending).difference(_SCOPES)
+        ):
+            return invalid
+        days = {m: summary[m].get("as_of") for m in ("CN", "US")}
+        if days != receipt.get("latest_sessions") or any(
+            not day or MarketClock(m, stamp).latest != day for m, day in days.items()
+        ):
+            return {"state": "stale"}
+        if receipt["status"] == "checked" and (
+            pending
+            or receipt.get("collection") not in ("checked", "up_to_date")
+            or any(k.endswith("_error") for k in receipt)
+            or any(
+                type(receipt.get(k)) is not int or receipt[k] != 0
+                for k in ("missing_signals", "unverified_signals", "recording_issues")
+            )
+            or any(state.get(k, {}).get("status") == "retry_pending" for k in _SCOPES)
+        ):
+            return invalid
+        return dict(
+            state=receipt["status"],
+            checked_at=stamp.isoformat(),
+            recording_updated=receipt["recording_updated"],
+            pending_cn=[_SCOPES[k] for k in pending],
+        )
+    except FileNotFoundError:
+        return absent
+    except (KeyError, OSError, ValueError, TypeError, AttributeError, OverflowError):
+        return invalid
+
+
+def collection_note(last, now):
+    """An extra check on the public projection, never a source of trading evidence."""
+    if last == {"state": "not_recorded"}:
+        return "没有本次收集的记录，不能据此确认收集已完成。"
+    if last == {"state": "stale"}:
+        return "上次收集的时间或范围与最新收盘不一致，需复核。"
+    if last == {"state": "unverified"}:
+        return "上次收集的状态无法核实，按实际读到的资料逐项核对。"
+    if (
+        set(last) != {"state", "pending_cn", "checked_at", "recording_updated"}
+        or last["state"] not in {"checked", "partial"}
+        or _aware(datetime.fromisoformat(last["checked_at"])) > now
+        or not isinstance(last["pending_cn"], list)
+        or not set(last["pending_cn"]).issubset(_SCOPES.values())
+        or not isinstance(last["recording_updated"], bool)
+        or (last["state"] == "checked" and last["pending_cn"])
+    ):
+        raise ValueError("收集状态或时间未核实。")
+    if last["pending_cn"]:
+        return "上次收集没有全部完成，" + "、".join(last["pending_cn"]) + "仍待补核。"
+    return "上次收集或记录还有未核实的部分。" if last["state"] == "partial" else ""
+
+
+def observation_progress(data, expected):
+    """Keep session, observation, verified close and collection distinct for every reader."""
+    markets = {}
+    issues = []
+    for m in ("CN", "US"):
+        s = data["summary"][m]
+        if s.get("status") == "calendar_unavailable":
+            markets[m] = {"state": "calendar_unavailable", "as_of": None}
+            issues.append("该市场跨年日历尚未核完，不能以工作日代替。")
+            continue
+        if s["signals"] != expected[m]:
+            raise ValueError("实际指标范围改变，需重新核对登记。")
+        windows = {}
+        for horizon in ("20", "60"):
+            p = s["checked"][horizon]
+            windows[horizon] = {
+                "first_due": p["first_due"],
+                "missing_due_count": p["unknown_due"],
+                "recorded_starts": p["starts"],
+                "complete_starts": p["complete_starts"],
+                "separate_pairs_exist": bool(p["separate_states"]),
+                "complete_pairs_exist": bool(p["complete_separate_states"]),
+            }
+        items = {
+            key: item
+            for key, item in data["coverage"].items()
+            if not key.startswith("resonance-")
+            and item["benchmark"] in (("sh000300", "sh000905") if m == "CN" else ("spy", "qqq"))
+        }
+        coverage = list(items.values())
+        if len(coverage) != expected[m]:
+            raise ValueError("缺少逐项覆盖凭据。")
+        no_entry = sorted(set.intersection(*(set(r["no_record"]) for r in coverage)))
+        gaps = sorted(set.union(*(set(r["no_price"]) for r in coverage)))
+        stale = not s["common_close"] or s["common_close"] != s["as_of"]
+        missing_latest = sum(s["as_of"] in r["no_record"] for r in coverage)
+        # A market price, a saved row and a verified row can have three different dates.
+        # All three dates are scoped to the exact registered set of individual indicators.
+        missing_days = set.union(*(set(r["no_record"]) for r in coverage))
+        days = [
+            day
+            for day in s.get("sessions", [])
+            if s["common_close"]
+            and day <= s["common_close"]
+            and day not in missing_days
+            and day not in gaps
+        ]
+        checked = defaultdict(set)
+        flagged = set()
+        flags = Counter()
+        for row in data.get("rows", []):
+            if row["signal"] not in items:
+                continue
+            if not row["flags"]:
+                checked[row["day"]].add(row["signal"])
+            elif row["day"] == s["as_of"]:
+                flagged.add(row["signal"])
+                flags.update(row["flags"])
+        latest = days[-1] if days else None
+        verified = next((day for day in reversed(days) if checked[day] == items.keys()), None)
+        name = "国内" if m == "CN" else "美国"
+        if missing_latest:
+            issues.append(f"{name}最近交易日仍有 {missing_latest} 项未记录，不能将缺项当作安静。")
+        if flagged:
+            reason = (
+                "资料日期晚于对应收盘日"
+                if set(flags) == {"signal_later"}
+                else "记录时间、状态或收盘价待核对"
+            )
+            issues.append(f"{name}{s['as_of']} 有 {len(flagged)} 项{reason}，暂不计入比较。")
+        if stale:
+            issues.append("相关基准的最近收盘尚未全部到齐，不能把表尾日期当作可用收盘。")
+        markets[m] = dict(
+            state="incomplete_quotes"
+            if stale
+            else "incomplete_records"
+            if missing_latest
+            else "unverified_records"
+            if flagged
+            else "read",
+            missing_latest_signals=missing_latest,
+            unverified_latest_signals=len(flagged),
+            latest_flags=dict(flags),
+            quote_through=s["common_close"],
+            last_verified_date=verified,
+            as_of=latest,
+            latest_session=s["as_of"],
+            signals=s["signals"],
+            pre_close_dates=s["flagged_days"].get("before_close", []),
+            missing_record_dates=no_entry,
+            missing_quote_dates=gaps,
+            pre_close_records=s["flags"].get("before_close", 0),
+            recorded_both_states=len(s["both_states_checked"]),
+            windows=windows,
+        )
+    return markets, issues
+
+
 def read_local(cache, now=None):
     """Read only current public quotes and frozen observations. No writes, refresh or alerts."""
+    from lei_signal.market_context.observation_book import read_book
+    from lei_signal.market_context.observation_sources import reference_files, references
     from lei_signal.market_context.signal_forward_tracker import LEDGER_FILENAME, SIGNAL_TAXONOMY
 
-    root = cache / "cn_macro_credit_liquidity"
-    paths = [
-        cache / LEDGER_FILENAME,
-        root / "cn_style_indices.parquet",
-        root / "ext_global_signals.parquet",
-    ]
+    status = cache / "market_observation_refresh_status.json"
+    paths = [cache / LEDGER_FILENAME, *reference_files(cache), status]
 
     def versions():
-        stamps = [p.stat() for p in paths]
-        return [(st.st_ino, st.st_size, st.st_mtime_ns) for st in stamps]
+        result = []
+        for path in paths:
+            try:
+                st = path.stat()
+            except FileNotFoundError:
+                result.append(None)
+            else:
+                result.append((st.st_ino, st.st_size, st.st_mtime_ns))
+        return result
 
     prior = versions()
-    raw = json.loads(paths[0].read_text())
-    cn = closes(pd.read_parquet(paths[1]), ["sh000300", "sh000905"])
-    us = closes(pd.read_parquet(paths[2]), ["spy", "qqq"])
+    raw = read_book(paths[0])
+    quotes = {
+        name: closes(series.to_frame(), [name])[name] for name, series in references(cache).items()
+    }
+    stamp = now or datetime.now(UTC)
+    result = audit_current(raw, SIGNAL_TAXONOMY, quotes, stamp)
+    result["last_collection"] = _collection(status, stamp, result["summary"])
     if prior != versions():
         raise ValueError("读取期间原始资料已更新，请重新核对。")
-    return audit_current(raw, SIGNAL_TAXONOMY, cn | us, now or datetime.now(UTC))
+    return result
 
 
 def main():
