@@ -62,6 +62,8 @@
 
 **新补到的名单**　[纳斯达克发布的年度调整公告](https://www.globenewswire.com/news-release/2026/12/12/3420290/0/en/Nasdaq-Announces-Annual-Reconstitution-of-the-Nasdaq-100-Index.html)于美东12月11日20时发布，12月21日开盘前生效。调入 ANT、GM、HLT、KMB、MDLN，调出 ALNY、CRWV、DXCM、MCHP、ODFL。原预登记只先确认了 ANT。五进五出只说明名单变化，尚无生效后表现。不得把历史不足的新股算成跌破均线。
 
+**美股首日按北京时间核对**　旧名单收盘对应12月19日早上5时，新名单首日对应12月22日早上5时。先核正式名单、有效证券数和连续行情，再用[换股核对入口](nasdaq-december-2026.md)比较。现在只核到日期与公告，实际覆盖和涨跌未到期。
+
 ## 已有证据怎样约束下一步
 
 - [公开研究到第七批](../../research/proposals/quant-direction-discovery-increment-2026-12-06/timing-model-evidence/batch-07-2026-12-09.md)到12月9日累计核过20种思路，6类做过本地小试，这一批尚无证明比原方法更好或获准日用的项目。“看100种”的长期清单保留，先解决会改变判断的问题。[第四轮选股结果](../../research/proposals/quant-direction-discovery-increment-2026-12-06/README-r4.md)另列。
