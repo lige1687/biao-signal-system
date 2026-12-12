@@ -4,6 +4,25 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "ap-weekly-forward-observation-clock-20261212",
+      "domain": "macro_timing",
+      "title": "用收盘日期当成已经知道提醒的时间，直接拿原账条数评命中率",
+      "keywords": [
+        "前向记录",
+        "风向标",
+        "首批核对",
+        "收盘价格",
+        "可得时间",
+        "提醒时间",
+        "市场休市"
+      ],
+      "scope": "2026年11月29日起截至12月12日晚留存的20项记录。当地收盘截至12月11日，只做数据资格核对。9月30日单次行情另算。",
+      "evidence": "美国11月30日美东12时23分已记价，9条提醒对应两个盘中价，三个交易日没有记录。国内12月11日指数表的两个空值从原渠道补齐。193条单项中无到期结果。分开启动前价格、时点异常后仅国内大跌股一项有两种状态，不能算胜率。",
+      "economic_reason": "先有收盘价后才记下的资料不能回到原日成交。记录看似很多，同一轮涨跌、同一天和不同来源时钟都可能重复计数。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/weekly-forward-observation-clock-2026-12-12.md"
+    },
+    {
       "id": "ap-weekly-breadth-rebalance-20261212",
       "domain": "macro_timing",
       "title": "直接把指数换股前后站上均线的比例变化当作涨跌面变化",
