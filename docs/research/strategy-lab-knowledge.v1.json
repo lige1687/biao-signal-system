@@ -4,6 +4,24 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "ap-weekly-selling-pressure-20261212",
+      "domain": "macro_timing",
+      "title": "周内大跌股占比的五日均值触及一成，周末回到一成以下就当市场已经见底",
+      "keywords": [
+        "大跌股占比",
+        "五日均值",
+        "卖压",
+        "恐慌修复",
+        "守住低点",
+        "防守解除"
+      ],
+      "scope": "2015至2023年已见历史，沪深300与中证500价格指数相同77个高压周。含退市股票汇总，周收盘后观察，下一交易日收盘起算。只评预测。",
+      "evidence": "沪深300回落后31周有16次收涨，其中9次曾破低，企稳7次。仍高时46周企稳10次。加入回落信息，企稳误差从0.17718升至0.17777，中证500从0.20980升至0.21135。两指数60日风险判断也未变准，四项差别均不能排除偶然。",
+      "economic_reason": "极端日退出平均值会让读数骤降，即使当天大跌股增加。能反弹和守住低点不同。观察期重叠，不能由此解除防守或确认机构买入。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/weekly-selling-pressure-2026-12-12.md"
+    },
+    {
       "id": "ap-weekly-breadth-repair-20261212",
       "domain": "macro_timing",
       "title": "一周内站上50日均线的股票占比回升就确认宽基见底或解除风险",
