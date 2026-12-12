@@ -4,6 +4,24 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "ap-weekly-breadth-rebalance-20261212",
+      "domain": "macro_timing",
+      "title": "直接把指数换股前后站上均线的比例变化当作涨跌面变化",
+      "keywords": [
+        "科创50",
+        "指数调样",
+        "名单变化",
+        "市场宽度",
+        "停牌",
+        "上市时间不足"
+      ],
+      "scope": "科创50调整于2026年12月11日收市后生效。对当日正式名单和按公告计算的新名单作同价格比较，仅为统计口径核对。",
+      "evidence": "20日从32只升为33只，50日从25只降为24只，200日从48只有效10只站上变为47只有效9只站上。上市前的零成交记录每只可能多算一天。未取未来收盘，不能将该差额套用到别的调样。",
+      "economic_reason": "名单变化同时影响站上均线的数量和可比较总数。只用两日均可计算的共同股票对照，再单列调入调出和缺失。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/weekly-breadth-rebalance-2026-12-12.md"
+    },
+    {
       "id": "ap-weekly-selling-pressure-20261212",
       "domain": "macro_timing",
       "title": "周内大跌股占比的五日均值触及一成，周末回到一成以下就当市场已经见底",
