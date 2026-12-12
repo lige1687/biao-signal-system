@@ -1,8 +1,26 @@
 {
   "schema": "strategy-lab-knowledge/1.0",
-  "updated_at": "2026-11-24",
+  "updated_at": "2026-12-12",
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
+    {
+      "id": "ap-weekly-breadth-repair-20261212",
+      "domain": "macro_timing",
+      "title": "一周内站上50日均线的股票占比回升就确认宽基见底或解除风险",
+      "keywords": [
+        "市场宽度",
+        "50日均线",
+        "反弹修复",
+        "一周变化",
+        "参与面",
+        "周度扩散"
+      ],
+      "scope": "已见历史，2018至2023年沪深300价格指数258周与标普基金262周，含退市全A和美国登记样本。只评预测。",
+      "evidence": "加入一周变化后20日收涨预测误差国内从0.25316变为0.25347，美国从0.22796变为0.22806。国内60日下行改善仅0.000015，四项区间都跨零。美国周线不涨而占比回升的个别好结果在早期反向。",
+      "economic_reason": "均线下降也会使占比增加，指数自身反弹与普涨可能在讲同一件事。不能由此判断机构买入。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/week-breadth-repair-2026-12-12.md"
+    },
     {
       "id": "ap-research-release-and-vintage-20261201",
       "domain": "research_method",
