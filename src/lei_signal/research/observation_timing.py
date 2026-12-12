@@ -10,7 +10,7 @@ import argparse
 import json
 from bisect import bisect_right
 from collections import Counter, defaultdict
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 from math import isfinite
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -22,7 +22,33 @@ from lei_signal.strategy_portfolios.ledger import sessions
 _COMBOS = {"resonance-cn-6": "sh000300", "resonance-us-2": "spy"}
 _REF_MARKET = {"sh000300": "CN", "sh000905": "CN", "spy": "US", "qqq": "US"}
 _ZONES = {"CN": ZoneInfo("Asia/Shanghai"), "US": ZoneInfo("America/New_York")}
-_EARLY_US = {"2026-11-27", "2026-12-24"}
+# Exchange schedule read on 2026-12-12: https://www.nyse.com/trade/hours-calendars
+# Supplement for this read-only review only. Keep the live ledger and its calendar unchanged.
+_EARLY_US = {"2026-11-27", "2026-12-24", "2027-11-26"}
+_US_2027_CLOSED = {
+    "01-01",
+    "01-18",
+    "02-15",
+    "03-26",
+    "05-31",
+    "06-18",
+    "07-05",
+    "09-06",
+    "11-25",
+    "12-24",
+}
+_YEARS = {"CN": (2026,), "US": (2026, 2027)}
+
+
+def _review_sessions(market: str, years: tuple[int, ...]) -> list[str]:
+    days = list(sessions(market, 2026))
+    if market == "US" and 2027 in years:
+        d = date(2027, 1, 1)
+        while d.year == 2027:
+            if d.weekday() < 5 and d.strftime("%m-%d") not in _US_2027_CLOSED:
+                days.append(d.isoformat())
+            d += timedelta(days=1)
+    return days
 
 
 def _date(text: str) -> str:
@@ -40,14 +66,15 @@ def _aware(value: datetime) -> datetime:
 class MarketClock:
     """Only calendars checked by the project may generate due dates."""
 
-    def __init__(self, market: str, now: datetime):
+    def __init__(self, market: str, now: datetime, *, use_2026_only: bool = False):
         if market not in _ZONES:
             raise ValueError("不支持该市场")
+        self.years = (2026,) if use_2026_only else _YEARS[market]
         self.zone = _ZONES[market]
         local = _aware(now).astimezone(self.zone)
-        if local.year != 2026:
+        if local.year not in self.years:
             raise ValueError("下一年度的休市与提前收盘安排需要核实")
-        self.days = sessions(market, local.year)
+        self.days = _review_sessions(market, self.years)
         self.positions = {s: i for i, s in enumerate(self.days)}
         self.instants = [
             datetime.combine(
@@ -62,7 +89,7 @@ class MarketClock:
 
     def first_after(self, stamp: datetime) -> str | None:
         local = _aware(stamp).astimezone(self.zone)
-        if local.year != 2026:
+        if local.year not in self.years:
             raise ValueError("记录时间超出已核实的交易日历")
         n = bisect_right(self.instants, local)
         return self.days[n] if n < len(self.days) else None
@@ -189,6 +216,41 @@ def _row(key, day, entry, benchmark, clock, prices, baseline, now):
     )
 
 
+def _checked_windows(rows: list[dict], n: str) -> dict:
+    """Check whether BOTH states exist far enough apart for this particular horizon.
+
+    Rows were deduplicated and sorted by signal then start. An earlier window ending on
+    the next start still shares a close, so count only strict separation. The dates here
+    are scheduled dates, not a performance claim or proof of independence.
+    """
+    earliest_end, completed_end = {}, {}
+    separate, complete_separate = set(), set()
+    due_dates = []
+    complete = 0
+    for row in rows:
+        name, start, state = row["signal"], row["first_later_close"], row["lit"]
+        period = row["later"][n]
+        due = period["due"]
+        if (name, not state) in earliest_end and earliest_end[name, not state] < start:
+            separate.add(name)
+        if due:
+            due_dates.append(due)
+            earliest_end.setdefault((name, state), due)
+        if period["status"] == "complete":
+            complete += 1
+            if (name, not state) in completed_end and completed_end[name, not state] < start:
+                complete_separate.add(name)
+            completed_end.setdefault((name, state), due)
+    return dict(
+        starts=len(rows),
+        first_due=min(due_dates, default=None),
+        unknown_due=len(rows) - len(due_dates),
+        complete_starts=complete,
+        separate_states=sorted(separate),
+        complete_separate_states=sorted(complete_separate),
+    )
+
+
 def _controls(singles: list[dict]) -> dict:
     """Time eligibility only. A non-overlap count per signal is not independent evidence."""
     groups = defaultdict(list)
@@ -200,6 +262,7 @@ def _controls(singles: list[dict]) -> dict:
             groups[(row["signal"], row["first_later_close"])].append(row)
     eligible = defaultdict(set)
     conflicts = 0
+    checked = []
     stop = defaultdict(str)
     disjoint = {n: 0 for n in ("20", "60")}
     for (name, start), entries in sorted(groups.items()):
@@ -207,6 +270,7 @@ def _controls(singles: list[dict]) -> dict:
             conflicts += 1
             continue
         entry = entries[0]
+        checked.append(entry)
         eligible[name].add(entry["lit"])
         for n in ("20", "60"):
             details = entry["later"][n]
@@ -218,11 +282,22 @@ def _controls(singles: list[dict]) -> dict:
         both_states_checked=sorted(k for k, v in eligible.items() if len(v) == 2),
         conflicting_starts=conflicts,
         nonoverlapping_by_signal=disjoint,
+        checked={n: _checked_windows(checked, n) for n in ("20", "60")},
     )
 
 
 def audit(raw: dict, taxonomy: dict, quotes: dict, now: datetime) -> dict:
-    """Compare the original dates, available observations and their market calendars."""
+    """Reproduce the December snapshot with its original calendar, including unknown dates.
+
+    Frozen review scripts import this function. Use audit_current for the later supplement.
+    """
+    return audit_current(raw, taxonomy, quotes, now, use_2026_only=True)
+
+
+def audit_current(
+    raw: dict, taxonomy: dict, quotes: dict, now: datetime, *, use_2026_only: bool = False
+) -> dict:
+    """Reconcile readings with verified calendars. No changes to the recorded signal."""
     _aware(now)
     baseline = _date(raw["baseline_started_at"])
     records = raw["entries"]
@@ -239,7 +314,19 @@ def audit(raw: dict, taxonomy: dict, quotes: dict, now: datetime) -> dict:
         names = [key for key, ref in refs.items() if _REF_MARKET[ref] == market]
         if not names:
             continue
-        clock = MarketClock(market, now)
+        current_year = now.astimezone(_ZONES[market]).year
+        if not use_2026_only and current_year not in _YEARS[market]:
+            # A missing calendar in one market must never silently impair the other.
+            summary[market] = dict(
+                status="calendar_unavailable",
+                year=current_year,
+                as_of=None,
+                common_close=None,
+                checked_years=list(_YEARS[market]),
+                unreviewed_entries=sum(len(records.get(name, {})) for name in names),
+            )
+            continue
+        clock = MarketClock(market, now, use_2026_only=use_2026_only)
         calendar = [day for day in clock.complete if day >= baseline]
         common = [d for d in clock.complete if all(d in quotes.get(refs[k], {}) for k in names)]
         singles, combos = [], []
@@ -261,6 +348,7 @@ def audit(raw: dict, taxonomy: dict, quotes: dict, now: datetime) -> dict:
         starts = [(r["signal"], r["first_later_close"]) for r in singles if r["first_later_close"]]
         summary[market] = dict(
             **_controls(singles),
+            checked_years=list(clock.years),
             sessions=calendar,
             as_of=clock.latest,
             common_close=common[-1] if common else None,
@@ -311,7 +399,7 @@ def read_local(cache, now=None):
     us = closes(pd.read_parquet(paths[2]), ["spy", "qqq"])
     if prior != versions():
         raise ValueError("读取期间原始资料已更新，请重新核对。")
-    return audit(raw, SIGNAL_TAXONOMY, cn | us, now or datetime.now(UTC))
+    return audit_current(raw, SIGNAL_TAXONOMY, cn | us, now or datetime.now(UTC))
 
 
 def main():

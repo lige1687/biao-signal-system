@@ -6,7 +6,7 @@ from datetime import datetime
 import pandas as pd
 import pytest
 
-from lei_signal.research.observation_timing import MarketClock, audit, closes
+from lei_signal.research.observation_timing import MarketClock, audit, audit_current, closes
 
 
 def single(day="2026-11-27", recorded="2026-11-29T15:00:00Z", *, market="us", price=100):
@@ -35,7 +35,7 @@ def test_unavailable_at_weekend_and_half_day():
     assert c.first_after(when("2026-11-27T17:59:59Z")) == "2026-11-27"
     assert c.first_after(when("2026-11-27T18:00:00Z")) == "2026-11-30"
     assert c.first_after(when("2026-12-24T18:00:00Z")) == "2026-12-28"
-    assert c.first_after(when("2026-12-31T21:00:00Z")) is None
+    assert c.first_after(when("2026-12-31T21:00:00Z")) == "2027-01-04"
     assert c.first_after(when("2026-07-06T20:00:00Z")) == "2026-07-07"
     assert MarketClock("CN", when()).first_after(when("2026-10-01T13:00:00Z")) == "2026-10-08"
 
@@ -58,6 +58,8 @@ def test_recorded_sunday_cannot_get_prior_friday_close(market, due, shifted):
     assert r["first_later_close"] == "2026-11-30"
     assert r["later"]["20"]["due"] == shifted
     assert r["later"]["60"]["due"] is None
+    current = audit_current(raw, metadata, series, when())["rows"][0]
+    assert current["later"]["60"]["due"] == ("2027-02-26" if market == "us" else None)
     assert r["later"]["20"]["status"] == "waiting"
     assert r["later"]["20"]["return_pct"] is None
     assert "2026-11-30" in result["coverage"][market + "-test"]["no_record"]
@@ -141,7 +143,7 @@ def test_ambiguous_date_fails_closed():
     with pytest.raises(ValueError):
         audit(raw, meta, series, when())
     with pytest.raises(ValueError):
-        MarketClock("US", when("2027-01-01T14:00:00Z"))
+        MarketClock("CN", when("2027-01-01T14:00:00Z"))
     with pytest.raises(ValueError):
         closes(pd.DataFrame({"spy": [1, 2]}, index=["2026-11-30", "2026-11-30"]), ["spy"])
 
@@ -207,3 +209,98 @@ def test_completed_overlapping_windows_are_distinct_from_disjoint_periods():
     assert summary["matured"]["20"] == 2
     assert summary["nonoverlapping_by_signal"]["20"] == 1
     assert summary["both_states_checked"] == ["cn-test"]
+
+    assert summary["checked"]["20"]["first_due"] == "2026-12-29"
+    assert summary["checked"]["20"]["separate_states"] == []
+    assert summary["checked"]["20"]["complete_separate_states"] == []
+
+
+def test_us_cross_year_sessions_early_closes_and_dst():
+    c = MarketClock("US", when("2027-12-31T21:00:00Z"))
+    assert c.latest == "2027-12-31"
+    assert len([d for d in c.days if d.startswith("2027")]) == 251
+    assert c.first_after(when("2027-01-15T21:00:00Z")) == "2027-01-19"
+    assert c.first_after(when("2027-02-12T21:00:00Z")) == "2027-02-16"
+    assert c.first_after(when("2027-03-25T20:00:00Z")) == "2027-03-29"
+    assert c.first_after(when("2027-06-17T20:00:00Z")) == "2027-06-21"
+    assert c.first_after(when("2027-11-26T17:59:59Z")) == "2027-11-26"
+    assert c.first_after(when("2027-11-26T18:00:00Z")) == "2027-11-29"
+    assert c.first_after(when("2027-12-23T20:59:59Z")) == "2027-12-23"
+    assert c.first_after(when("2027-12-23T21:00:00Z")) == "2027-12-27"
+    assert c.first_after(when("2027-12-31T21:00:00Z")) is None
+    with pytest.raises(ValueError):
+        MarketClock("US", when("2028-01-02T14:00:00Z"))
+
+
+def test_mixed_ledger_keeps_checked_market_separate_when_other_calendar_is_missing():
+    raw, metadata, series = single("2026-12-02", "2026-12-02T22:00:00Z")
+    cn, m, q = single(market="cn")
+    raw["entries"].update(cn["entries"])
+    metadata.update(m)
+    series.update(q)
+    c = MarketClock("US", when("2027-01-04T21:01:00Z"))
+    series["spy"] = {d: 100 for d in c.complete if d >= "2026-12-02"}
+    series["spy"]["2027-01-04"] = 105
+    now = when("2027-01-04T20:59:59Z")
+    a = audit_current(raw, metadata, series, now)
+    assert a["summary"]["CN"]["status"] == "calendar_unavailable"
+    assert a["summary"]["CN"]["as_of"] is None
+    assert a["summary"]["US"]["as_of"] == "2026-12-31"
+    assert a["summary"]["US"]["checked"]["20"]["first_due"] == "2027-01-04"
+    assert a["summary"]["US"]["checked"]["60"]["first_due"] == "2027-03-03"
+    assert a["rows"][0]["later"]["20"]["return_pct"] is None
+    b = audit_current(raw, metadata, series, when("2027-01-04T21:01:00Z"))
+    assert b["rows"][0]["later"]["20"]["return_pct"] == 5
+    del series["spy"]["2026-12-24"]
+    d = audit_current(raw, metadata, series, when("2027-01-04T21:01:00Z"))
+    assert d["rows"][0]["later"]["20"]["status"] == "missing_quote"
+    assert d["summary"]["US"]["checked"]["20"]["complete_starts"] == 0
+
+
+def test_disjoint_opposite_states_require_strict_separation_and_two_complete_periods():
+    raw, meta, series = single("2026-12-02", "2026-12-02T22:00:00Z")
+    obs = raw["entries"]["us-test"]
+    first = obs["2026-12-02"]
+    check_at = when("2027-01-04T22:00:00Z")
+    end = when("2027-02-05T22:00:00Z")
+    series["spy"] = {d: 100 for d in MarketClock("US", end).complete if d >= "2026-12-02"}
+    obs["2026-12-31"] = dict(
+        first,
+        entry_date="2026-12-31",
+        signal_as_of="2026-12-31",
+        recorded_at="2026-12-31T23:00:00Z",
+        is_lit=False,
+    )
+
+    def checked(stamp):
+        return audit_current(raw, meta, series, stamp)["summary"]["US"]["checked"]["20"]
+
+    assert checked(check_at)["separate_states"] == []
+    obs["2027-01-04"] = dict(
+        first,
+        entry_date="2027-01-04",
+        signal_as_of="2027-01-04",
+        recorded_at="2027-01-04T21:30:00Z",
+        is_lit=False,
+    )
+    assert checked(check_at)["separate_states"] == ["us-test"]
+    assert checked(check_at)["complete_separate_states"] == []
+    assert checked(end)["complete_separate_states"] == ["us-test"]
+    del series["spy"]["2027-02-02"]
+    assert checked(end)["complete_separate_states"] == []
+
+
+def test_pre_launch_and_intraday_entries_do_not_supply_a_clean_start():
+    raw, meta, series = single()
+    obs = raw["entries"]["us-test"]
+    obs["2026-11-30"] = dict(
+        obs["2026-11-27"],
+        entry_date="2026-11-30",
+        signal_as_of="2026-11-30",
+        recorded_at="2026-11-30T17:20:00Z",
+        is_lit=False,
+    )
+    series["spy"]["2026-11-30"] = 100
+    out = audit_current(raw, meta, series, when())["summary"]["US"]["checked"]["20"]
+    assert out["first_due"] is None and out["starts"] == 0
+    assert out["complete_starts"] == 0 and not out["separate_states"]
