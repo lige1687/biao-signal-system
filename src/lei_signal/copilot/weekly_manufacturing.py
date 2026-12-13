@@ -123,7 +123,7 @@ def _output(proof, facts, capacity):
     return dict(**proof, revision=bool(doc[1]), previous=previous, current=current)
 
 
-def industry_context(now, company, capacity, cache=None):
+def industry_context(now, company, capacity, cache=None, *, gaps=None):
     out = {}
     try:
         root = data_root()
@@ -132,21 +132,31 @@ def industry_context(now, company, capacity, cache=None):
         enabled = subscriptions()[0]
         sources = checks.with_rechecks(cache, now, sources, enabled)
     except _ERRORS:
+        if gaps is not None and (company or capacity):
+            gaps.append("行业原表的收集日期待核")
         return out
     if company:
         with suppress(_ERRORS):
             feed = enabled[_KR]["feed_url"]
             if feed == INDEX["kr_chips"] and enabled[_KR]["economic_series"] == "kr_chips":
-                out["exports"] = _exports(
-                    *_original(root, sources, generated, now, _KR, feed), company
-                )
+                try:
+                    out["exports"] = _exports(
+                        *_original(root, sources, generated, now, _KR, feed), company
+                    )
+                except _ERRORS:
+                    if gaps is not None:
+                        gaps.append("韩国半导体出口与公司营收的同月对照待核")
     if capacity:
         with suppress(_ERRORS):
             feed = enabled[_US]["feed_url"]
             if feed == FED_SEMI_IP_INDEX:
-                out["production"] = _output(
-                    *_original(root, sources, generated, now, _US, feed), capacity
-                )
+                try:
+                    out["production"] = _output(
+                        *_original(root, sources, generated, now, _US, feed), capacity
+                    )
+                except _ERRORS:
+                    if gaps is not None:
+                        gaps.append("美国半导体产出与开工情况的同月对照待核")
     with suppress(_ERRORS):
         key = checks.EARNINGS
         if enabled[key]["feed_url"] == checks.FEEDS[key]:
@@ -155,5 +165,10 @@ def industry_context(now, company, capacity, cache=None):
                 row.get("separate_recheck")
                 or datetime.fromisoformat(row["checked_at"]) <= generated
             ):
-                out["earnings"] = checks.recent_earnings(row, now)
+                try:
+                    out["earnings"] = checks.recent_earnings(row, now)
+                except _ERRORS:
+                    # Only flag a known recent announcement. A quarter without news is normal.
+                    if gaps is not None and checks.recent_notice(row, now):
+                        gaps.append("博通本季与上季的实际收入待核")
     return out

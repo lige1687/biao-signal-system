@@ -686,3 +686,75 @@ def test_issuer_month_indicates_separate_recheck_until_schedule_confirms_it(tmp_
     assert chip.company_release(tmp_path, NOW) is None
     monkeypatch.setattr(chip, "_weekly", lambda *a: (None, "2026-12-11"))
     assert chip.company_release(tmp_path, NOW) is None
+
+
+def test_incomplete_recent_earnings_are_a_gap_until_both_actuals_are_present(tmp_path, monkeypatch):
+    from datetime import timedelta
+
+    from lei_signal.copilot import weekly_filing_checks as checks
+    from lei_signal.copilot import weekly_manufacturing as sector
+    from lei_signal.public_events.collect import attach_handoff
+
+    key = checks.EARNINGS
+    original = _quarterly_example()
+    active = {key: {"feed_url": checks.FEEDS[key]}}
+    monkeypatch.setattr(sector, "subscriptions", lambda: (active, {}))
+    monkeypatch.setattr(sector, "data_root", lambda: tmp_path)
+    monkeypatch.setattr("lei_signal.public_events.collect.coverage_report", lambda bundle: {})
+    public = tmp_path / "public"
+    public.mkdir()
+
+    def exercise(source, at=NOW):
+        doc = {"publisher_news": {"sources": {key: source}}}
+        attach_handoff(doc, NOW)
+        (public / "weekly.json").write_text(json.dumps(doc))
+        gaps = []
+        result = sector.industry_context(at, None, None, tmp_path, gaps=gaps)
+        return result, gaps
+
+    good, gaps = exercise(original)
+    assert good["earnings"]["current"] == 16.2 and not gaps
+    partial = dict(original, status="partial", invalid=1)
+    missing, gaps = exercise(partial)
+    assert not missing and len(gaps) == 1 and "博通" in gaps[0] and "实际收入" in gaps[0]
+    assert exercise(partial, NOW + timedelta(days=6)) == ({}, [])
+    unconfirmed = _quarterly_example()
+    unconfirmed["latest_release"]["facts"]["measures"][0]["basis"] = "下一季度的预测"
+    assert exercise(unconfirmed) == (missing, gaps)
+    assert exercise(dict(partial, feed_url="https://example.org")) == ({}, [])
+    active.clear()
+    assert exercise(partial) == ({}, [])
+
+
+def test_published_month_without_matching_industry_measure_is_not_marked_complete(
+    tmp_path, monkeypatch
+):
+    from lei_signal.copilot import weekly_manufacturing as sector
+    from lei_signal.public_events.collect import attach_handoff
+
+    active = {
+        sector._KR: {"feed_url": sector.INDEX["kr_chips"], "economic_series": "kr_chips"},
+        sector._US: {"feed_url": sector.FED_SEMI_IP_INDEX},
+    }
+    monkeypatch.setattr(sector, "subscriptions", lambda: (active, {}))
+    monkeypatch.setattr(sector, "data_root", lambda: tmp_path)
+    monkeypatch.setattr("lei_signal.public_events.collect.coverage_report", lambda bundle: {})
+    p = tmp_path / "public"
+    p.mkdir()
+    partials = {
+        k: dict(feed_url=r["feed_url"], status="partial", invalid=1) for k, r in active.items()
+    }
+    doc = {"publisher_news": {"sources": partials}}
+    attach_handoff(doc, NOW)
+    (p / "weekly.json").write_text(json.dumps(doc))
+    gaps = []
+    assert (
+        sector.industry_context(
+            NOW, {"period": "2026-11"}, {"data_date": "2026-10"}, tmp_path, gaps=gaps
+        )
+        == {}
+    )
+    assert len(gaps) == 2 and "韩国" in gaps[0] and "美国" in gaps[1]
+    gaps.clear()
+    assert sector.industry_context(NOW, None, None, tmp_path, gaps=gaps) == {}
+    assert not gaps

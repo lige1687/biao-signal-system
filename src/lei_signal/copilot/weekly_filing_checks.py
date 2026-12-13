@@ -141,22 +141,36 @@ def _report_period(url):
     return int(link[2]), broadcom.QUARTERS.index(link[1]) + 1
 
 
+def recent_notice(row, now):
+    """A known reporting date alone allows a gap note, never an amount."""
+    if row["feed_url"] != broadcom.INDEX:
+        raise ValueError("季报来源有变")
+    doc = row["latest_release"]
+    period = _report_period(doc["url"])
+    checked = datetime.fromisoformat(row["checked_at"])
+    stamp = datetime.fromisoformat(doc["published_at"])
+    ny = ZoneInfo("America/New_York")
+    if (
+        not checked.tzinfo
+        or not stamp.tzinfo
+        or not stamp <= checked <= now
+        or stamp.astimezone(ny).date().isoformat() != doc["date"]
+        or (now.astimezone(ny).date() - stamp.astimezone(ny).date()).days > 6
+    ):
+        raise ValueError("季报时间不在这次观察范围")
+    return period
+
+
 def recent_earnings(row, now):
     """Keep a recent quarterly actual distinct from a forecast or a month."""
     checked = _validate(row, broadcom.INDEX, now)
     doc = row["latest_release"]
     facts = doc["facts"]
-    year, q = _report_period(doc["url"])
+    year, q = recent_notice(row, now)
     previous = (year, q - 1) if q > 1 else (year - 1, 4)
-    stamp = datetime.fromisoformat(doc["published_at"])
-    ny = ZoneInfo("America/New_York")
     [amount] = facts["measures"]
     if (
-        not stamp.tzinfo
-        or stamp > checked
-        or stamp.astimezone(ny).date().isoformat() != doc["date"]
-        or (now.astimezone(ny).date() - stamp.astimezone(ny).date()).days > 6
-        or not re.fullmatch("[0-9a-f]{64}", facts["original_sha256"])
+        not re.fullmatch("[0-9a-f]{64}", facts["original_sha256"])
         or facts["period"] != f"FY{year} Q{q}"
         or _report_period(facts["comparison_url"]) != previous
         or facts["previous_period"] != f"FY{previous[0]} Q{previous[1]}"

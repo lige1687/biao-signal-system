@@ -70,7 +70,9 @@ def read_sector_week(markets: tuple[str, ...], cache: Path, now: datetime, *, li
         company = company_release(cache, now)
     else:
         gaps.append("未载入半导体收盘记录")
-    contextual = industry_context(now, company, monthly.get("capu_pct"), cache) if live else {}
+    contextual = (
+        industry_context(now, company, monthly.get("capu_pct"), cache, gaps=gaps) if live else {}
+    )
     if not company:
         gaps.append("公司月报原件待核")
     if not monthly.get("capu_pct"):
