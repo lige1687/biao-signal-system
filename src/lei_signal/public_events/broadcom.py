@@ -34,9 +34,28 @@ def read_report(period, url, now, fetcher):
         raise ValueError("公告尚未发布或财季不符")
     # Only a statement about the reported quarter can supply an actual. A change
     # in wording still leaves the dated original available for reading.
-    actual = re.compile(rf'(?:^|[.!?]\s+)[\s"“]*Q{quarter}\s+(?:AI semiconductor revenue|semiconductor revenue from AI)'
-                        r'\s+(?:of|was|totaled|reached)\s+\$\s*([\d]+(?:\.\d+)?)\s+billion\b', re.I)
-    values = {float(v) for p in page.select("p") for v in actual.findall(" ".join(p.stripped_strings))}
+    actual = re.compile(
+        rf'(?:^|[.!?]\s+)[\s"“]*(?:Q{quarter}\s+|In\s+Q{quarter},\s+)'
+        r'(?:AI semiconductor revenue|semiconductor revenue from AI)\s+'
+        r'(?P<verb>of|was|totaled|reached)\s+\$\s*(?P<amount>\d+(?:\.\d+)?)\s+billion\b',
+        re.I,
+    )
+    # "of $X billion" alone can introduce a forecast. In that construction
+    # require the issuer to describe a change that already took place.
+    change = re.compile(r"^(?:grew|increased|rose|declined|decreased|fell|dropped)\b", re.I)
+    values = set()
+    for paragraph in page.select("p"):
+        text = " ".join(paragraph.stripped_strings)
+        for match in actual.finditer(text):
+            rest = text[match.end():].lstrip()
+            if match["verb"].lower() == "of":
+                if not change.match(rest):
+                    continue
+            elif rest and rest[0] not in '.,;"”' and not change.match(rest):
+                continue
+            value = float(match["amount"])
+            if 0 < value < float("inf"):
+                values.add(value)
     facts = {"period": f"FY{year} Q{quarter}", "original_sha256": hashlib.sha256(raw).hexdigest(), "measures": []}
     if len(values) == 1:
         facts["measures"] = [{"name": "AI 半导体收入", "value": values.pop(), "unit": "十亿美元",

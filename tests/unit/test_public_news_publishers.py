@@ -253,3 +253,39 @@ def test_broadcom_authored_results_keep_actuals_separate_from_guidance(tmp_path)
     assert result["sources"][row["id"]]["latest_release"]["url"] == item["url"]
     pages[item["url"]] = pages[item["url"]].replace(b'author" content="Broadcom Inc.', b'author" content="Other')
     assert collect()["sources"][row["id"]]["status"] == "unavailable"
+
+
+@pytest.mark.parametrize(
+    ("statement", "actual"),
+    [
+        ("In Q4, AI semiconductor revenue of $16.2 billion increased 46% year-over-year.", 16.2),
+        ("In Q4, AI semiconductor revenue of $16.2 billion decreased 17%.", 16.2),
+        ("Q4 semiconductor revenue from AI reached $16.2 billion.", 16.2),
+        ("Q4 AI semiconductor revenue of $16.2 billion grew 17%.", 16.2),
+        ("We forecast Q4 AI semiconductor revenue of $18.9 billion.", None),
+        ("Q4 AI semiconductor revenue of $18.9 billion is expected.", None),
+        ("In Q4, AI semiconductor revenue of $18.9 billion was projected.", None),
+        ("In Q4, AI semiconductor revenue was expected to reach $25 billion.", None),
+        ("In Q4, AI semiconductor revenue of $18.9 billion could rise 3%.", None),
+        ("In Q3, AI semiconductor revenue of $16.2 billion increased 46%.", None),
+        ("In Q4, consolidated revenue of $35.1 billion increased 46%.", None),
+        ("In Q4, AI semiconductor revenue of $16.2 million increased 46%.", None),
+        ("In Q4, AI semiconductor revenue of $16.2 billion increased 46%. "
+         "Q4 AI semiconductor revenue reached $15.8 billion.", None),
+    ],
+)
+def test_broadcom_reported_amount_requires_the_quarter_and_actual_result(statement, actual):
+    from lei_signal.public_events.broadcom import read_report
+
+    url = "https://www.prnewswire.com/news-releases/fixture.html"
+    raw = (
+        '<meta name="author" content="Broadcom Inc.">'
+        '<meta name="date" content="2026-12-09T16:15:00-05:00">'
+        f'<meta property="og:url" content="{url}">'
+        "<h1>Broadcom Inc. Announces Fourth Quarter and Fiscal Year 2026 Financial Results</h1>"
+        f"<p>{statement} We expect Q1 AI semiconductor revenue of $19.3 billion.</p>"
+    ).encode()
+    now = datetime(2026, 12, 12, tzinfo=ZoneInfo("America/New_York"))
+    report = read_report((2026, 4), url, now, lambda _: raw)
+    assert [m["value"] for m in report["facts"]["measures"]] == ([] if actual is None else [actual])
+    assert report["date"] == "2026-12-09" and report["facts"]["period"] == "FY2026 Q4"
