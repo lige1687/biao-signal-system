@@ -135,7 +135,7 @@ def _index(market, cache, dates, now, sample):
     return {**price_change(source[0]), "source_cn": source[1]}, None
 
 
-def _breadth(row, key, precision):
+def _breadth(row, key, precision, window="50"):
     value = row[key]
     if type(value) not in {float, int} or not 0 <= value <= 100:
         raise ValueError("均线比例有误")
@@ -143,10 +143,10 @@ def _breadth(row, key, precision):
         sample = row["sample_counts"]
         if not matches_observed_count(
             value,
-            sample["eligible"]["50"],
+            sample["eligible"][window],
             sample["universe_count"],
             precision,
-            sample["above"]["50"],
+            sample["above"][window],
         ):
             raise ValueError("均线家数与比例不一致")
     return value
@@ -206,6 +206,26 @@ def _history(market, cache, window, now):
             "above": counts.get("above", {}).get("50"),
             "eligible": counts.get("eligible", {}).get("50"),
         }
+        # These are three populations of eligible securities, not three independent
+        # signals. Keep the existing 50-day read usable if another horizon fails.
+        if counts:
+            try:
+                levels = {}
+                for horizon in ("20", "50", "200"):
+                    column = key.replace("50", horizon)
+                    levels[horizon] = {
+                        "pct": _breadth(last, column, precision, horizon),
+                        "above": counts["above"][horizon],
+                        "eligible": counts["eligible"][horizon],
+                    }
+                if (
+                    levels["20"]["eligible"]
+                    >= levels["50"]["eligible"]
+                    >= levels["200"]["eligible"]
+                ):
+                    breadth["levels"] = levels
+            except _ERRORS:
+                pass
     except _ERRORS:
         issues.append("两次站上50日均价的比例待核")
         breadth = None

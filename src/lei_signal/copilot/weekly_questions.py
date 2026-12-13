@@ -36,13 +36,126 @@ _EXCLUDE = re.compile(
 )
 
 
+# Only comparisons of a market as a whole. Keep dated series, purchases,
+# personal reviews, individual releases and unrelated extra requests separate.
+_LINK = re.compile(
+    r"冲不冲突|一不一致|不一致|打架|冲突|协调|同向|相反|反向|分歧|矛盾|印证|反证|一致|"
+    r"支持|背离|同步|互证|相互验证|互相验证|相互配合|互相配合|相互确认|反着走"
+)
+_OVERLAP = re.compile("同源|重复|同一件事|算了两次|同一份数据")
+_INVENTORY = re.compile(
+    r"(?:看|跟踪|监控|观察|关注|补充|补齐|盯|接入|用|参考|查|有)(?:的|了)?(?:哪些|什么|哪几[个项种类])"
+    r"(?:宏观|市场|大盘|择时|经济|相关|关键|重要|的|和|及|与)*(?:指标|模型|信号|数据)|"
+    r"(?:指标|模型|信号|数据)(?:清单|有哪些|还有哪些|看哪些|看什么|还缺什么)"
+)
+_LINK_VOCABULARY = re.compile(
+    r"沪深300|标普500|s&p500|a股|美股|中美|中国|国内|美国|两地|股市|大盘|市场|指数|股价|行情|股票市场|"
+    r"宏观|经济|基本面|低频|量化|择时|复盘|监控|观察|关注|指标|数据|信号|模型|关系|相关|关键|情况|"
+    r"比较|结合|一起|对照|相互|互相|彼此|之间|分别|不同|方向|哪些方面|哪些|什么|怎么样|"
+    r"怎么看|怎么|机会|风险|值得|注意|改变|变化|改善|转弱|最新|最近|目前|现在|近期|"
+    r"有没有|是否|还是|是不是|能不能|可以|需要|到底|讲讲|告诉我|帮我|分析|说说|看看|具体|"
+    r"还要|另外|还有|这些|一个|一下|能|会|再|做|要|也|互|看|和|都|又|及|与|在|"
+    r"有|没|吗|吧|啊|呢|了|是|的|那|里|并|还|如何|[?,!。、“”‘’：:;；/]+"
+)
+# Explicit indicator pairs are deliberately narrower than the aggregate review.
+_PAIR_WORDS = {
+    "margin": ("cn", re.compile("融资余额|融资和指数|融资与指数|借钱买股")),
+    "credit": ("cn", re.compile("社会融资|社融|总融资|实体人民币贷款|实体贷款")),
+    "survey": ("cn", re.compile("制造业|生产|新订单|在手订单|产成品库存|库存|出厂价格|出厂价")),
+    "risk": ("us", re.compile("高风险公司债|高收益企业债|企业债|公司债|股债压力")),
+    "labor": ("us", re.compile("初请失业金|初次申请失业救济|失业救济|单周|四周平均|四周均值")),
+    "horizons": (
+        None,
+        re.compile("短期均价|长期均价|短期和长期|短期与长期|短期和长线|均价线|均线"),
+    ),
+}
+
+
+def _focus(text):
+    return [k for k, (_, pattern) in _PAIR_WORDS.items() if pattern.search(text)]
+
+
+def _comparison_scope(text, previous_markets=None):
+    if (
+        "上周" in text
+        or "不要" in text
+        or re.search(r"不看|忽略|排除|别看|不用|只看|只查|别查", text)
+    ):
+        return None
+    watch = _INVENTORY.search(text)
+    overlap = _OVERLAP.search(text)
+    pair = _focus(text)
+    if len(pair) > 1:
+        return None
+    anchor = re.search(
+        r"沪深300|标普500|s&p500|a股|美股|国内|中国|美国|中美|大盘|股市|市场|宏观|择时", text
+    )
+    if not (anchor or previous_markets or _WEEK.search(text) or pair or "现在" in text):
+        return None
+    if not (
+        watch
+        or overlap
+        or _LINK.search(text)
+        or ("宏观" in text and (_MARKET.search(text) or _WEEK.search(text)))
+        or (pair and previous_markets and text.endswith("呢"))
+    ):
+        return None
+    if not (
+        watch
+        or pair
+        or overlap
+        or previous_markets
+        or "宏观" in text
+        or re.search("指标|信号|模型", text)
+    ):
+        return None
+    stripped = _WEEK.sub("", _INVENTORY.sub("", _OVERLAP.sub("", _LINK.sub("", text))))
+    for k in pair:
+        stripped = _PAIR_WORDS[k][1].sub("", stripped)
+    if _LINK_VOCABULARY.sub("", stripped):
+        return None
+    cn = bool(re.search("a股|国内|沪深|中国|中美", text))
+    us = bool(re.search("美国|美股|标普|s&p500|中美", text))
+    required = {region for k in pair if (region := _PAIR_WORDS[k][0])}
+    if len(required) > 1 or (
+        required and (cn or us) and required != {m for m, v in (("cn", cn), ("us", us)) if v}
+    ):
+        return None
+    markets = (
+        ("cn",)
+        if cn and not us
+        else ("us",)
+        if us and not cn
+        else _BOTH
+        if cn
+        else tuple(required)
+        if required
+        else previous_markets or _BOTH
+    )
+    topic = (
+        "overlap"
+        if overlap and not _LINK.search(text)
+        else "monitoring"
+        if watch and not _LINK.search(text)
+        else "connections"
+    )
+    return topic, markets
+
+
 def weekly_scope(question):
     if not isinstance(question, str) or not 1 <= len(question) <= 240:
         return None
     text = "".join(unicodedata.normalize("NFKC", question).lower().split())
     if "上周" in text and not re.search(r"本周|这一?周|上周比|[比较]上周", text):
         return None
-    if _EXCLUDE.search(text) or not _WEEK.search(text):
+    if scope := _comparison_scope(text):
+        return scope
+    if (
+        _EXCLUDE.search(text)
+        or not _WEEK.search(text)
+        or re.search("打架|模型|宏观|指标|同源", text)
+        or (_focus(text) and _LINK.search(text))
+    ):
         return None
     chip = bool(_CHIP.search(text))
     stocks = bool(_STOCKS.search(text))
@@ -90,6 +203,11 @@ def weekly_intent(question, previous=None):
         return None
     topic, markets = base
     text = "".join(unicodedata.normalize("NFKC", question).lower().split()).strip("。,?!")
+    if topic != "semiconductor":
+        if text == "那宏观呢":
+            return "connections", markets
+        if related := _comparison_scope(text, markets):
+            return related
     if m := re.fullmatch(
         r"(?:那|再看|看看|换成|那么)?(a股|国内|中国|美股|美国)(?:这边)?(?:呢|怎么样|如何)?", text
     ):
@@ -143,6 +261,12 @@ def build_weekly(question, *, now, cache_dir=None, previous_question=None):
         unnamed=topic == "participation" and markets == _BOTH and "中美" not in subject,
         sample_only=proxy or bool(explicit_universe and topic != "semiconductor"),
     )
+    if topic in {"connections", "monitoring", "overlap", "market", "market_and_sector"}:
+        from .weekly_comparison import attach_comparisons
+
+        normalized = "".join(unicodedata.normalize("NFKC", question).lower().split())
+        focus = _focus(normalized) if topic == "connections" else []
+        attach_comparisons(result, cache, now, live=cache_dir is None, focus=focus)
     if followup:
         result["continued_from"] = "previous_public_weekly_question"
     return result
