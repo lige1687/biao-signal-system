@@ -68,6 +68,11 @@ def _hit(finding_match: dict, query: dict[str, str]) -> bool:
     signal=A、查询只给了 pool）不构成冲突——命中后由引用方看 match 自行
     判断细化条件。
     """
+    # A named retail sentiment state identifies the historical sample itself.
+    # A generic market note without that state cannot describe its subsequent returns.
+    if query.get("signal") == "sentiment_regime" and query.get("regime"):
+        if finding_match.get("signal") != query["signal"] or finding_match.get("regime") != query["regime"]:
+            return False
     for k, v in query.items():
         m = finding_match.get(k)
         if m is not None and m != v:
@@ -139,8 +144,33 @@ def experience_for_symbol(
     pool = infer_pool(symbol)
     if pool is None:
         return []
-    out = query_experience({"pool": pool, **({"signal": signal} if signal else {})})
-    return out["items"]
+    conditions = {"pool": pool}
+    if signal:
+        conditions["signal"] = signal
+    # infer_pool uses an explicit list of domestic broad funds. Do not infer
+    # the underlying market of other exchange-listed funds from the suffix.
+    if pool == "broad_base_etf":
+        conditions["market"] = "A股"
+    out = query_experience(conditions)
+    if pool != "broad_base_etf":
+        return out["items"]
+    return _broad_fund_context(symbol, out["items"])
+
+
+def _broad_fund_context(symbol: str, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """For symbol-level notes keep the named fund first and exclude examples naming only others."""
+    import re
+
+    code = symbol.split(".", 1)[0]
+    direct, general = [], []
+    for item in items:
+        body = f"{item.get('metrics_cn', '')} {item.get('conclusion_cn', '')}"
+        named = set(re.findall(r"(?<![0-9])(?:51|56|58|15)[0-9]{4}(?![0-9])", body))
+        if code in named:
+            direct.append(item)
+        elif not named:
+            general.append(item)
+    return direct + general
 
 
 def infer_pool(symbol: str) -> str | None:
