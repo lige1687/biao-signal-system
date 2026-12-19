@@ -51,15 +51,51 @@ _WORDS = re.compile(
     re.I,
 )
 
+# These are views of the already selected periods. Never broaden a case request to
+# another group just to find an example with a loss.
+_CASE_END = (
+    r"(?:(?:只看|看看|看|有|有没有|有哪些|有什么|给我看|说说)?反例(?:呢|吗)?"
+    r"|(?:看看|看|只看)?(?:最差|最坏|跌得最深)(?:的)?那次(?:呢|怎么样)?"
+    r"|这次(?:跟|和)最差那次(?:差在哪|有什么不同|有什么区别|哪里不一样))"
+)
+_CASE = re.compile(
+    r"(?:请|帮我)?(?:看看|看|只看)?(?P<region>中美|中国|国内|美国|A股|美股|沪深300|标普500)?"
+    r"(?P<topic>大盘(?:复盘)?情绪|市场情绪|情绪|大盘|宏观|半导体(?:复盘)?基本面|半导体(?:行情)?)?"
+    r"(?:复盘)?[，,、。]?(?:的|历史)?" + _CASE_END + r"[。!！?？]*",
+    re.I,
+)
+
+
+def _case_query(s: str) -> str | None:
+    m = _CASE.fullmatch(s)
+    if not m or not (m["region"] or m["topic"]):
+        return None
+    topic, region = m["topic"] or "", (m["region"] or "").upper()
+    if not topic and region not in {"A股", "美股", "沪深300", "标普500"}:
+        return None
+    if topic == "情绪" and not region:
+        return None
+    market = (
+        "A股"
+        if region in {"A股", "中国", "国内", "沪深300"}
+        else ("美股" if region in {"美股", "美国", "标普500"} else "中美")
+    )
+    if "半导体" in topic:
+        return market + "半导体复盘" + ("基本面反例" if "基本面" in topic else "反例")
+    if "宏观" in topic:
+        return market + "宏观复盘反例"
+    return market + "大盘复盘" + ("情绪反例" if "情绪" in topic else "反例")
+
 
 def review_query(text: str) -> str | None:
     """Restrict automatic routing to a single, explicitly requested public review."""
     s = "".join(text.split())
+    if not s or len(s) > 140 or _AVOID.search(s):
+        return None
+    if cases := _case_query(s):
+        return cases
     if (
-        not s
-        or len(s) > 140
-        or _AVOID.search(s)
-        or not _TOPIC.search(s)
+        not _TOPIC.search(s)
         or _WORDS.sub("", s)
         or not re.search(
             r"复盘|评估|盘点|相似|历史|类似|重点观察|关注什么|内部.*基本面|大盘.*情绪|宏观.*情绪|"
@@ -104,6 +140,18 @@ def research_key(text: str, previous: str | None = None) -> str | None:
     if not prev:
         return None
     topic = prev[: prev.index("复盘") + 2]
+    if re.fullmatch(_CASE_END, follow):
+        if prev.endswith("反例"):
+            return prev
+        if "大盘" in topic and "情绪" in previous and not re.search("宏观|景气|半导体", previous):
+            return topic + "情绪反例"
+        if "半导体" in topic and "基本面" in previous and "行情" not in previous:
+            return topic + "基本面反例"
+        return topic + "反例"
+    if follow in {"只看情绪反例", "情绪反例", "情绪反例呢"} and "大盘" in topic:
+        return topic + "情绪反例"
+    if follow in {"只看基本面反例", "基本面反例", "基本面反例呢"} and "半导体" in topic:
+        return topic + "基本面反例"
     if follow in {
         "逐段",
         "逐段看",
@@ -112,8 +160,6 @@ def research_key(text: str, previous: str | None = None) -> str | None:
         "具体时期",
         "哪几次",
         "看历史",
-        "反例呢",
-        "看反例",
         "来源",
         "依据",
         "看来源",

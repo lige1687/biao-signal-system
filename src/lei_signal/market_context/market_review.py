@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .review_brief import brief
+from .review_cases import cases, cycle_display
 from .review_evidence import DEFAULT, check_historical_use, evidence
 from .review_language import (
     ORDER,
@@ -66,7 +67,9 @@ def _case_context(key: str, kind: str, values: list, row: dict | None = None) ->
     return note
 
 
-def _history_details(key: str, kind: str, record: dict, *, dates: bool) -> dict:
+def _history_details(
+    key: str, kind: str, record: dict, *, dates: bool, economy: dict | None = None
+) -> dict:
     comp, rev, check, fixed = (record[k] for k in ("match", "reverse", "validation", "fixed"))
     extra = {
         "当前情况": _case_context(key, kind, record["today"]),
@@ -75,6 +78,15 @@ def _history_details(key: str, kind: str, record: dict, *, dates: bool) -> dict:
         "见到的结果": history_line(record),
         "范围": record["qualifiers"],
     }
+    if kind == "cycle" and economy:
+        extra["当前情况"], rounding = cycle_display(record["today"], economy)
+        if rounding:
+            extra["小数位说明"] = rounding
+    if kind == "joint" and economy:
+        extra["当前情况"] += (
+            f"，{economy['观察月']}景气{economy['综合领先指标']:.2f}，"
+            f"同版三个月变化{economy['三个月变化（点）']:+.2f}点"
+        )
     start, finish = record["split"]["val_range"]
     extra["后段复核日期"] = f"{start}至{finish}。前后各空出80个交易日，不跨期计算。"
     extra["查找范围"] = (
@@ -294,8 +306,18 @@ def format_review(book: dict, query: str) -> dict:
         )
     prefix = query[: query.index("复盘") + 2]
     packet["可追问"] = [
-        prefix + part for part in ("简版", "明细", "逐段", "来源") if prefix + part != query
+        prefix + part for part in ("简版", "反例", "明细", "逐段", "来源") if prefix + part != query
     ]
+    if query.endswith("反例"):
+        if sector_only:
+            alt = prefix + "基本面反例"
+        elif not macro_only:
+            alt = prefix + "情绪反例"
+        else:
+            alt = prefix.replace("宏观", "大盘") + "反例"
+        if alt != query:
+            packet["可追问"].append(alt)
+        return {**packet, **cases(book, query)}
     if query.endswith("简版"):
         packet["这次先看"] = brief(book)
         packet["历史读法"] = (
@@ -382,7 +404,9 @@ def format_review(book: dict, query: str) -> dict:
                 continue
             r = hs[k]
             if deep:
-                area[TYPES[k]] = _history_details(key, k, r, dates=by_date)
+                area[TYPES[k]] = _history_details(
+                    key, k, r, dates=by_date, economy=ctx.get("economy")
+                )
             elif k == "joint":
                 area[TYPES[k]] = _combination(r)
                 if len(r["examples"]) > 1:
