@@ -1,8 +1,25 @@
 {
   "schema": "strategy-lab-knowledge/1.0",
-  "updated_at": "2026-12-12",
+  "updated_at": "2026-12-20",
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
+    {
+      "id": "ap-survey-date-and-coverage-20261220",
+      "domain": "macro_timing",
+      "title": "把个人投资者调查的下载日当作调查日，或把有预测的公司当作已上调",
+      "keywords": [
+        "问卷日期",
+        "调查周表",
+        "盈利修订覆盖",
+        "同一预测年度",
+        "股票基金合计流量"
+      ],
+      "scope": "2026年12月20日核对美国个人投资者协会周表和历史表、科创板11月固定名单、标普四季度预测及美国股票基金周表。",
+      "evidence": "美国散户调查补到12月16日。科创两份固定名单中129家公司能找到每股盈利预测，75家有同团队两天记录，首次公布时间仍缺。美国本土股票基金同周场内净发行409.44亿美元，合计只净流入17.92亿美元。仅供核对，不改买卖。",
+      "economic_reason": "旧表可以每天重新下载。公司每股盈利会受股数影响，单类基金流入也可能与另一类流出抵消。按同周、同一目标年度和同一群体核对。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/cn-us-market-gaps-2026-12-20.md"
+    },
     {
       "id": "ap-weekly-forward-observation-clock-20261212",
       "domain": "macro_timing",
