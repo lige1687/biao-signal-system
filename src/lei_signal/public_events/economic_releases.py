@@ -199,7 +199,14 @@ def read_economic_release(rule, now, fetcher):
         expected, before = previous_month, article["date"]
         for key, link in zip(("previous", "earlier"), links[1:3]):
             try:
-                prior = read_release(series, link, now, fetcher)
+                try:
+                    prior = read_release(series, link, now, fetcher)
+                except (OSError, subprocess.SubprocessError):
+                    # A past page may fail briefly even when the current issue is up.
+                    # Retry the exact comparison once, never skip to a different month.
+                    if key != "previous":
+                        raise
+                    prior = read_release(series, link, now, fetcher)
                 old = {m["name"]: m for m in prior["facts"]["measures"]}
                 if (prior["facts"]["period"] != expected or prior["date"] >= before
                         or not all(m["name"] in old and old[m["name"]]["basis"] == m["basis"]
@@ -209,6 +216,9 @@ def read_economic_release(rule, now, fetcher):
                     m[key] = old[m["name"]]["value"]
                 if key == "previous":
                     facts["comparison_url"] = prior["url"]
+                    facts["comparison_date"] = prior["date"]
+                    if digest := prior["facts"].get("original_sha256"):
+                        facts["comparison_sha256"] = digest
                     comparison_ok = True
                 else:
                     facts.update(earlier_period=expected, earlier_url=prior["url"])

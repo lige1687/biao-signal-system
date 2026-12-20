@@ -47,7 +47,8 @@ def test_weekly_facts_have_dated_carry_forward_without_repushing_old_releases(tm
     assert [(m["value"], m["previous"]) for m in facts["measures"]] == [(7.2, 7.1), (4.6, 4.8)]
     prior_url = facts["comparison_url"]
     (tmp_path / "public").mkdir()
-    (tmp_path / "public/weekly.json").write_text(json.dumps({"publisher_news": bundle}))
+    from tests.unit.public_issue_example import publish_example
+    publish_example(tmp_path, then, bundle)
     def missing(_):
         raise OSError("offline")
     unavailable = publisher_news.collect_publisher_news(tmp_path, then + timedelta(days=1), directory=directory, fetcher=missing)
