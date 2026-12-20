@@ -8,12 +8,13 @@ from pathlib import Path
 
 import pandas as pd
 
+from . import china_conflicts as conflict
 from .combined_evidence import decide, prior_change, sign
 from .cycle_archive import read_archive
 from .review_inputs import ERRORS, current_index
 from .us_publications import ROOT
 
-PROOF = "51a5e0f95144f1b4cb934e3732e14af60aa55b3172382e38502d5b0a4efb4e98"
+PROOF = "7396609a3190e2a7a6b4116d223e5001bb9a354b3d4020d806d346d180f9f23a"
 REPORT = "docs/experiments/cn-economy-industry-review-2026-12-20.md"
 NAMES = {"510300": "沪深300", "510500": "中证500", "513500": "标普500", "513100": "纳斯达克100"}
 MARKET = (
@@ -32,7 +33,8 @@ LIMIT = (
 )
 COST = (
     "初始持有，月初首个交易日收盘判断，下次收盘执行，未判断时不动。换手每边扣0.10%，空闲资金不计息。"
-    "同等投入指始终按组合平均投入比例持有。未考虑每笔最低费用、成交限制与个人税费。"
+    "同等投入指以策略的平均投入比例乘每天基金收益，仅作对照，未扣每天调回该比例的费用。"
+    "未考虑每笔最低费用、成交限制与个人税费。"
 )
 
 
@@ -48,6 +50,7 @@ def load_study(today: str, root: Path = ROOT):
             or z["report"] != REPORT
             or not z["research_use_only"]
             or z["months"] != 1
+            or not z.get("extra_review")
             or hashlib.sha256((root / REPORT).read_bytes()).hexdigest() != z["report_sha256"]
         ):
             return None
@@ -157,6 +160,7 @@ def trading(z, sector=False, name="", detail=False):
         old = x["dev"]
         a = x["data"]
         p = x["random"]["agree"]
+        lines.update(conflict.attribution(z, detail))
         lines["容易误判的例子"] = (
             f"沪深300三项都一致才变动，复核段年均{a['agree']['annual']:.2%}，"
             f"这段仅买卖{a['agree']['trades']}次。早一段只有{old['agree']:.2%}，当时持有为{old['always']:.2%}。"
@@ -183,8 +187,6 @@ def trading(z, sector=False, name="", detail=False):
         )
         if not detail and not name:
             lines["范围"] = "这里只列有分红核对的3只，另7只只有价格，展开可看。"
-    if not z.get("extra_review"):
-        lines["未核完"] = "跨境基金拆分日期的额外独立核对中断。整组收益未完成第二次逐笔复核。"
     return lines
 
 
@@ -231,6 +233,8 @@ def verdict(z, sector, view):
         out["遇到分歧怎么办"] = (
             "价格用来判断市场已经怎么走，景气看企业需求，债券看融资压力。都要说清截至日期。它们分歧时只列能改变认识的下一条证据，暂停涨跌推断。"
         )
+    if sector or view in {"分歧", "详细"}:
+        out["行业和大盘意见相反时"] = conflict.sectors(z, "摘要" if view != "详细" else view)
     if view not in {"简版", "分歧", "反例", "准确率"}:
         out["扣费后"] = trading(z, sector, detail=detail)
     out["边界"] = LIMIT

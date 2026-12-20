@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 from . import china_cases as tests
+from . import china_conflicts as conflicts
 from . import china_display as display
 from . import china_history as archive
 from . import china_industry as sector
@@ -134,11 +135,13 @@ def _answer(topic, view, inputs, ctx, study, cache):
         return {**result, "下一步": check[1:]}
     recent = tests.month_status(study, cache, {**ctx, "verified_date": inputs["date"]})
     old = _china(ctx, view if view in ("历史", "反例", "这次不同") else "简版") if ctx else {}
+    orders = conflicts.context(study, inputs["values"].get("orders"), ctx.get("economy"))
     if view in {"历史", "反例", "这次不同"}:
         return (
             {
                 "政策能否照搬": PREVIOUS,
                 "月初三项同向或分歧": recent,
+                **({"订单与景气的方向": orders} if orders else {}),
                 "再看六十个交易日": old,
                 "两种结果为何会不同": PERIODS,
                 "本次重点": check,
@@ -146,6 +149,11 @@ def _answer(topic, view, inputs, ctx, study, cache):
             if view != "反例"
             else {
                 "按月初三项判断的反例": recent.get("方向相反的例子", "资料不足。"),
+                **(
+                    {"订单与景气相似却有不同结果": orders["两个结果"]}
+                    if orders.get("两个结果")
+                    else {}
+                ),
                 "六十个交易日后下跌的例子": old,
                 "边界": PREVIOUS,
             }
@@ -162,6 +170,8 @@ def _answer(topic, view, inputs, ctx, study, cache):
     result["经济事实"] = {k: v for k, v in econ.items() if k != "判断"}
     result["政策与融资"] = {k: v for k, v in policy.items() if k != "判断"}
     result["如何看分歧"] = _alerts(inputs)
+    if orders and (view in {"分歧", "详细"} or topic == q.CN):
+        result["订单与景气的方向"] = orders
     if recent and ctx.get("histories", {}).get("joint"):
         result["如何看分歧"].append(PERIODS)
     if study:
@@ -188,20 +198,28 @@ def _follow(topic, name, view):
                 "组合判断准确率",
                 "指标打架时听谁",
                 "组合判断能提高交易收益吗",
+                "行业和大盘打架时谁更准",
+                "三项一致才动为什么收益高",
                 "A股行业组合判断准确率",
             )
             if t != topic
         ]
     follow = ["历史上呢", "这次哪里不一样", "只看反例", "下一步看什么", "数据更新到哪天", "来源"]
     if topic == q.CROSS:
-        return ["A股行业全景", "行业组合判断准确率", "数据更新到哪天", "来源"]
+        return [
+            "行业和大盘打架时谁更准",
+            "A股行业全景",
+            "行业组合判断准确率",
+            "数据更新到哪天",
+            "来源",
+        ]
     if topic == q.SECTORS:
         follow = ["展开", "只看反例", "数据更新到哪天", "下一步看什么", "A股行业组合判断准确率"]
         if not name:
             follow.insert(0, "半导体的情绪和基本面怎么样")
             follow.append(q.CROSS)
     if topic in (q.OVERVIEW, q.CN):
-        follow.extend(["A股行业全景", "中美大盘组合判断检验"])
+        follow.extend(["订单和景气相反怎么办", "A股行业全景", "中美大盘组合判断检验"])
     return [t for t in follow if q._view(t) != view or not view]
 
 
@@ -219,11 +237,7 @@ def review(key, *, surface="research", cache: Path = DEFAULT, now: datetime | No
     close = {}
     output = {}
     study = tests.load_study(today)
-    if (
-        not study
-        and view not in {"来源", "更新", "下一步", "简版"}
-        and topic not in {q.POLICY, q.CROSS}
-    ):
+    if not study and view not in {"来源", "更新", "下一步", "简版"} and topic != q.POLICY:
         issues.append(WAIT)
     if topic in {q.QUALITY, q.SECTOR_QUALITY}:
         sectors = topic == q.SECTOR_QUALITY
@@ -253,7 +267,10 @@ def review(key, *, surface="research", cache: Path = DEFAULT, now: datetime | No
                     output["前后两次公布"] = revisions
             except ERRORS:
                 issues.append("上一次原表待核实，暂不比较读数变化。")
-    if topic in {q.SECTORS, q.OVERVIEW, q.CROSS}:
+    if topic == q.CROSS and view in {"历史", "准确率", "反例", "收益"}:
+        links = {**_study_links(True), "景气发布资料": macro.OECD, "中债报价": macro.BOND}
+        output = conflicts.sectors(study, view) if study else {"说明": WAIT}
+    elif topic in {q.SECTORS, q.OVERVIEW, q.CROSS}:
         links["行业分类框架"] = display.SCHEME
         try:
             frame, info = sector.assemble(cache, now)
@@ -274,6 +291,10 @@ def review(key, *, surface="research", cache: Path = DEFAULT, now: datetime | No
                 if not index and view not in {"收益", "准确率", "历史", "反例"}:
                     issues.append("沪深300的相同交易日未配齐，只核对公司家数。")
                 answer = display.disagreement(frame, info, index, view)
+                if study and view != "下一步":
+                    answer["只看旧记录，次月行业方向"] = conflicts.sectors(
+                        study, view if view == "详细" else "摘要"
+                    )
             else:
                 answer = display.industry(frame, info, study, name, view_for_group)
             if view_for_group in ("", "详细", "更新", "这次不同") and info.get("dates"):

@@ -575,3 +575,62 @@ def test_compare_same_dates_excludes_requested_group_and_classification_changes(
     s.loc[:5, "five"] = 0
     assert len(display.disagreement(s, meta, "")["行业和其余市场方向相反"]) == 1
     assert "没有可确认" in display.disagreement(s, meta, "")["行业和其余市场方向相反"][0]
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("行业和大盘打架时谁更准", q.CROSS + "·追问准确率"),
+        ("三项一致才动为什么收益高", q.QUALITY + "·追问收益"),
+        ("沪深300组合收益主要靠什么", q.QUALITY + "·追问收益"),
+        ("只有三项一致才动是什么收益", q.QUALITY + "·追问收益"),
+        ("景气和新订单都弱时，后来怎么样？", q.CN + "·追问分歧"),
+        ("中国景气与新订单的历史", q.CN + "·追问历史"),
+        ("景气和新订单都弱时我该不该卖基金", None),
+        ("我们组合收益主要靠什么", None),
+    ],
+)
+def test_aggregation_question_has_a_concrete_public_object(text, expected):
+    assert research_key(text) == expected
+
+
+def test_joint_judgments_have_fixed_denominators_and_distinct_outcomes(tmp_path):
+    answer = cn.review(q.CROSS + "·追问准确率", cache=tmp_path, now=NOW)
+    assert answer["status"] == "available"
+    assert "438次分歧" in answer["大盘与行业相反"]
+    assert "229次" in answer["大盘与行业相反"] and "209次" in answer["大盘与行业相反"]
+    assert "86次" in answer["原来较早的11个月"] and "90次" in answer["原来较早的11个月"]
+    assert "255次" in answer["上涨家数从二十日改看五日"]
+    assert "269次" in answer["两边一致"] and "90次" in answer["两边一致"]
+    assert "房地产" in answer["听行业判断错的例子"]
+    assert "不能宣称多赚" in answer["交易限制"]
+    assert research_key("组合判断准不准", "大盘和行业相反时听谁") == q.CROSS + "·追问准确率"
+    assert "未核" not in str(answer)
+    assert "历史资料待核" in str(cn.conflicts.sectors(None))
+    stale = cn.review(q.CROSS + "·追问准确率", cache=tmp_path, now=NOW - timedelta(days=1))
+    assert stale["status"] == "partial" and "229次" not in str(stale)
+
+
+def test_missed_rallies_and_a_single_success_have_dates(tmp_path):
+    r = cn.review(q.QUALITY + "·追问收益", cache=tmp_path, now=NOW)["交易比较"]
+    assert "未核完" not in r
+    note = r["一致才动为何显得好"]
+    assert "2021-12-02" in note and "2023-05-05" in note
+    assert "2.64%" in note and "-16.24%" in note
+    a, b, c = r["多数意见转为现金的各段"]
+    assert "8.04%" in a and "11.74%" in b and "-15.24%" in c
+    assert "费用" in r["口径"]
+
+
+def test_orders_only_match_a_contemporaneous_release():
+    z = history.load_study("2026-12-20")
+    c = {"观察月": "2026-11", "三个月变化（点）": -1.22}
+    o = {"month": "2026-11", "orders": 49.4}
+    x = cn.conflicts.context(z, o, c)
+    assert "13次" in x["相同方向的旧月份"] and "6次收涨" in x["相同方向的旧月份"]
+    assert "9.94%" in x["两个结果"] and "-8.65%" in x["两个结果"]
+    assert "39个月" in x["为什么不能套到今天"]
+    for d in (dict(o, month="2026-10"), dict(o, orders=50), None):
+        assert "相同方向的旧月份" not in cn.conflicts.context(z, d, c)
+    assert "方向相反" in cn.conflicts.context(z, dict(o, orders=51), c)["当前两项"]
+    assert "6次" in cn.conflicts.context(z, dict(o, orders=51), c)["相同方向的旧月份"]

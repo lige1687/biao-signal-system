@@ -139,11 +139,42 @@ def _direct(s):
     )
     full = rf"{_NOUN}|{sector}|{_FIELDS}|{_EXTRA}|{_PROBE}|{_UPDATE}"
     if (
+        "景气" in s
+        and "订单" in s
+        and view not in {"准确率", "收益"}
+        and _fits(
+            s,
+            full
+            + (
+                r"|景气|新增|弱|强|都弱|转弱|回升|后来|时|扩张|收缩|下跌|"
+                r"同时|如何看|过去|一起|变弱|有没有|跟|都在跌|互相"
+            ),
+        )
+    ):
+        return _key(CN, view or "分歧")
+    if (
+        re.search("三项|组合|一致才动|多数", s)
+        and re.search("收益|多赚|少跌|避开|靠什么|贡献|躲过|哪一次|赚了|少亏", s)
+        and _fits(
+            s,
+            study
+            + (
+                r"|沪深300|中证500|收益|三项|都|一致|才动|才|动|高|看起来|"
+                r"来自|主要|靠|哪段|哪一次|贡献|多赚|少跌|避开|躲过|赚了|"
+                r"少亏|好|次|风险|为什么|好看|能|真实|真的|情况|规则|只|"
+                r"钱|赚|做到|吗|有效|更高|回报"
+            ),
+        )
+    ):
+        return _key(QUALITY, "收益")
+    if (
         re.search("大盘|全市场|沪深300", s)
         and re.search("行业|板块", s)
         and re.search("分歧|相反|矛盾|打架|冲突|不一致|信谁|听谁|谁更准", s)
-        and _fits(s, full + "|" + study + r"|全市场|谁|更准|相反时")
+        and _fits(s, full + "|" + study + r"|全市场|谁|更准|相反时|跟|听哪个|谁更可靠")
     ):
+        if re.search("准确率|谁更准|更可靠|过去|历史|谁对", s):
+            return _key(CROSS, "准确率" if view not in {"反例", "收益"} else view)
         return _key(CROSS, view if view not in ("", "分歧") else "")
     # The entire public question has to fit, including every additional request.
     if (
@@ -233,6 +264,8 @@ def research(text, previous=None):
         if direct.startswith(QUALITY) and ancestor:
             old = ancestor.partition("·追问")[0]
             suffix = direct.partition("·追问")[2]
+            if old == CROSS and not re.search("三项|一致才动|多数", s):
+                return _key(CROSS, suffix or "准确率")
             if old in (SECTORS, SECTOR_QUALITY):
                 return _key(SECTOR_QUALITY, suffix)
             if old.startswith(PREFIX):
