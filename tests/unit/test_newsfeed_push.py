@@ -24,10 +24,11 @@ def _seed(db, rows: list[tuple[str, str, int, str]]) -> None:
         })
     store.insert_items(items)
     unscored = store.fetch_unscored()
+    by_title = {f"事件{d}": (cat, imp, dr) for d, cat, imp, dr in rows}
     store.apply_scores([
         {"id": r["id"], "category": cat, "importance": imp, "direction": dr,
          "symbols": [], "note": f"note-{r['title']}"}
-        for r, (_d, cat, imp, _dr) in zip(unscored, rows)
+        for r in unscored for cat, imp, dr in [by_title[r["title"]]]
     ])
     store.close()
 
@@ -42,16 +43,18 @@ def test_push_only_macro_risk_and_importance(tmp_path, monkeypatch):
     _no_crisis(monkeypatch)
     db = tmp_path / "n.db"
     _seed(db, [
-        ("m9", "macro", 9, "bearish"),     # 当日 ≥8 宏观 → 推
-        ("r8", "risk", 8, "bullish"),      # 当日 ≥8 风险 → 推
-        ("m7", "macro", 7, "neutral"),     # <8 → 不推
+        ("m9", "macro", 9, "bearish"),     # 当日 ≥7 宏观 → 推
+        ("r8", "risk", 8, "bullish"),      # 当日 ≥7 风险 → 推
+        ("m7", "macro", 7, "neutral"),     # 现行门槛包含7分
+        ("m6", "macro", 6, "neutral"),     # 低于7分不推
         ("i9", "industry", 9, "bullish"),  # 非宏观/风险 → 不推
     ])
     payloads = push_mod.build_push_payloads(db)
     assert len(payloads) == 1
     body = payloads[0].body_md
     assert "事件m9" in body and "事件r8" in body
-    assert "事件m7" not in body and "事件i9" not in body
+    assert "事件m7" in body
+    assert "事件m6" not in body and "事件i9" not in body
     assert payloads[0].title.startswith("📰 消息面")
 
 

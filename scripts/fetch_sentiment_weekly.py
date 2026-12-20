@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """每周自动抓取 NAAIM / AAII 情绪读数并落盘（launchd: com.lei.sentiment.weekly）。
 
-数据源（均为官方公开页面，纯 HTTP 可达，无需登录）：
+数据源（官方公开页面。遇到验证或未标日期就跳过）：
   - NAAIM 暴露指数：index.naaim.org/embeddable/number 只有数字没有观测日期；仅诊断，不入库
   - AAII 多空调查：www.aaii.com/sentimentsurvey（页面含最新一期 Bullish/Neutral/Bearish 与
     "Week ending <Month DD, YYYY>"，调查周以周三收尾、周四发布）
 
 设计约束：
   - 只写真实抓到的数，抓不到就告警跳过，绝不编造；
-  - 幂等：复用 ingest_sentiment.py 的 append_observation（按 survey_week 去重，keep last），
-    同一周重复跑安全，手动录入同周可覆盖自动值；
+  - 只给新周增加记录。已有同周数字或来源冲突时停止写入，保留首次读取时间；
   - 单序列失败不影响另一序列；两序列都失败才返回非零（便于 launchd/监控感知）。
 
 用法：
@@ -19,12 +18,15 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import importlib.util
 import re
 import sys
 import urllib.request
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 INGEST_SCRIPT = REPO_ROOT / "scripts" / "round5_repro" / "ingest_sentiment.py"
@@ -48,7 +50,13 @@ def http_get(url: str, retries: int = 2) -> str:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en-US"})
             with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-                return resp.read().decode("utf-8", errors="ignore")
+                dest = urlsplit(resp.geturl())
+                if dest.scheme != "https" or dest.hostname != urlsplit(url).hostname:
+                    raise ValueError("调查页面来源改变")
+                body = resp.read(3_000_001)
+                if len(body) > 3_000_000:
+                    raise ValueError("调查页面过长")
+                return body.decode("utf-8", errors="replace")
         except Exception as exc:  # noqa: BLE001 — 网络抖动重试
             last_exc = exc
     raise RuntimeError(f"GET {url} 失败: {last_exc}")
@@ -83,35 +91,73 @@ def fetch_naaim() -> tuple[date, float] | None:
     return None
 
 
-def fetch_aaii() -> tuple[date, float, float, float] | None:
+def fetch_aaii(now: datetime | None = None) -> tuple[date, float, float, float] | None:
     html = http_get(AAII_URL)
     vals: dict[str, float] = {}
     for key, cls in (("bull", "bull"), ("neut", "neut"), ("bear", "bear")):
         # 注意：rf-string 里 {1,2} 会被当成格式化字段，必须写成 {{1,2}}
-        m = re.search(
+        matches = re.findall(
             rf'ssv2-slabel {cls}">\s*(Bullish|Neutral|Bearish)\s*</div>\s*'
             rf'<div class="ssv2-snum {cls}">\s*([0-9]{{1,2}}(?:\.[0-9]+)?)%',
             html,
         )
-        if not m:
+        label = {"bull": "Bullish", "neut": "Neutral", "bear": "Bearish"}[key]
+        if len(matches) != 1 or matches[0][0] != label:
             log(f"AAII: {key} 解析失败（页面结构变化？），跳过整条。")
             return None
-        vals[key] = float(m.group(2))
+        vals[key] = float(matches[0][1])
     total = vals["bull"] + vals["neut"] + vals["bear"]
-    if not (97 <= total <= 103):
+    if abs(total - 100) >= 0.16:
         log(f"AAII: 三值合计 {total} 异常（应≈100），跳过。")
         return None
-    dm = re.search(r"Week ending\s+([A-Z][a-z]+ \d{1,2}, \d{4})", html)
-    if not dm:
+    dm = re.findall(r"Week ending\s+([A-Z][a-z]+ \d{1,2}, \d{4})", html)
+    if len(dm) != 1:
         log("AAII: 找不到 'Week ending' 日期，跳过。")
         return None
-    ending = datetime.strptime(dm.group(1), "%B %d, %Y").date()
+    received = now or datetime.now(UTC)
+    if received.utcoffset() is None:
+        return None
+    try:
+        ending = datetime.strptime(dm[0], "%B %d, %Y").date()
+    except ValueError:
+        return None
+    day = received.astimezone(ZoneInfo("America/New_York")).date()
+    if ending.weekday() != 2 or not 1 <= (day - ending).days <= 7:
+        log("AAII: 页面缺少最近已结束的调查，未将旧值或未来日期作为本周结果。")
+        return None
     week = monday_of_week(ending)
     log(
         f"AAII: 多 {vals['bull']} / 中 {vals['neut']} / 空 {vals['bear']}"
         f"（week ending {ending} → 调查周 {week}）"
     )
     return week, vals["bull"], vals["neut"], vals["bear"]
+
+
+def _week_state(path: Path, row: dict) -> str:
+    if not path.exists():
+        return "new"
+    if path.is_symlink():
+        return "conflict"
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if not {"survey_week", "bullish", "neutral", "bearish", "source"}.issubset(reader.fieldnames or ()):
+            return "conflict"
+        seen = [r for r in reader if r["survey_week"] == row["survey_week"]]
+    if not seen:
+        return "new"
+    if len(seen) != 1 or seen[0]["source"] != row["source"]:
+        return "conflict"
+    if all(float(seen[0][k]) == row[k] for k in ("bullish", "neutral", "bearish")):
+        return "unchanged"
+    return "conflict"
+
+
+def _try_public(name, fetch):
+    try:
+        return fetch()
+    except (OSError, RuntimeError, TypeError, LookupError, ValueError) as exc:
+        log(f"{name} 读取失败（{type(exc).__name__}），保留原记录。")
+        return None
 
 
 def main() -> int:
@@ -122,7 +168,7 @@ def main() -> int:
     mod = _load_ingest_module()
     ok_any = False
 
-    naaim = fetch_naaim()
+    naaim = _try_public("NAAIM", fetch_naaim)
     if naaim:
         ok_any = True
         week, exposure = naaim
@@ -133,7 +179,7 @@ def main() -> int:
     else:
         log("NAAIM: 本周未入库（下周四自动重试）")
 
-    aaii = fetch_aaii()
+    aaii = _try_public("AAII", fetch_aaii)
     if aaii:
         ok_any = True
         week, bull, neut, bear = aaii
@@ -142,6 +188,13 @@ def main() -> int:
                 week, bull, neut, bear, source="auto:aaii.com",
                 first_fetched_at=datetime.now(UTC).isoformat(),
             )
+            state = _week_state(SENTIMENT_ROOT / mod.AAII_FILENAME, row)
+            if state == "conflict":
+                log("AAII: 该周已有不同读数或资料来源，保留原记录，待核。")
+                return 1
+            if state == "unchanged":
+                log("AAII: 本周数字已核对一致，保留原始记录。")
+                return 0
             path = mod.append_observation(SENTIMENT_ROOT, "aaii", row, mod.AAII_COLUMNS, mod.AAII_FILENAME)
             log(f"AAII: 已写入 {path}")
     else:
