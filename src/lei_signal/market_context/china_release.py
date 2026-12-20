@@ -37,6 +37,7 @@ KNOWN = {
     "closes",
     "preview",
     "cycle",
+    "monthly_bonds",
 }
 
 

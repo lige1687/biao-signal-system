@@ -1,0 +1,325 @@
+{
+  "edition": "2026-12-21",
+  "markets": {
+    "CHN": {
+      "attention": {
+        "base": {
+          "caught": 8,
+          "false": 20,
+          "flagged": 28,
+          "missed": 4
+        },
+        "full": {
+          "caught": 6,
+          "false": 22,
+          "flagged": 28,
+          "missed": 6
+        },
+        "raw": {
+          "caught": 6,
+          "false": 22,
+          "flagged": 28,
+          "missed": 6
+        },
+        "scale": {
+          "caught": 8,
+          "false": 20,
+          "flagged": 28,
+          "missed": 4
+        }
+      },
+      "examples": [
+        {
+          "asof": "2020-01-02",
+          "end": "2020-02-04",
+          "high": 0.01423968598046077,
+          "high_at": "2020-01-13",
+          "low": -0.11015943439811915,
+          "low_at": "2020-02-03",
+          "opinion": 1,
+          "pattern": "++-",
+          "ret": -0.08668999617608353,
+          "start": "2020-01-03"
+        },
+        {
+          "asof": "2022-06-01",
+          "end": "2022-07-04",
+          "high": 0.09938996001533651,
+          "high_at": "2022-07-04",
+          "low": 0.0,
+          "low_at": "2022-06-02",
+          "opinion": -1,
+          "pattern": "--+",
+          "ret": 0.09938996001533651,
+          "start": "2022-06-02"
+        }
+      ],
+      "interval": [
+        -0.06409275241131117,
+        0.004546657066644956
+      ],
+      "skill": {
+        "base": {
+          "bias": -0.020363649442883252,
+          "error": 0.19176332245351288,
+          "mean": 0.234955499493287
+        },
+        "constant": {
+          "bias": 0.010503635873956361,
+          "error": 0.19024160748925265,
+          "mean": 0.2658227848101265
+        },
+        "delta": -0.026202706927335534,
+        "event_rate": 0.2553191489361702,
+        "events": 12,
+        "full": {
+          "bias": -0.052558480841094934,
+          "error": 0.21796602938084841,
+          "mean": 0.2027606680950753
+        },
+        "n": 47,
+        "vs_constant": -0.02772442189159577
+      },
+      "spans": 9,
+      "summary": {
+        "agree": {
+          "both": 0,
+          "days": 20.473684210526315,
+          "down": 6,
+          "down_correct": 2,
+          "down_then_positive": 0,
+          "end_down": 9,
+          "end_loss5": 3,
+          "end_mean": 0.0022567847869127016,
+          "end_median": 0.002462232013217047,
+          "end_up": 10,
+          "flat": 0,
+          "high_median": 0.028332156529340846,
+          "low_median": -0.02735178901458346,
+          "n": 19,
+          "neither": 9,
+          "peak_fall": -0.1607946799469897,
+          "right": 9,
+          "std": 0.05215532524387686,
+          "up": 4,
+          "up_correct": 7,
+          "up_then_negative": 0,
+          "worst": -0.13713184020382452,
+          "wrong": 10
+        },
+        "all": {
+          "both": 0,
+          "days": 20.19148936170213,
+          "down": 12,
+          "down_correct": 10,
+          "down_then_positive": 0,
+          "end_down": 25,
+          "end_loss5": 7,
+          "end_mean": 0.0014138172435852587,
+          "end_median": -0.003553650086528304,
+          "end_up": 22,
+          "flat": 0,
+          "high_median": 0.02628725108329366,
+          "low_median": -0.02735178901458346,
+          "n": 47,
+          "neither": 24,
+          "peak_fall": -0.1607946799469897,
+          "right": 22,
+          "std": 0.05053052823919663,
+          "up": 11,
+          "up_correct": 12,
+          "up_then_negative": 1,
+          "worst": -0.13713184020382452,
+          "wrong": 25
+        },
+        "split": {
+          "both": 0,
+          "days": 20.0,
+          "down": 6,
+          "down_correct": 8,
+          "down_then_positive": 0,
+          "end_down": 16,
+          "end_loss5": 4,
+          "end_mean": 0.0008418035534702083,
+          "end_median": -0.00986442118123071,
+          "end_up": 12,
+          "flat": 0,
+          "high_median": 0.021886928281292573,
+          "low_median": -0.027781273301852094,
+          "n": 28,
+          "neither": 15,
+          "peak_fall": -0.12265258606827611,
+          "right": 13,
+          "std": 0.0503570624952085,
+          "up": 7,
+          "up_correct": 5,
+          "up_then_negative": 1,
+          "worst": -0.11015943439811915,
+          "wrong": 15
+        }
+      }
+    },
+    "USA": {
+      "attention": {
+        "base": {
+          "caught": 10,
+          "false": 14,
+          "flagged": 24,
+          "missed": 3
+        },
+        "full": {
+          "caught": 10,
+          "false": 14,
+          "flagged": 24,
+          "missed": 3
+        },
+        "raw": {
+          "caught": 9,
+          "false": 15,
+          "flagged": 24,
+          "missed": 4
+        },
+        "scale": {
+          "caught": 10,
+          "false": 14,
+          "flagged": 24,
+          "missed": 3
+        }
+      },
+      "examples": [
+        {
+          "asof": "2022-06-01",
+          "end": "2022-07-05",
+          "high": 0.0,
+          "high_at": "2022-06-02",
+          "low": -0.12211438993131618,
+          "low_at": "2022-06-16",
+          "opinion": -1,
+          "pattern": "-+-",
+          "ret": -0.08270165967842191,
+          "start": "2022-06-02"
+        },
+        {
+          "asof": "2020-11-02",
+          "end": "2020-12-02",
+          "high": 0.08899847602321698,
+          "high_at": "2020-12-02",
+          "low": 0.0,
+          "low_at": "2020-11-03",
+          "opinion": 1,
+          "pattern": "++-",
+          "ret": 0.08899847602321698,
+          "start": "2020-11-03"
+        }
+      ],
+      "interval": [
+        -0.0011479569494709998,
+        0.017034205576798366
+      ],
+      "skill": {
+        "base": {
+          "bias": -0.11613905490621527,
+          "error": 0.20453624274022827,
+          "mean": 0.1727498339826736
+        },
+        "constant": {
+          "bias": -0.11987480438184668,
+          "error": 0.21980206749101822,
+          "mean": 0.16901408450704222
+        },
+        "delta": 0.0073351861734527735,
+        "event_rate": 0.28888888888888886,
+        "events": 13,
+        "full": {
+          "bias": -0.11132672517853262,
+          "error": 0.1972010565667755,
+          "mean": 0.17756216371035627
+        },
+        "n": 45,
+        "vs_constant": 0.022601010924242715
+      },
+      "spans": 7,
+      "summary": {
+        "agree": {
+          "both": 0,
+          "days": 21.19047619047619,
+          "down": 4,
+          "down_correct": 1,
+          "down_then_positive": 0,
+          "end_down": 6,
+          "end_loss5": 4,
+          "end_mean": 0.008020151824936025,
+          "end_median": 0.016269423146134665,
+          "end_up": 15,
+          "flat": 0,
+          "high_median": 0.03427177042153673,
+          "low_median": -0.021563024199447334,
+          "n": 21,
+          "neither": 9,
+          "peak_fall": -0.2852031811628635,
+          "right": 12,
+          "std": 0.060601480902107104,
+          "up": 8,
+          "up_correct": 11,
+          "up_then_negative": 1,
+          "worst": -0.2550369035305716,
+          "wrong": 9
+        },
+        "all": {
+          "both": 0,
+          "days": 21.0,
+          "down": 13,
+          "down_correct": 7,
+          "down_then_positive": 1,
+          "end_down": 14,
+          "end_loss5": 7,
+          "end_mean": 0.00904353532188145,
+          "end_median": 0.0159665090186345,
+          "end_up": 31,
+          "flat": 0,
+          "high_median": 0.03427177042153673,
+          "low_median": -0.014166518507982784,
+          "n": 45,
+          "neither": 18,
+          "peak_fall": -0.2852031811628635,
+          "right": 27,
+          "std": 0.05532702937985509,
+          "up": 14,
+          "up_correct": 20,
+          "up_then_negative": 1,
+          "worst": -0.2550369035305716,
+          "wrong": 18
+        },
+        "split": {
+          "both": 0,
+          "days": 20.833333333333332,
+          "down": 9,
+          "down_correct": 6,
+          "down_then_positive": 1,
+          "end_down": 8,
+          "end_loss5": 3,
+          "end_mean": 0.009938995881708698,
+          "end_median": 0.015468414143786524,
+          "end_up": 16,
+          "flat": 0,
+          "high_median": 0.03396100765270327,
+          "low_median": -0.012906023691302448,
+          "n": 24,
+          "neither": 9,
+          "peak_fall": -0.12767339976146697,
+          "right": 15,
+          "std": 0.05158172080564433,
+          "up": 6,
+          "up_correct": 9,
+          "up_then_negative": 0,
+          "worst": -0.12211438993131618,
+          "wrong": 9
+        }
+      }
+    }
+  },
+  "protocol": "3a426e8dde43456488101377eb6721dcfb70b70183d03a6cef40312c06c22531",
+  "report": "docs/experiments/market-disagreement-paths-2026-12-21.md",
+  "report_sha256": "e94bc4e20a3b0fd3bb6558b20a9a15a4aef997c5368f8ced6a63864f5177fc3f",
+  "research_only": true
+}

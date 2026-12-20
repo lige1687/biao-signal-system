@@ -12,6 +12,13 @@ from .industry_observation import sector_sample
 
 _NOTES = (
     (
+        "market-disagreement-paths-2026-12-21",
+        "e94bc4e20a3b0fd3bb6558b20a9a15a4aef997c5368f8ced6a63864f5177fc3f",
+        "大盘分歧和月内风险",
+        "看从次日收盘起是否曾跌5%。相同核查次数，趋势与波动再加三项分歧，"
+        "沪深300找到8次变为6次，标普500仍为10次。分歧也可能伴随反弹。",
+    ),
+    (
         "cn-economy-industry-review-2026-12-20",
         "cca61b772868e7e023726b6115ad2d6e42324ea2260c566be3539f8bd53c73a4",
         "国内经济和行业的组合判断",

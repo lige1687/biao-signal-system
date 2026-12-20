@@ -14,8 +14,9 @@ SECTORS = "A股行业全景"
 QUALITY = "中美大盘组合判断检验"
 SECTOR_QUALITY = "A股行业组合判断检验"
 CROSS = "A股大盘与行业分歧"
+PATH = "中美大盘分歧与月内风险"
 PREFIX = "A股行业观察·"
-TOPICS = (CN, POLICY, OVERVIEW, SECTORS, QUALITY, SECTOR_QUALITY, CROSS)
+TOPICS = (CN, POLICY, OVERVIEW, SECTORS, QUALITY, SECTOR_QUALITY, CROSS, PATH)
 VIEWS = (
     "历史",
     "反例",
@@ -122,6 +123,38 @@ def _key(base, view=""):
     return base + ("·追问" + view if view else "")
 
 
+_PATH_SUBJECT = (
+    r"打架|分歧|不一致|意见相反|方向相反|相互矛盾|信号矛盾|冲突|"
+    r"暂停判断|暂缓判断|暂不判断|不表态|分歧时不判断|不做判断|指标相反|信号相反"
+)
+_PATH_TOPIC = (
+    r"大跌|急跌|下跌|会跌|月内风险|少错|少犯|漏掉|错过|反弹|"
+    r"少说错|少说对|更危险|预警|途中风险"
+)
+_PATH_PHRASES = (
+    _PATH_SUBJECT
+    + "|"
+    + _PATH_TOPIC
+    + r"|中美|中国|美国|A股|美股|沪深300|标普500|三项|月初|宏观|信号|指标|价格|"
+    r"经济|融资|趋势|景气|风险|时|先|实际|到底|更|需要|担心|警惕|大涨|可能|"
+    r"变大|增加|加大|更容易|容易|意味着|会导致|上涨|正确|判断|错|犯错|次|多少次|期间|相互|都|"
+    r"会不会|会|月内|暂时|不做|如果|会少|只看|5[%％]|有没有用|有没有帮助|反而|代价"
+)
+
+
+def _path_view(s):
+    if re.search(r"错过|少错|少犯|漏掉|少说错|少说对|代价", s):
+        return "准确率"
+    if re.search("简版|要点|简短", s):
+        return "简版"
+    if re.search("详细|展开|完整|明细", s):
+        return "详细"
+    if re.search("历史|过去", s) and "反例" not in s:
+        return "历史"
+    v = _view(s)
+    return "" if v == "分歧" else v
+
+
 def _direct(s):
     if parts(s):
         return s
@@ -129,6 +162,8 @@ def _direct(s):
         return None
     if "半导体复盘" in s or "半导体基本面复盘" in s:
         return None
+    if re.search(_PATH_SUBJECT, s) and re.search(_PATH_TOPIC, s) and _fits(s, _PATH_PHRASES):
+        return _key(PATH, _path_view(s))
     view = _view(s)
     sector = r"行业|各行各业|板块|内部|细分|股|业|哪些强|哪些弱|全行业|开支"
     study = (
@@ -258,7 +293,7 @@ def research(text, previous=None):
         and not re.search(r"中美|美国|大盘|行业|股指|美股|标普500|沪深300", s)
     ):
         # "组合准不准" after a sector is about that sector, not the whole market.
-        if direct.startswith(QUALITY) and _HARM.search(previous):
+        if direct.startswith((QUALITY, PATH)) and _HARM.search(previous):
             return None
         ancestor = _direct("".join(previous.split()))
         if direct.startswith(QUALITY) and ancestor:
@@ -290,6 +325,12 @@ def research(text, previous=None):
 
         return FED if "美联储" in s else US
     head = key.partition("·追问")[0]
+    if (
+        head in (PATH, QUALITY)
+        and _fits(s, _PATH_PHRASES + "|准确率|说对|不判断|不猜")
+        and (re.search(_PATH_TOPIC, s) or (head == PATH and re.search("代价|不判断|不猜", s)))
+    ):
+        return _key(PATH, _path_view(s))
     if s.strip("？?。") in ("那央行呢", "货币政策呢", "人民银行呢"):
         return POLICY
     m = re.fullmatch(rf"(?:那|再看|看看|看下)?({_NAME})(?:行业|板块)?呢[？?。]?", s)

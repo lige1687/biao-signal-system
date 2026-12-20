@@ -118,4 +118,12 @@ def fresh(cache, now: datetime, get):
             raise ValueError("新增版本与已留存月份不一致")
         market["history"] = {**past, **delta}
     cycle_archive.preserve(record, directory)
-    return {"date": record["date"], "period": str(want), "unchanged": False}
+    # A failed optional monthly comparison must not hide either country's release.
+    from .path_readings import retain_pairs
+    from .review_inputs import ERRORS
+
+    try:
+        paired = retain_pairs(cache, now, record, rates["USA"])
+    except ERRORS:
+        paired = False
+    return {"date": record["date"], "period": str(want), "unchanged": False, "paired": paired}

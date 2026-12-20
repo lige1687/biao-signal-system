@@ -200,6 +200,7 @@ def _follow(topic, name, view):
                 "组合判断能提高交易收益吗",
                 "行业和大盘打架时谁更准",
                 "三项一致才动为什么收益高",
+                "指标打架时要担心大跌吗",
                 "A股行业组合判断准确率",
             )
             if t != topic
@@ -219,7 +220,14 @@ def _follow(topic, name, view):
             follow.insert(0, "半导体的情绪和基本面怎么样")
             follow.append(q.CROSS)
     if topic in (q.OVERVIEW, q.CN):
-        follow.extend(["订单和景气相反怎么办", "A股行业全景", "中美大盘组合判断检验"])
+        follow.extend(
+            [
+                "订单和景气相反怎么办",
+                "A股行业全景",
+                "中美大盘组合判断检验",
+                "指标打架时要担心大跌吗",
+            ]
+        )
     return [t for t in follow if q._view(t) != view or not view]
 
 
@@ -229,6 +237,10 @@ def review(key, *, surface="research", cache: Path = DEFAULT, now: datetime | No
         raise ValueError("只在主动研究时核对国内经济和行业。")
     now = pub.local(now or datetime.now(pub.SH))
     topic, name, view = parts
+    if topic == q.PATH and view != "收益":
+        from .path_review import review as path_review
+
+        return path_review(key, view, cache, now)
     if view in {"收益", "准确率"} and not name and topic != q.CROSS:
         topic = q.SECTOR_QUALITY if topic in {q.SECTORS, q.SECTOR_QUALITY} else q.QUALITY
     today = str(now.date())
