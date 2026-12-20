@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 
+from . import outlook_questions as outlook
+
 _QUERY = re.compile(
     r"(?:请|帮我)?(?:查(?:一下|看)?|看(?:看)?)?(?:最新)?(?:中美)?"
     r"(经济周期|经济景气|综合领先指标|企业融资成本|(?:宏观|大盘)研究(?:目标|进度|缺口))"
@@ -94,11 +96,19 @@ def review_query(text: str) -> str | None:
         return None
     if cases := _case_query(s):
         return cases
+    # A two-part question about today's economy and subsequent market behaviour
+    # needs both the current assessment and the history, even if it contains 股市.
+    if (
+        "复盘" not in s
+        and re.search(r"(?:美国|中国|中美|国内)(?:的)?经济", s)
+        and outlook.direct(s)
+    ):
+        return None
     if (
         not _TOPIC.search(s)
         or _WORDS.sub("", s)
         or not re.search(
-            r"复盘|评估|盘点|相似|历史|类似|重点观察|关注什么|内部.*基本面|大盘.*情绪|宏观.*情绪|"
+            r"复盘|评估|盘点|相似|历史|类似|重点观察|关注什么|内部.*基本面|(?:大盘|股市|宏观).*情绪|"
             r"(?:A股|美股|沪深300|标普500|半导体).*情绪|(?:宏观|大盘|半导体).*简报",
             s,
             re.I,
@@ -132,10 +142,16 @@ def review_query(text: str) -> str | None:
 
 def research_key(text: str, previous: str | None = None) -> str | None:
     """No inherited private scope, as-of time, or unrestricted follow-up arguments."""
-    key = cycle_query(text) or review_query(text)
+    s = "".join(text.split())
+    safe = not _AVOID.search(s)
+    key = cycle_query(text) or review_query(text) or (outlook.direct(s) if safe else None)
     if key or not previous:
         return key
     prev = review_query(previous)
+    if safe and not prev and not _AVOID.search(previous):
+        inherited = outlook.follow(s, "".join(previous.split()))
+        if inherited:
+            return inherited
     follow = "".join(text.split()).strip("？?。！!")
     if not prev:
         return None
@@ -175,6 +191,15 @@ def research_key(text: str, previous: str | None = None) -> str | None:
         return "大盘研究目标"
     if follow in {"那半导体呢", "半导体呢", "那行业呢"}:
         return review_query(re.split("大盘|宏观|半导体", topic)[0] + "半导体复盘")
+    if safe and "宏观复盘" in topic:
+        expanded = (
+            outlook.CN
+            if topic.startswith("A股")
+            else outlook.US
+            if topic.startswith("美股")
+            else outlook.BOTH
+        )
+        return outlook.follow(s, expanded)
     return None
 
 
@@ -182,6 +207,10 @@ def research_lookup(text: str, *, surface: str = "research") -> dict:
     key = research_key(text)
     if not key or surface != "research":
         raise ValueError("请单独查询中美大盘复盘、半导体复盘或经济周期。只提供主动研究。")
+    if outlook.split(key):
+        from .economic_outlook import outlook_review
+
+        return outlook_review(key, surface=surface)
     if "复盘" in key:
         from .market_review import market_review
 
@@ -224,5 +253,10 @@ def collected_research(question: str, key: str) -> dict:
         "distinct_calls": 1,
         "research_evidence": [record],
         "open_needs": [{"text": question, "status": "partial", "reason": g} for g in gaps],
-        "next": "只供主动复盘。先说变化和反证，再列历史次数和跟踪条件。不能据此买卖。",
+        "next": (
+            "先用一两句讲明经济、政策对市场的含义，再讲机会、风险和改变判断的条件。"
+            "标明日期，利率决定与预测分开。历史保留轮数、反例和回撤，不能当成下次概率。仅供主动研究。"
+            if outlook.split(key)
+            else "只供主动复盘。先说变化和反证，再列历史次数和跟踪条件。不能据此买卖。"
+        ),
     }

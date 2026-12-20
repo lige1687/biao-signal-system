@@ -456,6 +456,18 @@ def market_review(
             v for v in _sources(book).values() if isinstance(v, str) and v.startswith("https://")
         )
     )
+    notes = [
+        d["reuse"]
+        for ctx in book["markets"].values()
+        for d in ctx.get("backdrop", [])
+        if d.get("reuse")
+    ]
+    if notes:
+        packet["资料核对"] = notes
+    if focus == "macro" and q.endswith(("宏观复盘", "宏观复盘明细")):
+        from .economic_outlook import integrate
+
+        return integrate(packet, book, cache, now)
     return packet
 
 
@@ -464,13 +476,8 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="读取中美大盘复盘及相似历史")
     parser.add_argument("query", nargs="*", default=["中美大盘复盘"])
-    from .review_queries import cycle_query
+    from .review_queries import research_lookup
 
     query = " ".join(parser.parse_args().query)
-    if cycle_query(query):
-        from .cycle_observation import read_cycle
-
-        output = read_cycle(query)
-    else:
-        output = market_review(query)
+    output = research_lookup(query)
     print(json.dumps(output, ensure_ascii=False, indent=2, allow_nan=False))

@@ -127,6 +127,10 @@ def process(
     now = now or datetime.now(SH)
     if now.utcoffset() is None:
         raise ValueError("请使用带时区的核对时间")
+    if kind == "policy":
+        from .us_publications import import_releases
+
+        return import_releases(sources, cache, now, record)
     if kind == "cycle":
         if not bonds or not receipts:
             raise ValueError("景气核对需要来源清单和同日债券公开报价")
@@ -162,7 +166,7 @@ def main():
     p = argparse.ArgumentParser(
         description="检查本地公开研究资料。默认只核对，经明确要求才保留新版本。"
     )
-    p.add_argument("kind", choices=("cycle", "industry"))
+    p.add_argument("kind", choices=("cycle", "industry", "policy"))
     p.add_argument("--sources", type=Path, required=True)
     p.add_argument("--cache", type=Path, default=Path.home() / ".lei_signal_lab/cache")
     p.add_argument("--receipts", type=Path)

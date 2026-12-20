@@ -4,6 +4,28 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "ap-us-rate-cycle-dependence-20261220",
+      "domain": "macro_timing",
+      "title": "把同一轮反复加息当成多次验证，或拿会后公布的物价解释上次利率决定",
+      "keywords": [
+        "美联储",
+        "美国经济",
+        "利率决议",
+        "加息",
+        "利率预测",
+        "个人消费价格",
+        "非农就业",
+        "相似景气",
+        "标普500",
+        "市场机会和风险"
+      ],
+      "scope": "从2003年起的利率变动和上一整月可见的景气版本。政策看90个自然日，标普500价格从下一次收盘再看60个交易日。股票历史止于2023年。",
+      "evidence": "同样加息0.25个百分点且景气相似的7段中，5段90天后利率更高，5段股指收涨，同时出现只有3段。6段来自同一轮，不能推算这次的概率。",
+      "economic_reason": "同轮加息共享融资、通胀和增长环境。即便股价观察期没有重叠，也没有多出独立政策周期。只看同幅度加息，后段复核3段仅1段上涨。利率期货的全月平均和官员年底预估均不能当成下一次会议的实际决定。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/us-economic-policy-review-2026-12-20.md"
+    },
+    {
       "id": "ap-review-coincident-conditions-20261220",
       "domain": "macro_timing",
       "title": "把情绪、经济分别相近的历史当作同时出现，或把相似次数当成下次概率",

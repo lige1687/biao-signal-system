@@ -96,6 +96,8 @@ def _jobs(cache: Path, now: datetime, end: str) -> dict:
         "url": url,
         "as_of": str(when),
         "published": str(published),
+        "first_claims": current["value"],
+        "avg_claims": average["value"],
         "text": (
             f"美国劳工部{published}公布，截至{when}当周首次申领失业金"
             f"{current['value']:.2f}万人，上周修订后{current['previous']:.2f}万人，"
@@ -145,24 +147,63 @@ def _repo(cache: Path, now: datetime, end: str) -> dict:
 
 
 def _inflation(cache: Path, now: datetime, end: str) -> dict:
-    saved = _daily(cache, now, "fred_daily.json", "fred.stlouisfed.org")["series"]["T10YIE"]
+    """Keep the original date on a failed feed. Never replace a conflicting live quote."""
+    receipt = _daily(cache, now, "fred_daily.json", "fred.stlouisfed.org")
     series = pd.read_parquet(cache / "macro_context/fred_T10YIE.parquet").T10YIE.dropna().tail(21)
-    when = date.fromisoformat(saved["latest_date"])
     if (
-        not 0 <= (date.fromisoformat(end) - when).days <= 7
-        or len(series) != 21
+        len(series) != 21
         or not series.index.is_unique
         or not series.index.is_monotonic_increasing
-        or series.index[-1].date() != when
+        or not series.index.equals(series.index.normalize())
         or not series.between(-15, 50).all()
-        or saved["unit"] != "Percent"
-        or not math.isclose(saved["latest_value"], series.iloc[-1], abs_tol=0.0001)
-        or not math.isclose(saved["change_20d"], series.iloc[-1] - series.iloc[0], abs_tol=0.00501)
     ):
-        raise ValueError("市场通胀补偿与历史记录不符")
+        raise ValueError("十年期通胀补偿历史不完整")
+    when = series.index[-1].date()
+    if (
+        not 0 <= (date.fromisoformat(end) - when).days <= 7
+        or datetime.fromisoformat(receipt["fetched_at"]).date() < when
+    ):
+        raise ValueError("十年期通胀补偿日期不符")
+    note = ""
+    if "T10YIE" in receipt["series"]:
+        saved = receipt["series"]["T10YIE"]
+        if (
+            date.fromisoformat(saved["latest_date"]) != when
+            or saved["unit"] != "Percent"
+            or not math.isclose(saved["latest_value"], series.iloc[-1], abs_tol=0.0001)
+            or not math.isclose(
+                saved["change_20d"], series.iloc[-1] - series.iloc[0], abs_tol=0.00501
+            )
+        ):
+            raise ValueError("市场通胀补偿与历史记录不符")
+    else:
+        # This local panel comes from the same provider and may carry values forward
+        # on holidays. Anchor on actual dated quotes and require the final session.
+        if (
+            not isinstance(receipt["series"], dict)
+            or receipt.get("feed") != "fred_daily"
+            or not isinstance(receipt.get("errors"), dict)
+            or "T10YIE" not in receipt["errors"]
+            or when.isoformat() != end
+        ):
+            raise ValueError("上游本期缺报，未收到当日原始报价")
+        panel = pd.read_parquet(
+            cache / "macro_context/us_macro_history_daily.parquet", columns=["t10yie"]
+        )["t10yie"]
+        if (
+            not panel.index.is_unique
+            or not panel.index.is_monotonic_increasing
+            or not panel.reindex(series.index).sub(series).abs().le(1e-8).fillna(False).all()
+        ):
+            raise ValueError("原始日期与合并表读数不一致")
+        note = (
+            f"十年期通胀补偿本次下载缺项。沿用已收到的{when}报价，"
+            "按原始报价日与同一来源的本地历史表核对了最近21次读数。"
+        )
     return {
         "url": "https://fred.stlouisfed.org/series/T10YIE",
         "as_of": str(when),
+        **({"reuse": note} if note else {}),
         "text": (
             f"美国普通国债与抗通胀国债的十年期收益率差从{series.index[0].date()}的"
             f"{series.iloc[0]:.2f}%变为{when}的{series.iloc[-1]:.2f}%。"

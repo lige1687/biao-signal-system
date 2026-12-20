@@ -181,7 +181,12 @@ def _live_prices(cache: Path, key: str, clock: MarketClock) -> pd.Series:
 
 
 def evidence(
-    cache: Path = DEFAULT, *, now: datetime | None = None, markets=("cn", "us"), focus="all"
+    cache: Path = DEFAULT,
+    *,
+    now: datetime | None = None,
+    markets=("cn", "us"),
+    focus="all",
+    include_market=False,
 ) -> dict:
     now = now or datetime.now(SH)
     if not now.tzinfo or not markets or not set(markets) <= set(src.BROAD):
@@ -251,11 +256,13 @@ def evidence(
                 result[item] = None
                 shared.append("产业月报与同月原件冲突，暂不解释。")
     for key in markets:
-        result["markets"][key] = _market(key, cache, now, focus, public, archive, cycle)
+        result["markets"][key] = _market(
+            key, cache, now, focus, public, archive, cycle, include_market
+        )
     return result
 
 
-def _market(key, cache, now, focus, public, archive, cycle) -> dict:
+def _market(key, cache, now, focus, public, archive, cycle, include_market=False) -> dict:
     today = now.date()
     issues = []
     ctx = {"issues": issues, "histories": {}}
@@ -298,7 +305,7 @@ def _market(key, cache, now, focus, public, archive, cycle) -> dict:
             ctx["sector"]["relative"] = ctx["sector"]["return20"] - ctx["index"]["return20"]
     participation_data = (
         None
-        if focus == "macro"
+        if focus == "macro" and not include_market
         else take("均线上方家数或分母待核。", lambda: src.stock_participation(cache, key, end, now))
     )
     if participation_data:
@@ -328,7 +335,7 @@ def _market(key, cache, now, focus, public, archive, cycle) -> dict:
             ):
                 issues.append("制造业调查与同月原件冲突，待复核。")
                 ctx["orders"] = None
-    elif focus == "all" and key == "us":
+    elif (focus == "all" or include_market) and key == "us":
         ctx["survey"] = take("个人投资者问卷过期或无法核对。", lambda: _survey(cache, now))
         ctx["term"] = take("美国期权远近两期读数不齐。", lambda: _vol_term(cache, end))
     if focus != "industry" and key == "us":
