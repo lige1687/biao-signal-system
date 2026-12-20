@@ -47,7 +47,8 @@
         20,
         60,
         120
-      ]
+      ],
+      "early_group": true
     },
     {
       "label": "20项提醒",
@@ -77,7 +78,8 @@
       "horizons": [
         20,
         60
-      ]
+      ],
+      "early_group": true
     },
     {
       "label": "科创50换股",
@@ -109,9 +111,91 @@
       "reader": "event",
       "event": {
         "earliest_at": "2026-12-14T15:00:00+08:00",
-        "next_cn": "核对生效日正式名单和首日完整收盘。固定同一批股票，区分换名单产生的差别和股票自身变化。"
+        "next_cn": "核对生效日正式名单和首日完整收盘。固定同一批股票，区分换名单产生的差别和股票自身变化。",
+        "followup_report": {
+          "report": "docs/experiments/weekly-star50-first-close-2026-12-21.md",
+          "report_sha256": "7f85152d685bb587d59c7b9889c168c08f3e45378fc1f34b25a917a9d52ca940",
+          "heading": "一句话结论（大白话）",
+          "observed_through": "2026-12-14",
+          "prior_sha256": "39bc9efb761bd0599242aa087fe9d52ca70c12bed173221d1a8aa0ddc211d8c3"
+        },
+        "announcement_url": "https://www.sse.com.cn/market/sseindex/diclosure/c/c_20261127_10839235.shtml",
+        "announced_on": "2026-11-27"
       },
-      "horizons": []
+      "horizons": [
+        20,
+        50,
+        200
+      ],
+      "early_group": true
+    },
+    {
+      "label": "纳斯达克100换股",
+      "subjects": [
+        [
+          "纳斯达克100",
+          "纳指100",
+          "纳斯达克一百",
+          "纳指一百",
+          "纳指",
+          "纳斯达克百",
+          "ndx"
+        ],
+        [
+          "换股",
+          "换名单",
+          "换了",
+          "换五只",
+          "换5只",
+          "换样",
+          "调样",
+          "名单变化",
+          "新名单",
+          "调整成分",
+          "成分调整",
+          "调入调出",
+          "调仓",
+          "年度调整",
+          "成分股调整",
+          "调成分"
+        ]
+      ],
+      "report": "docs/experiments/weekly-nasdaq-members-2026-12-21.md",
+      "report_sha256": "b5c79a898d5ff979de75c5b7df00c3974b425aa9b860fbe1b14bf4dd9afc7a91",
+      "heading": "一句话结论（大白话）",
+      "observed_through": "2026-12-18",
+      "reader": "event",
+      "event": {
+        "earliest_at": "2026-12-21T16:00:00-05:00",
+        "next_cn": "北京时间12月22日早上5时后，先查美东12月21日的完整名单和实际收盘。对照共同股票、两日有效数与涨跌。缺资料不替代。",
+        "announcement_url": "https://www.nasdaq.com/press-release/nasdaq-announces-annual-reconstitution-nasdaq-100-indexr-2026-12-12",
+        "announced_on": "2026-12-11"
+      },
+      "horizons": [
+        20,
+        50,
+        200
+      ],
+      "exclude_subjects": [
+        "纳指生物",
+        "纳指科技",
+        "纳斯达克综合",
+        "纳指综合",
+        "纳指医疗",
+        "纳指创新",
+        "纳指互联网",
+        "纳指半导体",
+        "纳指金融",
+        "纳指中国",
+        "纳指ETF",
+        "纳指等权",
+        "纳指杠杆",
+        "纳斯达克100等权",
+        "纳指100等权",
+        "纳指100ETF",
+        "纳斯达克100ETF",
+        "NDXE"
+      ]
     }
   ],
   "origins": [
@@ -121,7 +205,7 @@
       "anchor": "上交所11月27日公告",
       "host": "www.sse.com.cn",
       "published_on": "2026-11-27",
-      "use_cn": "查科创50调整公告及附件。生效日的正式名单和真实收盘仍须另外核对。",
+      "use_cn": "查上交所公告及附件。12月14日首日名单与价格后来单独复核，需读科创50换股接续资料。",
       "lead_note_cn": "2026年12月13日仅核到格林伍德与萨蒙关于指数换股效应的作者题录和摘要。本机两处全文入口未读通，不能据此推断科创50表现。"
     },
     {

@@ -62,6 +62,17 @@ def _document(root, spec):
     )
 
 
+def _event_link(root, spec):
+    """Return only the source explicitly cited in the registered parent report."""
+    url = spec["event"].get("announcement_url")
+    if not url or not re.fullmatch(r"https://(?:www\.sse\.com\.cn|www\.nasdaq\.com)/[A-Za-z0-9/_-]+(?:\.shtml)?", url):
+        return None
+    data = (Path(root) / spec["report"]).read_bytes()
+    if hashlib.sha256(data).hexdigest() != spec["report_sha256"]:
+        raise ValueError("公告所对应的报告已经变化。")
+    return url if f"]({url})" in data.decode("utf-8") else None
+
+
 def _event_report(root, spec, now):
     """A scheduled date can only open a check; the dated successor must be registered."""
     event = spec["event"]
@@ -255,6 +266,12 @@ def read_followup(
     )
     try:
         report = _document(root, spec)
+        if spec["reader"] == "event":
+            listed = datetime.fromisoformat(report["registered_at"])
+            if (listed.utcoffset() is None or listed > now
+                    or listed.astimezone(ZoneInfo("Asia/Shanghai")).date()
+                    < date.fromisoformat(report["observed_through"])):
+                raise ValueError("原报告尚未登记，或登记时间早于所引用的观察。")
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError):
         result["limitations"].append("原报告、登记或引用位置有变化。暂停引用，先核对来源。")
         return result
@@ -327,6 +344,8 @@ def read_followup(
             )
         else:
             event = spec["event"]
+            if link := _event_link(root, spec):
+                sources.append(link)
             early = datetime.fromisoformat(event["earliest_at"])
             facts["observation_state"] = "waiting" if now < early else "evidence_required"
             facts["next"] = dict(
@@ -338,7 +357,8 @@ def read_followup(
             if later := _event_report(root, spec, now):
                 facts["observation_state"] = "report_received"
                 facts["event_report"] = later
-                sources.append(later["name"])
+                facts = {"event_report": facts.pop("event_report"), **facts}
+                sources.insert(0, later["name"])
                 dates["observation_through"] = later["observed_through"]
                 facts["next"] = dict(
                     kind="review",
@@ -359,6 +379,8 @@ def read_followup(
         for key in ("markets", "release", "event_report", "last_collection"):
             facts.pop(key, None)
         dates.pop("observation_through", None)
+        if kind == "event":
+            sources = [spec["report"], _REGISTRY]
         facts["observation_state"] = "needs_review"
         facts["report"].pop("excerpt", None)
         facts["next"] = dict(kind="verify", action_cn="核对原始记录、版本和最近一日收盘。")
@@ -463,6 +485,13 @@ def _validate_kind(root, spec, data):
     else:
         early = datetime.fromisoformat(spec["event"]["earliest_at"])
         later = _event_report(root, spec, now)
+        expected_sources = [spec["report"], _REGISTRY]
+        if link := _event_link(root, spec):
+            expected_sources.append(link)
+        if later:
+            expected_sources.insert(0, later["name"])
+        if data["sources"] != expected_sources:
+            raise ValueError("实际名单、公告或报告与该次换股不一致。")
         expected = "report_received" if later else "waiting" if now < early else "evidence_required"
         if (
             state != expected
@@ -503,6 +532,10 @@ def normalize_followup(raw, args, *, root=ROOT):
         return dict(status="unavailable", facts={}, as_of={}, sources=[], limitations=limits)
     spec = topics(root)[args["query"]]
     facts = data["facts"]
+    if spec["reader"] == "event":
+        stamp = datetime.fromisoformat(data["as_of"]["checked_at"])
+        if stamp.utcoffset() is None or raw != read_followup(args["query"], root=root, now=stamp):
+            raise ValueError("换股日期、资料或接续说明已变化，请重新读取。")
     doc = _document(root, spec)
     if facts.get("observation_state") == "needs_review":
         if data["status"] != "partial" or any(k in facts for k in ("release", "markets")):

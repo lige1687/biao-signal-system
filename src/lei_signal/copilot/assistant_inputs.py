@@ -35,7 +35,7 @@ _SELECTORS = {
     "investigate": "query",
     "research-releases": "query surface id version status-only",
     "watch-research": "link id version question query",
-    "watched-research": "link id version",
+    "watched-research": "link id version query",
     "latest-brief": "slot",
     "daily-review": "slot",
     "opportunities": "saved-review generate preparation-id run-id intent symbol code wait-seconds",

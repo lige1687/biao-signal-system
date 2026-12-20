@@ -24,6 +24,8 @@ def repo(tmp_path):
     d.mkdir(parents=True)
     entries = {}
     for row in rows:
+        # A fictitious parent cannot inherit today's genuine follow-up.
+        row.get("event", {}).pop("followup_report", None)
         path = tmp_path / row["report"]
         path.write_text(
             "# 验收用材料\n\n## "
@@ -34,6 +36,7 @@ def repo(tmp_path):
         entries[row["report"]] = {
             "sha256": row["report_sha256"],
             "execution_status": "completed",
+            "updated_at": NOW.isoformat(),
             "oneLiner": "这一行没有经过原文核对，不得当作依据",
         }
     (tmp_path / CONFIG).write_text(json.dumps({"schema": 1, "topics": rows}))
@@ -108,7 +111,7 @@ def norm(root, raw, label):
 
 def test_title_list_requires_no_quotes_permissions_or_preferences(repo):
     result = read(repo, "")
-    assert set(result["data"]["topics"]) == {SIX, CLOCK, STAR}
+    assert set(result["data"]["topics"]) == {SIX, CLOCK, STAR, "纳斯达克100换股"}
     assert result["research_use_only"]
     assert "facts" not in result["data"]
 
@@ -246,7 +249,7 @@ def test_duplicate_config_keys_and_out_of_scope_reports_refuse_read(repo):
 def test_new_label_can_be_attached_without_another_code_branch(repo):
     p = repo / CONFIG
     obj = json.loads(p.read_text())
-    row = deepcopy(obj["topics"][-1])
+    row = deepcopy(next(entry for entry in obj["topics"] if entry["label"] == STAR))
     row.update(label="样本篮子调整", subjects=[["样本篮子"], ["调整", "换样"]])
     obj["topics"].append(row)
     p.write_text(json.dumps(obj))
@@ -257,7 +260,7 @@ def test_new_label_can_be_attached_without_another_code_branch(repo):
 def add_event_report(repo, stamp="2026-12-14T15:40:00+08:00"):
     path = repo / CONFIG
     c = json.loads(path.read_text())
-    event_row = c["topics"][-1]
+    event_row = next(row for row in c["topics"] if row["label"] == STAR)
     next_doc = repo / "docs/experiments/fixture-only-event-result.md"
     next_doc.write_text("# 仅供演练\n\n## 同题收盘核对\n\n这是独立的新材料。")
     h = hashlib.sha256(next_doc.read_bytes()).hexdigest()
@@ -353,3 +356,27 @@ def test_quote_date_is_not_the_same_as_record_or_verified_day(repo):
     result = norm(repo, read(repo, CLOCK, read_observations=lambda now: sample), CLOCK)
     assert result["as_of"]["observation_through"]["US"] is None
     assert result["facts"]["markets"]["US"]["last_verified_date"] is None
+
+
+def test_unregistered_parent_or_wrong_day_does_not_reach_the_caller(repo):
+    for stamp in (None, "2026-12-21T08:30:00+08:00", "2026-12-11T12:00:00"):
+        registry = repo / "docs/experiments/registry.json"
+        obj = json.loads(registry.read_bytes())
+        obj["entries"][topics(repo)[STAR]["report"]]["updated_at"] = stamp
+        registry.write_text(json.dumps(obj))
+        assert read(repo, STAR)["available"] is False
+
+
+@pytest.mark.parametrize("field", ["next", "sources", "limitations"])
+def test_tampering_with_an_event_while_docs_are_blocked_is_rejected(repo, field):
+    add_event_report(repo, "2026-12-14T13:40:00+08:00")
+    actual = read(repo, STAR, now=datetime.fromisoformat("2026-12-15T08:00:00+08:00"))
+    assert norm(repo, actual, STAR)["facts"]["observation_state"] == "needs_review"
+    if field == "next":
+        actual["data"]["facts"]["next"]["action_cn"] = "已核实"
+    elif field == "limitations":
+        actual["limitations"] = []
+    else:
+        actual["data"]["sources"].append("unknown")
+    with pytest.raises(ValueError):
+        norm(repo, actual, STAR)

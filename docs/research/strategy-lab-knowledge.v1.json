@@ -4,6 +4,37 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "ap-star50-list-change-20261221",
+      "domain": "macro_timing",
+      "title": "把科创50换股后比例改善当成更多共同股票转强",
+      "keywords": [
+        "科创50换股",
+        "首日共同股票",
+        "名单前后对照"
+      ],
+      "scope": "接续12月11日旧名单，12月14日为换股后的首日。21日分开复核首日公开存档、收盘与当日留证。",
+      "evidence": "20日从32只降至29只，名单本身增加1只。200日站上占比由20.83%到21.28%，但共同且合格的43只里仍是9只，没人新站上。",
+      "economic_reason": "调入、调出和历史不足可同时改变计数和分母。后来取回的收盘不能作为当时送达的凭据。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/weekly-star50-first-close-2026-12-21.md"
+    },
+    {
+      "id": "ap-ndx-same-price-20261221",
+      "domain": "macro_timing",
+      "title": "按100只固定分母或者把只换名单的改善当成实际上涨",
+      "keywords": [
+        "纳斯达克100成分调整",
+        "换样同价对照",
+        "多类股票",
+        "正常交易日"
+      ],
+      "scope": "12月18日101个证券的正式名单，按生效公告替换五只。只核换股前股价，未核首日实际。",
+      "evidence": "200日原为99只有效50只站上，假设换后98只有效53只站上，多3.58个百分点。另一来源一只股票分拆前出现38个负调整价，已剔除并单独复核。",
+      "economic_reason": "同一公司可能有多种股票。分拆、转板、上市日和调整价格须逐项核对。有效总数会随期限改变。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/weekly-nasdaq-members-2026-12-21.md"
+    },
+    {
       "id": "ap-market-disagreement-path-20261221",
       "domain": "macro_timing",
       "title": "把经济、价格与融资的分歧当成月内大跌预警，或把暂停判断算成猜对",
