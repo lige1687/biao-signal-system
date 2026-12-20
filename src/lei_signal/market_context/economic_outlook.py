@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
+from . import china_macro as domestic
 from . import economic_reading as explain
 from . import outlook_questions as query
 from . import policy_cases as cases
@@ -34,7 +35,7 @@ def _china(ctx: dict, view: str) -> dict:
             headline = "国内景气和订单还不能确认同一方向，需要分开看。"
         headline += f"{order['month']}新订单为{value:.1f}，50是扩张和收缩的分界。"
     else:
-        headline = "国内景气或新订单暂缺，暂停判断需求方向。"
+        headline = "景气或新订单暂缺，不能用这两项判断需求方向。"
     b = (ctx.get("breadth") or {}).get("50")
     if order and order["orders"] < 50:
         priority = (
@@ -237,6 +238,8 @@ def _source_map(book: dict, official: dict, extra: dict) -> dict:
     if "us" not in book["markets"]:
         return sources
     sources.update(cases.URLS)
+    for name, v in extra.get("bulletins", {}).items():
+        sources[name + "简报"] = v["url"]
     for k, row in official.items():
         sources[f"{SPECS[k][0]}，美国当地{row['released_at'][:10]}发布"] = row["url"]
         if k == "policy":
@@ -284,19 +287,36 @@ def outlook_review(
     book = evidence(cache, markets=markets, now=now, focus="macro", include_market=True)
     issues = list(book["issues"])
     answers = {}
-    official, extra = {}, {}
+    official, extra, cn = {}, {}, {}
     for k, ctx in book["markets"].items():
         issues.extend(f"{REGION[k]}。{s}" for s in ctx["issues"])
         if k == "cn":
-            answers["中国"] = _china(ctx, view)
+            answer = _china(ctx, view)
+            if view in {"", "简版", "详细", "机会与风险", "下一步", "来源", "依据"}:
+                cn = domestic.read_inputs(cache, now, ctx)
+                issues.extend(cn["issues"])
+                if view == "下一步":
+                    answer["国内下一期"] = domestic.watch(cn)
+                else:
+                    funding = domestic.policy(cn)
+                    demand = domestic.demand(cn)
+                    answer["生产与需求"] = demand["判断"]
+                    answer["央行与贷款"] = funding["判断"]
+                    if view == "详细":
+                        answer.update(生产与物价详情=demand, 货币政策详情=funding)
+            answers["中国"] = answer
         else:
-            official, gaps = publications(cache, now)
+            bulletins = {}
+            official, gaps = publications(cache, now, notices=bulletins)
             extra, misses = context(cache, now, ctx, official)
+            extra["bulletins"] = bulletins
             issues.extend(gaps + misses)
             study = cases.read_study(book["date"])
             if not study:
                 issues.append("利率与景气的历史对照原件未核实，暂停采用。")
             answers["美国"] = _us(topic, view, ctx, official, extra, study)
+            if bulletins and view not in {"历史", "逐段", "反例", "来源", "依据", "下一步"}:
+                answers["美国"]["新公布，部分数字待核"] = [v["text"] for v in bulletins.values()]
     notes = [
         d["reuse"]
         for ctx in book["markets"].values()
@@ -304,6 +324,7 @@ def outlook_review(
         if d.get("reuse")
     ]
     sources = _source_map(book, official, extra)
+    sources.update(cn.get("sources", {}))
     if view in {"来源", "依据"}:
         output = {
             "来源与口径": sources,
@@ -328,7 +349,13 @@ def outlook_review(
         **({"资料核对": notes} if notes else {}),
         "用途": BOUNDARY,
         "可追问": [
-            topic + x for x in ("历史", "这次不同", "反例", "下一步", "详细", "来源") if view != x
+            *[
+                topic + x
+                for x in ("历史", "这次不同", "反例", "下一步", "详细", "来源")
+                if view != x
+            ],
+            *(["中国经济和央行政策", "A股行业全景"] if "cn" in markets else []),
+            "中美大盘组合判断检验",
         ],
         **({"暂缺或过期": list(dict.fromkeys(issues))} if issues else {}),
         "sources": list(
@@ -351,10 +378,27 @@ def integrate(packet: dict, book: dict, cache: Path, now: datetime | None) -> di
     for key, ctx in book["markets"].items():
         if key == "cn":
             cn = _china(ctx, "简版")
-            highlights["中国"] = [cn["判断"], cn["机会与风险"]]
+            items = domestic.read_inputs(cache, now, ctx)
+            highlights["中国"] = [
+                cn["判断"],
+                domestic.demand(items)["判断"],
+                domestic.policy(items)["判断"],
+                cn["机会与风险"],
+            ]
+            if items["issues"]:
+                packet["暂缺或过期"] = list(
+                    dict.fromkeys([*packet.get("暂缺或过期", []), *items["issues"]])
+                )
+                packet["status"] = "partial"
+            packet["sources"] = list(
+                dict.fromkeys([*packet["sources"], *items["sources"].values()])
+            )
+            packet["可追问"].extend(["中国经济和央行政策", "A股行业全景", "中美大盘组合判断检验"])
             continue
-        official, gaps = publications(cache, now)
+        bulletins = {}
+        official, gaps = publications(cache, now, notices=bulletins)
         extra, more = context(cache, now, ctx, official)
+        extra["bulletins"] = bulletins
         if gaps or more:
             packet["暂缺或过期"] = list(
                 dict.fromkeys([*packet.get("暂缺或过期", []), *gaps, *more])
@@ -366,6 +410,7 @@ def integrate(packet: dict, book: dict, cache: Path, now: datetime | None) -> di
             explain.opportunity(extra, ctx),
             explain.risk(ctx, official),
         ]
+        highlights["美国"].extend(v["text"] for v in bulletins.values())
         if line := explain.prices_explanation(official):
             highlights["美国"].append(line)
         packet["可追问"].extend([query.US, query.FED + "历史", query.US + "下一步"])

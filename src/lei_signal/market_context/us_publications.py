@@ -225,7 +225,9 @@ def import_releases(
     }
 
 
-def publications(cache: Path, now: datetime, *, root: Path = ROOT) -> tuple[dict, list[str]]:
+def publications(
+    cache: Path, now: datetime, *, root: Path = ROOT, notices: dict | None = None
+) -> tuple[dict, list[str]]:
     """A monthly release expires independently. Do not relabel an obsolete figure 'latest'."""
     try:
         present = _merge(_issues(cache, now, root))
@@ -271,6 +273,9 @@ def publications(cache: Path, now: datetime, *, root: Path = ROOT) -> tuple[dict
     ):
         active.pop("policy")
         gaps.append("已有较新的联储预测，需要补同日利率决定。")
+    from .us_release_watch import reconcile
+
+    reconcile(cache, now, present, active, gaps, notices)
     return active, gaps
 
 

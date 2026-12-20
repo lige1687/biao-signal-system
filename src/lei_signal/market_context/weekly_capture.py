@@ -10,9 +10,17 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-from .breadth_sample import SCOPES
 from .observation_sessions import daily_rows
 from .weekly_participation import CSI_LIST, _location, anchors, cn_members, read_sample, save_sample
+
+
+try:
+    from .breadth_sample import SCOPES
+except ModuleNotFoundError as exc:
+    # A research export can stage closes without the optional weekly publisher.
+    if exc.name != f"{__package__}.breadth_sample":
+        raise
+    SCOPES = None
 
 
 def _roster() -> bytes:
@@ -45,6 +53,14 @@ def us_prices(frame: pd.DataFrame, names: list[str], dates: list[str]) -> dict:
 
 
 def stage_cn(output: Path, row: dict, series: dict, *, cache=None, previous=None) -> None:
+    if cache is not None and previous:
+        try:
+            from .china_companies import retain_closes
+
+            retain_closes(cache, row, series, previous, datetime.now(UTC))
+        except Exception:
+            # A missing close packet is visible in the industry review, never a weekly blocker.
+            pass
     dates, _ = anchors("cn", row["date"])
     if len(series) < 300:
         raise ValueError("缺少沪深300股票的行情")
@@ -93,6 +109,8 @@ def stage_us(
 
 def publish(cache: Path, output: Path, market: str, installed: dict, now: datetime) -> str:
     """Only a matching, already installed public observation can own a supplement."""
+    if SCOPES is None:
+        raise ValueError("未核对市场收盘资料的位置，暂不发布每周记录。")
     target = cache / SCOPES[market][0]
     raw = target.read_bytes()
     if hashlib.sha256(raw).hexdigest() != installed["sha256"]:

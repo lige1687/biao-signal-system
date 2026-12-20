@@ -15,3 +15,11 @@ if __name__ == "__main__":
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     print(json.dumps(run(scopes=tuple(args.scope or SCOPES), force=args.force), ensure_ascii=False))
+    if not args.scope:
+        try:
+            from lei_signal.market_context.china_collection import refresh_china
+
+            refresh_china()
+        except Exception as exc:
+            # An optional source must not change the result of existing collections.
+            print("国内研究资料暂缺", type(exc).__name__, file=sys.stderr)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from . import china_questions as domestic
 from . import outlook_questions as outlook
 
 _QUERY = re.compile(
@@ -143,6 +144,8 @@ def review_query(text: str) -> str | None:
 def research_key(text: str, previous: str | None = None) -> str | None:
     """No inherited private scope, as-of time, or unrestricted follow-up arguments."""
     s = "".join(text.split())
+    if local := domestic.research(text, previous):
+        return local
     safe = not _AVOID.search(s)
     key = cycle_query(text) or review_query(text) or (outlook.direct(s) if safe else None)
     if key or not previous:
@@ -207,6 +210,10 @@ def research_lookup(text: str, *, surface: str = "research") -> dict:
     key = research_key(text)
     if not key or surface != "research":
         raise ValueError("请单独查询中美大盘复盘、半导体复盘或经济周期。只提供主动研究。")
+    if domestic.parts(key):
+        from .china_review import review
+
+        return review(key, surface=surface)
     if outlook.split(key):
         from .economic_outlook import outlook_review
 
@@ -254,7 +261,10 @@ def collected_research(question: str, key: str) -> dict:
         "research_evidence": [record],
         "open_needs": [{"text": question, "status": "partial", "reason": g} for g in gaps],
         "next": (
-            "先用一两句讲明经济、政策对市场的含义，再讲机会、风险和改变判断的条件。"
+            "先讲清结论、相反证据与下一次核实条件。组合准确率必须列同批分母和基准。"
+            "各自过半和同一家同时满足分开说。股市与报表日期分开，不据此调整账户。"
+            if domestic.parts(key)
+            else "先用一两句讲明经济、政策对市场的含义，再讲机会、风险和改变判断的条件。"
             "标明日期，利率决定与预测分开。历史保留轮数、反例和回撤，不能当成下次概率。仅供主动研究。"
             if outlook.split(key)
             else "只供主动复盘。先说变化和反证，再列历史次数和跟踪条件。不能据此买卖。"
