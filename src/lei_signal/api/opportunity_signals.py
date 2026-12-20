@@ -46,6 +46,7 @@ def _row(
     invalidation_cn: str = "",
     next_step_cn: str = "",
     provenance: str = "system",
+    background_only: str | None = None,
 ) -> dict:
     age = _age(result.frame, event_date)
     state_age = _age(result.frame, state_changed_date)
@@ -56,7 +57,7 @@ def _row(
         else "waiting"
         if state in {"watch", "waiting", "candidate"}
         else "new"
-        if age == 0
+        if age == 0 and state in {"confirmed", "active"}
         else "active"
         if state in {"confirmed", "active"}
         else "unknown"
@@ -71,7 +72,11 @@ def _row(
         "state_changed_date": state_changed_date,
         "age_bars": age,
         "state_age_bars": state_age,
-        "is_recent": bool(current and age is not None and age < RECENCY_BARS),
+        "is_recent": bool(
+            status in {"new", "active", "waiting"}
+            and not background_only and age is not None and age < RECENCY_BARS
+        ),
+        "background_only": background_only,
         "rule_id": rule_id,
         "lifecycle_id": lifecycle_id,
         "structure_id": structure_id,
@@ -91,7 +96,7 @@ def _price(label: str, value: Any) -> list[dict]:
     return [{"label": label, "value": number}] if isfinite(number) else []
 
 
-def build_signal_rows(result: Any, review: Any) -> list[dict]:
+def build_signal_rows(result: Any, review: Any, *, coverage: dict | None = None) -> list[dict]:
     """Expose existing buy review and sell lifecycle facts, without new rules."""
     rows: list[dict] = []
     buys = list(review.candidates)
@@ -123,6 +128,7 @@ def build_signal_rows(result: Any, review: Any) -> list[dict]:
                 invalidation_cn=candidate.invalidation_cn,
                 next_step_cn=candidate.next_step_cn,
                 provenance="research_proxy" if candidate.research_proxy else "system",
+                background_only="short" if getattr(candidate, "direction", "long") == "short" else None,
             )
         )
     # Historical buy rows remain visible as background. They never become current alerts.
@@ -137,6 +143,7 @@ def build_signal_rows(result: Any, review: Any) -> list[dict]:
                 identity=f"buy:{historical_identity}:{changed or opened or 'undated'}",
                 title=historical.scenario_cn,
                 summary=historical.note,
+                background_only="short" if getattr(historical, "direction", "long") == "short" else "archive",
                 state=historical.state,
                 event_date=changed or opened,
                 state_changed_date=changed,
@@ -296,7 +303,8 @@ def build_signal_rows(result: Any, review: Any) -> list[dict]:
                 if recovered and event_day != _day(frame.index[-1].date())
                 else "confirmed",
                 event_date=event_day,
-                state_changed_date=event_day,
+                # Today's operands cannot establish the first recovery date.
+                state_changed_date=None if recovered else event_day,
                 rule_id=event.rule_id,
                 key_prices=sum(
                     (
@@ -313,10 +321,14 @@ def build_signal_rows(result: Any, review: Any) -> list[dict]:
                 provenance="research_proxy",
             )
         )
-    # Keep cleared top and wave lifecycles visible; cap only old buy/bottom
-    # background so a large set of historical bottoms cannot crowd the page.
-    current = [row for row in rows if row["is_recent"]]
-    history = [row for row in rows if not row["is_recent"]]
+    # A newly cleared warning can have an old trigger. Keep the actual clearing
+    # day and any recent dated background even if the older list is capped.
+    def in_window(row):
+        return any(type(n) is int and 0 <= n < RECENCY_BARS
+                   for n in (row["age_bars"], row["state_age_bars"]))
+
+    current = [row for row in rows if in_window(row)]
+    history = [row for row in rows if not in_window(row)]
     history.sort(key=lambda row: row["state_changed_date"] or "", reverse=True)
     lifecycle_history = [
         row for row in history if row["id"].startswith(("sell:top:", "sell:wave:"))
@@ -329,6 +341,12 @@ def build_signal_rows(result: Any, review: Any) -> list[dict]:
         if row["id"] not in seen:
             unique.append(row)
             seen.add(row["id"])
+    if coverage is not None:
+        all_ids = {row["id"] for row in rows}
+        coverage.update(
+            unique_in_snapshot=len(all_ids), returned=len(unique),
+            omitted_background=len(all_ids - seen),
+        )
     return unique
 
 

@@ -111,13 +111,21 @@ def build_recent_opportunities(
         result["cached_subjects"] += 1
         meta = technical.get("meta") or {}
         bar_date = _day(meta.get("last_bar_date"))
-        if not bar_date or meta.get("freshness") != "current":
+        if (
+            not bar_date or meta.get("freshness") != "current"
+            or technical.get("symbol", symbol) != symbol
+            or technical.get("as_of", bar_date) != bar_date
+            or meta.get("bar_status") not in {"intraday", "closed"}
+            or meta.get("is_intraday_forming") is not (meta["bar_status"] == "intraday")
+            or not isinstance(technical.get("signals"), list)
+        ):
             result["unverified_cached_subjects"] += 1
             continue
         closed = meta.get("bar_status") == "closed" and not meta.get("is_intraday_forming")
         for signal in technical.get("signals") or []:
             if (
                 not isinstance(signal, dict)
+                or signal.get("background_only")
                 or signal.get("provenance") not in _CURRENT_RULE_SOURCES
             ):
                 continue
@@ -133,7 +141,7 @@ def build_recent_opportunities(
                 or status not in {"new", "active", "waiting", "cleared"}
                 or (not is_cleared and signal.get("is_recent") is not True)
                 or (not is_cleared and (
-                    not isinstance(age, int) or isinstance(age, bool) or age < 0
+                    not isinstance(age, int) or isinstance(age, bool) or not 0 <= age < RECENCY_BARS
                 ))
                 or event_date is None
                 or event_date > bar_date
@@ -168,6 +176,8 @@ def build_recent_opportunities(
                 "next_step_cn": str(signal.get("next_step_cn") or ""),
                 "invalidation_cn": str(signal.get("invalidation_cn") or ""),
             }
+            if signal["provenance"] == "existing_backtest":
+                row["use_cn"] = "按以往研究复算，仅作观察，不能据此买卖。"
             if is_cleared:
                 result["cleared"].append(row)
             elif closed and status in {"new", "active"}:

@@ -698,7 +698,8 @@ def test_many_old_signals_cannot_crowd_out_recent_model_evidence(monkeypatch):
     assert sum("旧sell" in e["text"] for e in rows) == 2
     assert any("最近解除的旧顶部" in e["text"] for e in rows)
     assert not any("旧buy0" in e["text"] for e in rows)
-    assert any("完整历史见 K 线信号清单" in text for text in card["limitations"])
+    assert any("最多三条历史记录" in text and "不保证覆盖全部历史" in text for text in card["limitations"])
+    assert not any("完整历史见" in text for text in card["limitations"])
 
 
 def test_old_buy_candidate_is_history_not_waiting(monkeypatch):

@@ -718,7 +718,7 @@ def _add_dated_signal_evidence(
             history_by_side[side] += 1
     if len(selected_history) < len(historical_rows):
         card["limitations"].append(
-            "模型仅取买卖各最近三条历史信号核对解除状态；完整历史见 K 线信号清单"
+            "买入、卖出各取最多三条历史记录。单项技术查询还能看到部分较早记录，均不保证覆盖全部历史。"
         )
     name = card["subject"]["name"]
     current_sell_rules: set[str] = set()
@@ -729,7 +729,8 @@ def _add_dated_signal_evidence(
         recent = bool(row.get("is_recent") and (current or provisional))
         if recent and row.get("side") == "sell" and row.get("rule_id"):
             current_sell_rules.add(row["rule_id"])
-        if not recent or row.get("status") == "cleared":
+        reference_only = row.get("provenance") in {"research_proxy", "existing_backtest"}
+        if reference_only or not recent or row.get("status") == "cleared":
             role = "context"
         elif row.get("side") == intent:
             role = "condition" if row.get("status") == "waiting" else "support"
@@ -754,6 +755,10 @@ def _add_dated_signal_evidence(
         if row.get("next_step_cn"):
             facts.append(row["next_step_cn"])
         observed = "；".join(facts)
+        if reference_only:
+            observed = "研究记录，仅作观察。" + observed
+        if row.get("background_only") == "short":
+            observed = "下跌方向的观察，不作买入条件。" + observed
         if provisional and recent:
             observed = "盘中观察（尚未收盘）：" + observed
         _append(

@@ -115,24 +115,32 @@ def load_sector_stages() -> dict[str, dict]:
 
     快照缺失/损坏时返回空 dict，调用方按「数据未就绪」降级。
     """
-    candidates = [
-        Path.home() / ".lei_signal_lab" / "cache" / "sector_trend_snapshot.json",
-    ]
-    for path in candidates:
-        if not path.exists():
+    from lei_signal.api.config import cache_root
+    from lei_signal.market_context.sector_freshness import inspect, number, unique_rows
+
+    path = Path(cache_root()) / "sector_trend_snapshot.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    info = inspect(data)
+    if not info["current"]:
+        return {}
+    out: dict[str, dict] = {}
+    duplicates = set()
+    for row in unique_rows(data):
+        name = row["name"].strip()
+        if name in out:
+            duplicates.add(name)
+        if row.get("stage") not in ("markup", "accumulation", "distribution", "decline"):
             continue
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+        close, rank = row.get("close"), row.get("rs_pctile")
+        if not number(close) or close <= 0:
             continue
-        out: dict[str, dict] = {}
-        for b in data.get("boards", []):
-            if b.get("stage"):
-                out[b.get("name", "")] = {
-                    "stage": b["stage"],
-                    "rs_pctile": b.get("rs_pctile"),
-                    "close": b.get("close"),
-                }
-        out["_as_of"] = data.get("as_of", "")  # type: ignore[assignment]
-        return out
-    return {}
+        if rank is not None and not number(rank, minimum=0, maximum=100):
+            continue
+        out[name] = {"stage": row["stage"], "rs_pctile": rank, "close": close}
+    result = {k: v for k, v in out.items() if k not in duplicates}
+    if result:
+        result["_as_of"] = info["data_as_of"]
+    return result

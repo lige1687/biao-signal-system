@@ -18,8 +18,14 @@ from lei_signal.api.routes import opportunity_reviews as route
 
 @pytest.fixture(autouse=True)
 def isolated_news(monkeypatch):
-    from lei_signal.api import opportunity_context
+    from lei_signal.api import opportunity_context, opportunity_news
 
+    # Preparation also checks the independent publisher feeds. Exercise their normal
+    # failed-read path, without waiting on public sites during a concurrency test.
+    def offline(url, domains):
+        raise opportunity_news.requests.ConnectionError("offline fixture")
+
+    monkeypatch.setattr(opportunity_news, "_get", offline)
     monkeypatch.setattr(
         opportunity_context,
         "_query",

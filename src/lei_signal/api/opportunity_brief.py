@@ -233,6 +233,7 @@ def _technical_valid(technical: dict | None, subject: dict) -> bool:
         and technical.get("symbol") == expected
         and meta.get("freshness") == "current"
         and meta.get("bar_status") in {"closed", "intraday"}
+        and (meta["bar_status"] == "intraday" or meta.get("is_intraday_forming") is False)
         and isinstance(dates, list)
         and len(dates) >= 2
         and isinstance(ohlc, list)
@@ -256,10 +257,16 @@ def _missing_conditions(signals: list[dict]) -> str:
     return "；".join(conditions[:2]) + (f"等{len(conditions)}项" if len(conditions) > 2 else "")
 
 
+def _research_only(signal: dict) -> bool:
+    return signal.get("provenance") in {"research_proxy", "existing_backtest"}
+
+
 def _signal_description(signal: dict, *, intraday: bool) -> str:
     state = {"new": "已触发", "active": "仍在观察", "waiting": "等待条件"}[signal["status"]]
     if intraday:
         state = "等待条件" if signal["status"] == "waiting" else "盘中观察"
+    if _research_only(signal):
+        state = "仅供研究，" + ("等待条件" if signal["status"] == "waiting" else "观察记录")
     missing = _missing_conditions([signal])
     detail = f"，还差：{missing}" if missing else ""
     return f"{signal['event_date']} {signal.get('title') or '技术事件'}（{state}{detail}）"
@@ -345,6 +352,8 @@ def build_product_brief(
     if market and market.get("subject_key") != subject_key:
         market = None
         errors["market"] = "取得的净值资料不属于当前基金，已停止展示"
+    from lei_signal.api.sell_signals import RECENCY_BARS
+
     valid = _technical_valid(technical, subject)
     directions = {}
     for side, label in (("buy", "买入"), ("sell", "卖出")):
@@ -362,6 +371,10 @@ def build_product_brief(
             if isinstance(signal, dict)
             and signal.get("side") == side
             and signal.get("is_recent") is True
+            and not signal.get("background_only")
+            and ("age_bars" not in signal or (
+                type(signal["age_bars"]) is int and 0 <= signal["age_bars"] < RECENCY_BARS
+            ))
             and signal.get("status") in {"new", "active", "waiting"}
             and (day := _day(signal.get("event_date")))
             and day <= as_of
@@ -375,7 +388,7 @@ def build_product_brief(
             continue
         intraday = (technical.get("meta") or {}).get("bar_status") == "intraday"
         status = (
-            "waiting" if intraday or all(s["status"] == "waiting" for s in signals) else "attention"
+            "waiting" if intraday or all(s["status"] == "waiting" or _research_only(s) for s in signals) else "attention"
         )
         displayed = signals[:2]
         # Preserve both states even when the waiting event is third or later.
@@ -406,9 +419,10 @@ def build_product_brief(
             if not signals:
                 pieces.append(f"{label}侧暂无近期事件")
                 continue
-            states = []
+            observed = sum(_research_only(s) for s in signals)
+            states = [f"{observed}项仅供研究"] if observed else []
             for state, text in (("new", "已触发"), ("active", "仍在观察"), ("waiting", "等待条件")):
-                count = sum(signal["status"] == state for signal in signals)
+                count = sum(signal["status"] == state and not _research_only(signal) for signal in signals)
                 if count:
                     if technical["meta"].get("bar_status") == "intraday" and state != "waiting":
                         text = "盘中观察"
@@ -423,7 +437,7 @@ def build_product_brief(
             + ("；盘中待收盘核对。" if technical["meta"].get("bar_status") == "intraday" else "。")
         )
     elif valid:
-        summary_text = f"截至{technical['as_of']}，买卖两侧均无新的近期技术事件。"
+        summary_text = f"截至{technical['as_of']}，本次资料未见近期买卖提示。更早的风险需另核。"
         if technical["meta"].get("bar_status") == "intraday":
             summary_text += "盘中观察，待收盘核对。"
     else:

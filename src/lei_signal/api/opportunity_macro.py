@@ -292,6 +292,8 @@ def _economy_rows(payload: dict, market: str, checked_at: datetime) -> list[dict
             if not spec:
                 continue
             series = (payload.get("series") or {}).get(item["key"]) or {}
+            if series.get("unit", spec["unit"]) != spec["unit"]:
+                continue
             row = _series_row(
                 item["key"],
                 series.get("label") or item.get("label") or spec["label"],
@@ -300,7 +302,7 @@ def _economy_rows(payload: dict, market: str, checked_at: datetime) -> list[dict
                 item.get("date"),
                 "FRED",
                 f"https://fred.stlouisfed.org/series/{spec['series']}",
-                "weekly" if spec["freq"] == "周" else "monthly",
+                {"日": "daily", "周": "weekly", "月": "monthly"}[spec["freq"]],
                 checked_at,
             )
             if row:

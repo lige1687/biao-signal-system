@@ -447,7 +447,9 @@ def test_api_ensure_poll_card_without_financial_writes(tmp_path, monkeypatch):
     monkeypatch.setattr(opportunity_evidence, "build_snapshot", lambda request: _snapshot(_card()))
     original = review.process_run
     monkeypatch.setattr(
-        review, "process_run", lambda db_path, run_id: original(db_path, run_id, model=_model)
+        review, "process_run", lambda db_path, run_id, *, retry_failed=False: original(
+            db_path, run_id, model=_model, retry_failed=retry_failed
+        )
     )
     with TestClient(app) as client:
         first = client.post("/api/opportunity-reviews/ensure").json()
