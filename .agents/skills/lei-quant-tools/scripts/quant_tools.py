@@ -1,13 +1,14 @@
 """Bounded research utilities and archived input bridge; no network or writes."""
 from __future__ import annotations
 
-import argparse
 from datetime import date
 import json
 import math
 from pathlib import Path
 
 import numpy as np
+
+from quant_inputs import ResearchParser, read_record
 
 from statsmodels_hac import S_hac_simple
 
@@ -58,7 +59,7 @@ def mean_hac(payload):
 def xshg_date(day):
     day = _date(day)
     snapshot_path = Path(__file__).resolve().parents[1] / "references/xshg-2026.json"
-    snapshot = json.loads(snapshot_path.read_text())
+    snapshot = read_record(snapshot_path.read_bytes())
     result = {"date": day, "exchange": "XSHG", "source_version": snapshot["source_version"],
               "official_crosscheck": snapshot["official_crosscheck"],
               "scope": snapshot["scope"], "historical_arrival": "unknown"}
@@ -70,7 +71,7 @@ def xshg_date(day):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ResearchParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("mean-hac").add_argument("input", type=Path)
     commands.add_parser("xshg-date").add_argument("date")
@@ -88,19 +89,19 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "mean-hac":
-            result = mean_hac(json.loads(args.input.read_text()))
+            result = mean_hac(read_record(args.input.read_bytes()))
         elif args.command == "xshg-date":
             result = xshg_date(args.date)
         elif args.command == "candidate-preview":
             from tsfresh_candidates import candidate_preview
-            result = candidate_preview(json.loads(args.input.read_text()), args.as_of)
+            result = candidate_preview(read_record(args.input.read_bytes()), args.as_of)
         else:
             from workflow_bridge import inspect_workflow
             result, packet = inspect_workflow(args.run_dir, baseline=args.baseline,
                                               start=args.start, end=args.end)
             if args.command == "workflow-hac":
                 result["hac"] = mean_hac({**packet, "nlags": args.nlags}) if packet else None
-    except (ValueError, KeyError, TypeError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OSError, OverflowError, AttributeError) as exc:
         parser.exit(2, f"input rejected: {exc}\n")
     print(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))
     if result.get("status") == "not_applicable":

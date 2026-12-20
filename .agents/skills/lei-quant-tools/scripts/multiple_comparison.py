@@ -1,7 +1,6 @@
 """Read-only, unstandardized joint comparison of saved daily prediction losses."""
 from __future__ import annotations
 
-import argparse
 from datetime import date
 import json
 import math
@@ -10,7 +9,8 @@ import sys
 
 import numpy as np
 
-from lei_arch_bootstrap.bootstrap.multiple_comparison import SPA
+from quant_inputs import ResearchParser, read_record
+
 from workflow_bridge import prepare_workflow_input, read_archived_run
 
 SCHEMA = "lei-multiple-losses/1.0"
@@ -109,6 +109,10 @@ def compare_losses(packet: dict) -> dict:
         for prior in range(j):
             if np.array_equal(candidates[:, j], candidates[:, prior]):
                 raise ValueError(f"identical losses for distinct candidates: {candidate_ids[prior]} and {candidate_id}")
+    try:
+        from lei_arch_bootstrap.bootstrap.multiple_comparison import SPA
+    except ImportError:
+        raise ValueError("当前环境缺少多方案比较依赖，请用工具目录中核过环境的同一条命令。") from None
     spa = SPA(baseline, candidates, block_size=block, reps=reps,
               bootstrap="circular", studentize=False, nested=False, seed=seed)
     spa.compute()
@@ -214,7 +218,7 @@ def compare_workflows(run_dirs, start, end, baseline, block, reps, seed) -> dict
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ResearchParser(description=__doc__)
     sub = parser.add_subparsers(dest="mode", required=True)
     losses = sub.add_parser("compare-losses")
     losses.add_argument("input")
@@ -229,13 +233,13 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.mode == "compare-losses":
-            result = compare_losses(json.loads(Path(args.input).read_text()))
+            result = compare_losses(read_record(Path(args.input).read_bytes()))
         else:
             result = compare_workflows(args.run_dirs, args.start, args.end, args.baseline,
                                        args.block_size, args.reps, args.seed)
         print(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))
         return 0 if result["status"] == "computed" else 2
-    except (ValueError, KeyError, OSError, TypeError) as exc:
+    except (ValueError, KeyError, OSError, TypeError, OverflowError, AttributeError) as exc:
         print(json.dumps({"status": "rejected", "reason": str(exc)}, ensure_ascii=False))
         return 2
 

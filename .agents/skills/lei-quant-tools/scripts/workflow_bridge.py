@@ -6,7 +6,6 @@ current-source requalification or authorization to change a sealed conclusion.
 from __future__ import annotations
 
 import hashlib
-import json
 from pathlib import Path
 import sys
 
@@ -14,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "src"))
 
 import numpy as np
+
+from quant_inputs import read_record
 
 from lei_signal.research.workflow import family_ledger
 from lei_signal.research.workflow_evaluation import (
@@ -31,11 +32,18 @@ def read_archived_run(run_dir):
         raise ValueError("run must be an authorized project experiment artifact")
     paths = {name: run / name for name in
              ("contract.json", "result.json", "preflight.json", "receipt.json")}
-    data = {name: json.loads(path.read_text()) for name, path in paths.items()}
+    if any(not path.resolve().is_relative_to(run) or not path.is_file() for path in paths.values()):
+        raise ValueError("archived input missing or outside run")
+    data, fingerprints = {}, {}
+    for name, path in paths.items():
+        blob = path.read_bytes()
+        fingerprints[name] = hashlib.sha256(blob).hexdigest()
+        data[name] = read_record(blob)
+    del blob
     receipt, contract = data["receipt.json"], data["contract.json"]
     if receipt.get("schema_version") != "workflow-receipt/1.0":
         raise ValueError("unsupported receipt schema")
-    if receipt.get("contract_sha256") != _hash(paths["contract.json"]):
+    if receipt.get("contract_sha256") != fingerprints["contract.json"]:
         raise ValueError("archived contract hash mismatch")
     outputs = receipt.get("outputs", {})
     if not {"preflight.json", "result.json", "report.md"}.issubset(outputs):
@@ -43,18 +51,19 @@ def read_archived_run(run_dir):
     for name, expected in outputs.items():
         if Path(name).name != name or not (run / name).resolve().is_relative_to(run):
             raise ValueError("invalid archived output path")
-        if _hash(run / name) != expected:
+        observed = fingerprints[name] if name in fingerprints else _hash(run / name)
+        if observed != expected:
             raise ValueError(f"archived output hash mismatch: {name}")
     journal = family_ledger(ROOT, contract["history"]["family"])
-    records = [json.loads(line) for line in journal.read_text().splitlines() if line.strip()]
+    records = [read_record(line) for line in journal.read_text().splitlines() if line.strip()]
     if not any(r.get("event") == "finish" and r.get("status") == "computed"
                and r.get("run_id") == receipt.get("run_id")
-               and r.get("receipt_sha256") == _hash(paths["receipt.json"])
+               and r.get("receipt_sha256") == fingerprints["receipt.json"]
                for r in records):
         raise ValueError("no matching archived execution journal receipt")
     return contract, data["result.json"], data["preflight.json"], {
         "run_dir": str(run.relative_to(ROOT)),
-        "files": {name: _hash(path) for name, path in paths.items()},
+        "files": fingerprints,
         "receipt_matches_archived_journal": True,
         "qualification": "archived snapshot only; current sources and code not requalified",
     }

@@ -1,4 +1,7 @@
-# Isolated, repository-local MCP runtime; do not install into the system interpreter.
+# Isolated, project-specific MCP runtime; do not install into the system interpreter.
 mcp==1.30.0
 # Compatible with the existing FastAPI 0.115 environment and MCP 1.x.
 starlette==0.38.6
+# Pin the event-stream server pair together. 3.x requires a newer Starlette.
+sse-starlette==2.4.1
+uvicorn==0.31.1

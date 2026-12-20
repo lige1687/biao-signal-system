@@ -9,6 +9,8 @@ description: 在 LeiSignal 研究中读取归档预测、辅助比较多个候�
 `docs/research/current-standards.json`，沿用已有合同、资格、预算与研究入口。
 对当前技能已有明确任务时直接执行本轮需要的工具；它不自行开展市场研究。
 
+在项目的工具目录中先核当前命令、可用环境和已核过的样例。下文的 `python3` 代表这次核实过的解释器。不同环境的依赖会变化，缺计算库时保留不可计算的原因，不用近似公式补数。命令帮助可读、计算返回、历史结果可重现分别核实。每项条件只写一次。重复日期或范围参数、同名字段、无效数字都要先查原输入，不能只取最后一项。
+
 ## 先接已有研究产物
 
 已有新研究入口的结果目录含 `contract.json`、`preflight.json`、
@@ -126,8 +128,8 @@ python3 .agents/skills/lei-quant-tools/scripts/quant_tools.py candidate-preview 
 回退到较早日期。只使用截至该日的价格；读取行为不证明历史到达时间已知。
 完整日历和价格口径仍需调用者先核查，输出始终标为候选预览。
 
-实际四ETF只读示例及来源绑定见
-`docs/experiments/raw/tsfresh-adoption-2026-10-02/preview-input-1.json`；
+四只场内基金的真实演示输入已迁到外盘。用 `docs/ops/archive-inventory/2026-12-01.json` 中的 `original_batch.archive` 确认原包和长度，仅取 `tsfresh-adoption-2026-10-02/preview-input-2.json` 与同目录的 `preview-output-2.json` 到新临时目录。两次输入内容相同，输入的 SHA-256 为 `5137a673d0cd4773d6452820b9246053da4d34149963ec71f979d5057a4213e7`。用上述命令和 2026-06-30 复算，逐字段与留存输出比较。外盘未接通时只读报告，不能声称已复算。
+
 结果、人工反例和采用范围见 `docs/experiments/tsfresh-adoption-2026-10-02.md`。
 这两项保留了原价格轨迹的不同表达，未证明多了有效预测信息。
 
