@@ -309,9 +309,21 @@ def review(key, *, surface="research", cache: Path = DEFAULT, now: datetime | No
                     )
             else:
                 answer = display.industry(frame, info, study, name, view_for_group)
-            if view_for_group in ("", "详细", "更新", "这次不同") and info.get("dates"):
+            if view_for_group in ("", "简版", "详细", "更新", "这次不同") and info.get("dates"):
+                if added := info.get("first_day_additions"):
+                    answer["上市名单"] = (
+                        f"全市场名单补入{added}家在{info['roster']}首次上市的公司，"
+                        "没有五个交易日的涨跌，未计入比较。原名单已逐一核对。"
+                    )
+                if not name and (missing := info.get("missing_start")):
+                    answer["价格缺项"] = (
+                        f"已归类公司中有{missing}家缺少五个交易日前的收盘，未计入涨跌比较。"
+                    )
                 try:
-                    answer["上次与这次"] = archive.compare(cache, now, info, name, frame)
+                    if change := archive.same_close(cache, now, info, name, frame):
+                        answer["同日资料变化"] = change
+                    if view_for_group != "简版":
+                        answer["上次与这次"] = archive.compare(cache, now, info, name, frame)
                 except ERRORS:
                     issues.append("上次行业名单或收盘记录待核，只列本次。")
         except sector.ISSUES:

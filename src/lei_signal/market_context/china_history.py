@@ -178,6 +178,32 @@ def _latest_before(cache, key, stamp, now):
     return None
 
 
+def same_close(cache, now, info, name, frame):
+    """Identify revised coverage without rewriting the first reading or implying a new day."""
+    if not info.get("dates"):
+        return ""
+    stamp = info["dates"][-1]
+    try:
+        prior = _load(_name(cache, "groups", stamp), "groups", now)["values"]
+    except FileNotFoundError:
+        return ""
+    if prior["report"] != info["report"]:
+        return "收盘日相同，但经营资料已换期，不能把这次变化当作股价变化。"
+    old = prior["groups"].get(name)
+    current = _counts(group.scope(frame, name) if name else frame).get("")
+    if not old or not current or old == current:
+        return ""
+    source = ""
+    if prior["source"] != info["price_source"]:
+        source = f"涨跌原用{prior['source']}，现用{info['price_source']}。"
+    span = "可比公司有变化。" if old["cohort"] != current["cohort"] else ""
+    return (
+        f"同为{stamp}收盘。首次{old['n']}家中{old['up']}家上涨，"
+        f"最新核对{current['n']}家中{current['up']}家上涨。"
+        f"{source}{span}两次相差来自资料更新，不能当作新一天的涨跌。"
+    )
+
+
 def compare(cache, now, info, name, frame):
     """Only compare common closes when both windows have a recorded denominator."""
     if not info.get("dates"):
@@ -199,6 +225,8 @@ def compare(cache, now, info, name, frame):
         f"{p['date']}的五日窗口里，{a['n']}家有{a['up']}家上涨。"
         f"{d}的五日窗口里，{b['n']}家有{b['up']}家上涨。"
     )
+    if p["values"].get("source") != info.get("price_source"):
+        return msg + "两次股价的资料来源不同，先不把数量差当成市场变化。"
     if a["cohort"] != b["cohort"]:
         return msg + "两次公司的范围有变化，不能按家数差判断同一批公司。"
     if (a["sales"], a["profit"]) != (b["sales"], b["profit"]):

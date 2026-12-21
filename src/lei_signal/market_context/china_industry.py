@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from . import china_release as pub
-from .china_companies import KEYS, periods, roster
+from .china_companies import KEYS, periods, report_roster, roster
 from .china_groups import GROUP, GROUPS
 from .observation_sessions import MarketClock
 from .weekly_participation import _location, _sha, read_sample
@@ -69,6 +69,10 @@ def _rows(book, roster_names, now):
 
 def _calendar(cache, now):
     history = json.loads((cache / "a_share_ma_breadth_history.json").read_bytes())
+    # An intraday placeholder is not a close. Require the previous full row
+    # and its matching close packet if this session has not ended.
+    if history and now.hour < 15 and history[-1]["date"] == str(now.date()):
+        history = history[:-1]
     tail = history[-21:]
     dates = [r["date"] for r in tail]
     if len(tail) != 21 or dates != sorted(set(dates)) or pub.day(dates[-1]) > now.date():
@@ -139,7 +143,10 @@ def _money(cache, dates):
         or sorted(amounts.date.unique()) != dates[-10:]
     ):
         raise ValueError("成交金额缺少交易日或有重复记录")
-    wide = amounts.pivot(index="code", columns="date", values="amount").dropna()
+    # A missing earlier amount prevents turnover comparisons. It cannot
+    # make a zero-turnover final day count as a traded close.
+    all_days = amounts.pivot(index="code", columns="date", values="amount")
+    wide = all_days.dropna()
     money = pd.DataFrame(
         {
             "before": wide.iloc[:, :5].sum(axis=1),
@@ -149,6 +156,8 @@ def _money(cache, dates):
     )
     if len(money) < 3500 or money.recent.sum() <= 0 or money.before.sum() <= 0:
         raise ValueError("沪深金额覆盖不足")
+    money = money.reindex(all_days.index)
+    money["active"] = all_days.iloc[:, -1].gt(0)
     return money
 
 
@@ -201,11 +210,13 @@ def assemble(cache, now):
         or z["url"] != pub.FILINGS + z["date"].replace("-", "") + "/yjbb.html"
     ):
         raise ValueError("新财报或交易所名单尚待重新配对")
-    frame = _rows(z, names, now)
+    matched = report_roster(z, names, roster_date)
+    frame = _rows(z, matched, now)
     info = {
         "report": z["date"],
         "read_at": packet["read_at"],
         "listed": len(names),
+        "first_day_additions": len(names) - len(matched),
         "classified": len(frame),
         "paired": z["paired"],
         "last_report": frame.announced.max(),
@@ -237,12 +248,17 @@ def assemble(cache, now):
         dates, row, trusted = _calendar(cache, now)
         if dates[-1] != roster_date:
             raise ValueError("收盘日与上市名单不一致")
+        additions = info["first_day_additions"]
+        if additions and (not trusted or row["sample_counts"]["universe_count"] != len(names)):
+            raise ValueError("补充的新股与同日收盘范围未核齐")
         if not trusted:
             info["issues"].append("新年度交易日历待核，行情按已收到的实际收盘日列示。")
         frame.loc[frame.quote.ne(dates[-1]) | frame.close.isna(), ["day", "five"]] = np.nan
         try:
             money = _money(cache, dates)
-            frame["active"] = money.active.reindex(frame.index, fill_value=True)
+            traded = money.active.reindex(frame.index, fill_value=False)
+            outside = frame.index.str.startswith("bj") & ~frame.index.isin(money.index)
+            frame["active"] = traded | outside
             frame[["before", "recent"]] = money[["before", "recent"]]
             info["turnover"] = dict(
                 before=float(frame.before.sum()),
@@ -260,14 +276,20 @@ def assemble(cache, now):
             frame["five"] = five.where(~disputed)
             frame["day"] = 100 * (closes["last"] / closes.prior - 1)
             info["disputed"] = int(disputed.sum())
+            info["missing_start"] = int((closes["last"].notna() & closes.prior5.isna()).sum())
             info["price_source"] = "与大盘统计同批的逐只收盘价"
         except FileNotFoundError:
+            if additions:
+                raise
             info["price_source"] = "东方财富带收盘时刻的五日涨跌"
         except ISSUES:
+            if additions:
+                raise
             info["price_source"] = "东方财富五日涨跌。二十日的逐只收盘尚未配齐"
         listing = frame.index.map(names)
         frame.loc[(listing > dates[-6]) | ~frame.active, "five"] = np.nan
         frame.loc[(listing > dates[0]) | ~frame.active, "twenty"] = np.nan
+        frame.loc[~frame.active, "day"] = np.nan
         if frame.five.notna().sum() < 0.8 * len(names) or (frame.five.dropna() <= -100).any():
             raise ValueError("价格覆盖不够")
         info["check5"] = _check_five(cache, row, frame, dates, now)

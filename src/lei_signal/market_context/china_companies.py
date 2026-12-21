@@ -55,6 +55,22 @@ def roster(cache, now):
     return data["date"], names
 
 
+def report_roster(book, names, as_of):
+    """Require a complete match, apart from provably ineligible first-day additions."""
+    if book["roster_day"] != as_of or not book["rows"].keys() <= names.keys():
+        raise ValueError("财报与上市名单不在同一批")
+    if book["roster_n"] == len(names) and book["roster_sha"] == digest(names):
+        return names
+    # An exchange can add first-day listings to a prior close during the next session.
+    # They have no five-session return. No deletions, recodes or backdated listings.
+    if not 0 < book["roster_n"] < len(names):
+        raise ValueError("名单范围有变动")
+    old = {k: d for k, d in names.items() if d != as_of or k in book["rows"]}
+    if len(old) != book["roster_n"] or digest(old) != book["roster_sha"]:
+        raise ValueError("名单变动不只涉及收盘当日新上市的公司")
+    return old
+
+
 def periods(today: date):
     """Last completed quarter and most recent quarter past its common deadline."""
     result = []

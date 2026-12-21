@@ -668,3 +668,159 @@ def test_orders_only_match_a_contemporaneous_release():
         assert "相同方向的旧月份" not in cn.conflicts.context(z, d, c)
     assert "方向相反" in cn.conflicts.context(z, dict(o, orders=51), c)["当前两项"]
     assert "6次" in cn.conflicts.context(z, dict(o, orders=51), c)["相同方向的旧月份"]
+
+
+def test_same_close_new_listing_requires_a_provably_identical_prior_roster():
+    old = {"sh600000": "1999-11-10", "sz000001": "1991-04-03"}
+    last = "2026-12-18"
+    book = dict(
+        rows={"sh600000": []}, roster_day=last, roster_n=len(old), roster_sha=pub.digest(old)
+    )
+    assert companies.report_roster(book, old, last) == old
+    added = {**old, "bj920097": last}
+    assert companies.report_roster(book, added, last) == old
+    assert companies.report_roster(book, {**added, "bj920098": last}, last) == old
+    assert added["bj920097"] == last
+    assert book["roster_sha"] == pub.digest(old)
+    for case, names, stamp in [
+        (book, added, "2026-12-21"),
+        (book, {**added, "bj920097": "2026-12-17"}, last),
+        (book, {**added, "sz000001": "1991-04-04"}, last),
+        (book, {"sh600000": old["sh600000"], "bj920097": last}, last),
+        (book, {"sh600000": old["sh600000"]}, last),
+        ({**book, "rows": {"bj920097": []}}, added, last),
+        ({**book, "roster_sha": "0" * 64}, added, last),
+    ]:
+        with pytest.raises(ValueError):
+            companies.report_roster(case, names, stamp)
+
+
+def test_unchanged_close_revised_counts_are_labeled_and_never_republished(tmp_path):
+    h = cn.archive
+    frame = _sector().rename(index=lambda i: f"sh6000{i:02}")
+    stamp = "2026-12-18"
+    meta = {"dates": [stamp], "report": "2026-09-30", "price_source": "逐只收盘"}
+    old = {"report": meta["report"], "source": "旧的涨跌幅", "groups": h._counts(frame)}
+    assert h._keep(tmp_path, "groups", stamp, lambda: old, NOW)
+    p = h._name(tmp_path, "groups", stamp)
+    first = p.read_bytes()
+    assert h.same_close(tmp_path, NOW, meta, "", frame) == ""
+    frame.loc["sh600000", "five"] = 0
+    x = h.same_close(tmp_path, NEW, meta, "电子", frame)
+    assert "12家中12家" in x and "12家中11家" in x
+    assert "不能当作新一天" in x and "逐只收盘" in x
+    frame.loc["sh600001", "five"] = np.nan
+    assert "可比公司有变化" in h.same_close(tmp_path, NEW, meta, "", frame)
+    assert not h._keep(tmp_path, "groups", stamp, lambda: {}, NEW)
+    assert p.read_bytes() == first
+
+
+def test_same_day_ipo_does_not_force_an_intraday_report_download(tmp_path, monkeypatch):
+    close = "2026-12-18"
+    names = {"sh600000": "1999-11-10", "sz000001": "1991-04-03", "sh600519": "2001-08-27"}
+    names.update({f"sh6000{i:02}": "2000-03-01" for i in range(1, 18)})
+    book = dict(
+        rows={k: [None] * 11 + [close, 1, 0] for k in names},
+        roster_day=close,
+        roster_n=len(names),
+        roster_sha=pub.digest(names),
+        paired=len(names),
+        date="2026-09-30",
+    )
+    monkeypatch.setattr(collect, "roster", lambda *_: (close, {**names, "bj920097": close}))
+    monkeypatch.setattr(companies, "roster", collect.roster)
+    prior = dict(checked=NOW.isoformat(), ok=False, last=book["date"], reason="ValueError")
+    pub.save(tmp_path, "health", {"date": "2026-12-20", "items": {"industry": prior}}, NOW)
+    pub.save(tmp_path, "industry", book, NOW)
+    attempted = []
+
+    def offline(url, params=None):
+        attempted.append(url)
+        raise ValueError("offline")
+
+    r = collect.refresh_china(tmp_path, now=NEW.replace(hour=11), fetch=offline)
+    assert pub.FIN not in attempted and r["sources"]["industry"] == prior
+    assert pub.read(tmp_path, "industry", NEW)["value"] == book
+    r = collect.refresh_china(tmp_path, now=NEW.replace(hour=15, minute=30), fetch=offline)
+    assert pub.FIN in attempted and not r["sources"]["industry"]["ok"]
+    assert pub.read(tmp_path, "industry", NEW)["value"] == book
+
+
+def test_morning_placeholder_is_not_a_trading_close(tmp_path):
+    days = industry.MarketClock("CN", NEW).complete[-21:]
+    path = tmp_path / "a_share_ma_breadth_history.json"
+    rows = [{"date": day} for day in days]
+    path.write_bytes(_bytes([*rows, {"date": "2026-12-21"}]))
+    assert industry._calendar(tmp_path, NEW) == (days, rows[-1], True)
+    path.write_bytes(_bytes([*rows, {"date": "2026-12-22"}]))
+    with pytest.raises(ValueError):
+        industry._calendar(tmp_path, NEW)
+    path.write_bytes(_bytes([*rows[:-1], {"date": "2026-12-21"}]))
+    with pytest.raises(ValueError):
+        industry._calendar(tmp_path, NEW)
+
+
+def test_incomplete_amounts_cannot_hide_a_suspension_on_the_final_day(tmp_path, monkeypatch):
+    days = industry.MarketClock("CN", NEW).complete[-10:]
+    frame = pd.DataFrame(
+        [
+            (f"sh{600000 + j}", d, 0 if i == 9 and j == 0 else 100)
+            for i, d in enumerate(days)
+            for j in range(3510)
+            if not (i == 0 and j == 0) and not (i == 9 and j == 1)
+        ],
+        columns=["code", "date", "amount"],
+    )
+    monkeypatch.setattr(pd, "read_parquet", lambda *args, **kwargs: frame)
+    t = industry._money(tmp_path, days)
+    assert not t.at["sh600000", "active"] and np.isnan(t.at["sh600000", "before"])
+    assert not t.at["sh600001", "active"]
+    assert t.at["sh600002", "active"] and t.at["sh600002", "recent"] == 500
+
+
+def test_missing_end_and_first_day_additions_in_the_same_session(tmp_path, monkeypatch):
+    close = "2026-12-18"
+    names = {f"sh{600000 + i}": "2006-10-30" for i in range(20)}
+    current = {**names, "bj920097": close}
+    now = NEW.replace(hour=11)
+    frame = _sector(len(names)).assign(quote=close, close=10.0, day=0.0, five=0.0)
+    frame.index = list(names)
+    last = "2026-10-31"
+    frame[["announced", "updated"]] = last
+    book = dict(
+        rows={k: [] for k in names},
+        roster_day=close,
+        roster_n=len(names),
+        roster_sha=pub.digest(names),
+        paired=len(names),
+        date="2026-09-30",
+        url=pub.FILINGS + "20260930/yjbb.html",
+    )
+    pub.save(tmp_path, "industry", book, NOW)
+    pub.save(tmp_path, "health", {"items": {"industry": {"ok": False}}}, NOW)
+    days = industry.MarketClock("CN", NEW).complete[-21:]
+    row = {"sample_counts": {"universe_count": len(current)}}
+    monkeypatch.setattr(industry, "roster", lambda *a: (close, current))
+    monkeypatch.setattr(industry, "_calendar", lambda *a: (days, row, True))
+    monkeypatch.setattr(industry, "_rows", lambda *a: frame.copy())
+    monkeypatch.setattr(industry, "_check_five", lambda *a: None)
+    money = pd.DataFrame(dict(active=True, before=1, recent=1), index=frame.index)
+    money.loc["sh600002", "active"] = False
+    monkeypatch.setattr(industry, "_money", lambda *a: money)
+    quotes = pd.DataFrame(dict(prior20=1, prior5=1.0, prior=1, last=1.0), index=frame.index)
+    quotes.loc["sh600000", "last"] = np.nan
+    quotes.loc["sh600001", "prior5"] = np.nan
+    monkeypatch.setattr(industry, "_closes", lambda *a: quotes)
+    f, info = industry.assemble(tmp_path, now)
+    assert info["dates"][-1] == close and info["report"] == "2026-09-30"
+    assert "公司报表最新一轮未收齐" in str(info["issues"])
+    assert info["first_day_additions"] == 1 and info["missing_start"] == 1
+    assert set(f.index[f.five.isna()]) == {"sh600000", "sh600001", "sh600002"}
+    assert industry.describe(f, info)["matched"] == 17
+    row["sample_counts"]["universe_count"] -= 1
+    f, info = industry.assemble(tmp_path, now)
+    assert not info.get("dates") and f.five.isna().all()
+    row["sample_counts"]["universe_count"] += 1
+    monkeypatch.setattr(industry, "_closes", lambda *a: (_ for _ in ()).throw(FileNotFoundError()))
+    f, info = industry.assemble(tmp_path, now)
+    assert not info.get("dates") and f.five.isna().all()

@@ -15,7 +15,7 @@ from bs4 import BeautifulSoup
 
 from . import china_cycle
 from . import china_release as public
-from .china_companies import collect_reports, periods, roster
+from .china_companies import collect_reports, periods, report_roster, roster
 
 CACHE = Path.home() / ".lei_signal_lab" / "cache"
 
@@ -137,7 +137,10 @@ def _refresh(cache: Path, now: datetime, get):
         prev = old.get(key, {})
         try:
             previous = last(key)
-            if previous and prev.get("ok", True) and skip and skip(previous["value"]):
+            # During live trading a fresh report download carries intraday quotes.
+            # Keep the prior, verified close and preserve any failed refresh status.
+            intraday = key == "industry" and today.weekday() < 5 and 9 <= now.hour < 15
+            if previous and (prev.get("ok", True) or intraday) and skip and skip(previous["value"]):
                 return
             if (
                 prev
@@ -253,10 +256,14 @@ def _refresh(cache: Path, now: datetime, get):
 
     def done(x):
         roster_day, names = roster(cache, now)
+        if x["date"] != active or x["roster_day"] != roster_day:
+            return False
+        try:
+            matched = report_roster(x, names, roster_day)
+        except (TypeError, ValueError, KeyError, AttributeError):
+            return False
         return (
-            x["date"] == active
-            and x["roster_day"] == roster_day
-            and x["roster_sha"] == public.digest(names)
+            (len(matched) == len(names) or 9 <= now.hour < 15)
             and x["paired"] >= 0.8 * len(names)
             and sum(1 for r in x["rows"].values() if r[11] == roster_day and r[13] is not None)
             >= 0.80 * len(names)
