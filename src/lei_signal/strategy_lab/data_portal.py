@@ -108,30 +108,120 @@ class IndicatorSeries:
     name_cn: str
     market: Literal["CN", "US"]
     plain_meaning: str
-    expected_bottom_side: Literal["high", "low"]  # "high" 表示数值越高越像大底（如ERP、恐慌VIX）；"low" 表示数值越低越像大底（如宽度、情绪）
+    expected_bottom_side: Literal["high", "low"]  # 供旧研究对照的假设方向，未据此确认顶底。
     series: pd.Series
 
 
 # 系统已有核心市场指标的大白话金融含义登记
 INDICATOR_META: dict[str, tuple[str, Literal["CN", "US"], str, Literal["high", "low"]]] = {
-    "cn-erp": ("A股股债性价比", "CN", "买股票隐含收益率比国债多几个点：越高说明股票相对债券越便宜（赔率高）", "high"),
-    "cn-breadth-b50": ("全场站上50日均线股票占比(%)", "CN", "全市场多少股票处于中期上升趋势：极低(<15%)代表泥沙俱下跌透，极高(>80%)代表普涨过热", "low"),
-    "cn-breadth-b200": ("全场站上200日均线股票占比(%)", "CN", "全市场多少股票处于牛市年线上方：衡量牛熊大底与全面过热", "low"),
-    "csi300-breadth-b50": ("沪深300成分股50日均线占比(%)", "CN", "大盘蓝筹内部真正在涨的比例：指数涨而它跌说明只拉权重掩护出货", "low"),
-    "focus-momentum": ("最活跃5%焦点股近一月涨跌(%)", "CN", "市场上成交最火的一批票是在赚钱还是亏钱：衡量主线赚钱效应冷暖", "low"),
-    "downside-price-impact": ("A股下跌价格冲击度", "CN", "每1亿元成交砸出多大跌幅：飙升说明场内买盘枯竭、稍微一卖就大跌（恐慌极值）", "high"),
-    "salience-str": ("A股短期追涨热度", "CN", "近期暴涨日相对暴跌日的吸引眼球程度：过高说明散户追高情绪亢奋", "low"),
-    "cn-daily-amount-top5": ("前5%头部股票成交集中度(%)", "CN", "全市场多少资金挤在最热的那5%股票里：过高(>50%)说明抱团极度拥挤易踩踏", "low"),
-    "cn-index-futures-basis": ("股指期货升贴水基差", "CN", "期指相对现货升贴水：深度贴水往往反映机构极端悲观或对冲盘拥挤", "low"),
-    "cn-financing": ("A股融资买入占比(%)", "CN", "杠杆资金活跃度：跌到冰点代表杠杆洗净，冲到高位代表散户加杠杆上头", "low"),
-    "cn-300etf-pcr-volume": ("沪深300期权买跌与买涨比", "CN", "买下跌保护比买看涨期权多多少：飙高代表期权市场极度恐慌避险", "high"),
-    "hv-cn": ("A股历史波动剧烈度(%)", "CN", "近期指数真实震荡剧烈程度：极低代表变盘前死水，极高代表恐慌宣泄或疯牛巨震", "high"),
-    "vix": ("美股期权恐慌度", "US", "标普500期权隐含恐慌度：飙升代表机构恐慌抢购保险，往往对应黄金坑", "high"),
-    "vxn": ("纳指科技股恐慌度", "US", "科技股期权隐含波动率：飙升代表纳指恐慌抛售极值", "high"),
-    "vix-term-structure": ("美股近远月恐慌比", "US", "大于1代表眼前极度恐慌（近月期权比远月还贵），是经典的美股急跌见底信号", "high"),
-    "hy-oas": ("美国企业高息债违约利差(%)", "US", "高风险企业债比国债多给多少利息：飙升代表实体企业违约风险恶化，不飙升说明美股回调只是虚惊", "high"),
-    "aaii": ("美股散户看多看空差", "US", "看多散户减看空散户比例：深跌为负说明散户绝望割肉（反向见底信号）", "low"),
-    "naaim": ("美股机构主动仓位(%)", "US", "机构真实股票仓位：砸到低位(<40)说明机构已砍仓完毕，顶格(>95)说明满仓缺乏后续买盘", "low"),
+    "cn-erp": (
+        "A股盈利收益率与国债利率之差",
+        "CN",
+        "指数市盈率的倒数减去国债收益率。差额高也可能反映市场预期盈利回落。",
+        "high",
+    ),
+    "cn-breadth-b50": (
+        "A股收盘高于50日均价的比例(%)",
+        "CN",
+        "看当前股价超过过去50天均价的股票多不多，比例低时也可能继续下跌。",
+        "low",
+    ),
+    "cn-breadth-b200": (
+        "A股收盘高于200日均价的比例(%)",
+        "CN",
+        "看有多少股票站在较长期均价上方，不能据此认定牛熊拐点。",
+        "low",
+    ),
+    "csi300-breadth-b50": (
+        "沪深300成分股收盘高于50日均价的比例(%)",
+        "CN",
+        "看指数涨跌有多少成分股参与。与指数方向不同不能证明有人在卖出。",
+        "low",
+    ),
+    "focus-momentum": (
+        "动态样本中最活跃5%股票近20日平均涨跌(%)",
+        "CN",
+        "在当日合格股票中按近20个交易日平均成交额选前5%，等权计算同期复权涨跌。与固定300股样本分开。",
+        "low",
+    ),
+    "downside-price-impact": (
+        "A股下跌时的价格变化",
+        "CN",
+        "按成交额折算下跌幅度，衡量价格对交易的敏感程度。不能直接识别买卖意图。",
+        "high",
+    ),
+    "salience-str": (
+        "A股近期突出涨跌的影响",
+        "CN",
+        "比较近期突出上涨和下跌的影响，不能据此确认散户是否追涨。",
+        "low",
+    ),
+    "cn-daily-amount-top5": (
+        "沪深A股当日成交额前5%股票的成交占比(%)",
+        "CN",
+        "按当日成交额排名，看交易是否集中于少数股票。成交额同时包含买卖双方，不能据此判定资金方向或市场见顶。",
+        "low",
+    ),
+    "cn-index-futures-basis": (
+        "股指期货相对现货的价差",
+        "CN",
+        "价差还受分红、资金成本及套期保值需求影响，不能只按市场情绪解读。",
+        "low",
+    ),
+    "cn-financing": (
+        "沪深A股融资买入额占比(%)",
+        "CN",
+        "看当日借钱买股的成交额占比，不等于未还借款余额或将来卖压。",
+        "low",
+    ),
+    "cn-300etf-pcr-volume": (
+        "沪深300基金认沽与认购期权成交量之比",
+        "CN",
+        "只看一只基金的期权成交量，无法区分买卖、开仓和平仓。",
+        "high",
+    ),
+    "hv-cn": (
+        "A股近期实际波动幅度(%)",
+        "CN",
+        "用近期每日收盘涨跌测算已经发生的波动，不能确定后面涨跌方向。",
+        "high",
+    ),
+    "vix": (
+        "标普500期权反映的未来约30天波动",
+        "US",
+        "从期权价格推算预期波动。数值高时，指数仍可能继续下跌。",
+        "high",
+    ),
+    "vxn": (
+        "纳斯达克100期权反映的预期波动",
+        "US",
+        "从期权价格推算预期波动，仅凭波动大小不能判断涨跌。",
+        "high",
+    ),
+    "vix-term-structure": (
+        "标普500近月与三个月预期波动之比",
+        "US",
+        "比值高于1表示近月预期波动较大，无法据此确认已经见底。",
+        "high",
+    ),
+    "hy-oas": (
+        "美国高收益企业债相对国债的利差(百分点)",
+        "US",
+        "扣除债券附带期权的影响后，观察高风险企业的融资压力。利差稳定时股市也可能大跌。",
+        "high",
+    ),
+    "aaii": (
+        "美国个人投资者看涨与看跌比例之差",
+        "US",
+        "按调查周记录受访者的预期，无法代表实际持有多少股票。",
+        "low",
+    ),
+    "naaim": (
+        "美国主动投资经理自报股票风险敞口(%)",
+        "US",
+        "调查值可能延后公布。不能把调查日当成可查日期，也看不出后续买卖计划。",
+        "low",
+    ),
 }
 
 
@@ -684,41 +774,23 @@ class DataPortal:
                     sdf = sdf.sort_values("date").drop_duplicates("date", keep="last").set_index("date")
                     raw_series[key] = pd.to_numeric(sdf["value"], errors="coerce").dropna()
 
-        # 4. 11年长历史 动态焦点股动量（优先本机 pit_cache，外盘挂载时自动同步至本地缓存）
-        local_focus = self.pit_cache_dir / "focus_momentum.parquet"
-        ext_root = Path(os.environ.get("LEI_EXTERNAL_RESULTS_DIR", "/Volumes/win+mac通用/LeiSignal-新实验结果"))
-        ext_focus = (
-            ext_root
-            / "focus-dynamic-zero-core-20261104"
-            / "focus-dynamic-zero-core-20261104-20261104T224812-66497831abbf"
-            / "result/observations.csv"
+        # 动态股票池与页面固定300股是两个样本。研究时只用核过的动态池。
+        from .market_observation_history import dynamic_focus, exploration_history
+
+        ext_root = Path(
+            os.environ.get("LEI_EXTERNAL_RESULTS_DIR", "/Volumes/win+mac通用/LeiSignal-新实验结果")
         )
-        if local_focus.exists():
-            try:
-                fdf = pd.read_parquet(local_focus)
-                fdf.index = pd.to_datetime(fdf.index).tz_localize(None).normalize()
-                raw_series["focus-momentum"] = pd.to_numeric(fdf["focus"], errors="coerce").dropna().sort_index()
-            except Exception:
-                pass
-        elif ext_focus.exists():
-            fdf = pd.read_csv(ext_focus)
-            if "horizon" in fdf.columns:
-                fdf = fdf[fdf["horizon"] == 20]
-            fdf["date"] = pd.to_datetime(fdf["date"]).dt.normalize()
-            fdf = fdf.sort_values("date").drop_duplicates("date", keep="last").set_index("date")
-            ser_focus = pd.to_numeric(fdf["focus"], errors="coerce").dropna()
-            raw_series["focus-momentum"] = ser_focus
-            try:
-                self.pit_cache_dir.mkdir(parents=True, exist_ok=True)
-                ser_focus.to_frame(name="focus").to_parquet(local_focus)
-            except Exception:
-                pass
+        focus = dynamic_focus(self.lab_home, ext_root, explore=split == "explore")
+        if focus is not None:
+            raw_series["focus-momentum"] = focus
 
         # 5. 观察面板 panel.v1.json 补齐其余中美指标与最新读数
         panel_path = self.repo_root / "web/public/research/market-observation-panel/panel.v1.json"
         if panel_path.exists():
             panel = json.loads(panel_path.read_text(encoding="utf-8"))
             for cid, card in panel.get("cards", {}).items():
+                if cid == "focus-momentum":
+                    continue
                 pts = card.get("series") or card.get("points") or []
                 if not isinstance(pts, list) or len(pts) < 60:
                     continue
@@ -732,6 +804,11 @@ class DataPortal:
                     raw_series[cid] = ser.combine_first(raw_series[cid]).sort_index()
                 else:
                     raw_series[cid] = ser
+
+        if split == "explore":
+            # The public page only shows a trailing interval. Never splice samples,
+            # forward-fill gaps, or let the extension change the live reader.
+            raw_series.update(exploration_history(self.lab_home))
 
         result: dict[str, IndicatorSeries] = {}
         for ind_id, ser in raw_series.items():

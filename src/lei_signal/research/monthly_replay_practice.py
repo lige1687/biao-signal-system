@@ -132,6 +132,8 @@ def _judgments(estimate, controls):
                 f"再答 {_label(again)}，{note}。只按首答计分。",
             ]
         )
+        if (again > rate) != alert:
+            lines.append("复问改变了判断。保留原来的风险疑点，不能把分歧当作安全。")
     lines.append(
         f"此前已走完三个月的 {risk['n']} 个起点中，有 {risk['events']} 个曾跌一成。"
         f"估计高于这个比例（{rate:.2%}）才记一次提醒。"
@@ -201,16 +203,45 @@ def exercise(root: Path, market: str, month: str, stage: str = "blind") -> str:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="一次只读一个月的历史练习，默认隐藏日期和答案")
+    parser = argparse.ArgumentParser(description="月初或公告历史练习，默认隐藏日期和答案")
     parser.add_argument("--market", required=True, choices=list(MARKETS))
-    parser.add_argument("--month", required=True)
+    selector = parser.add_mutually_exclusive_group(required=True)
+    selector.add_argument("--month", help="月初练习，例 2022-11")
+    selector.add_argument("--fed", help="美联储定期声明，例 2022-11-02")
+    selector.add_argument("--survey", help="当地制造业调查公布日，例 2022-11-30")
+    parser.add_argument(
+        "--horizon",
+        nargs="+",
+        type=int,
+        choices=(1, 3, 6, 12, 36),
+        help="月初练习的观察月数，支持同时比较多个期限",
+    )
+    parser.add_argument("--matches", action="store_true", help="列出按先后两种顺序去重的相似历史")
     parser.add_argument("--stage", choices=STAGES, default="blind")
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[3] / "docs" / "experiments" / "raw" / STUDY / "practice"
+    root = Path(__file__).resolve().parents[3] / "docs" / "experiments" / "raw"
     try:
-        print(exercise(root, args.market, args.month, args.stage))
+        if args.month and not args.horizon and not args.matches:
+            text = exercise(root / STUDY / "practice", args.market, args.month, args.stage)
+        else:
+            from .horizon_practice import STUDY as extended
+            from .horizon_practice import practice
+
+            topic = "month" if args.month else "fed" if args.fed else "survey"
+            text = practice(
+                root / extended / "practice",
+                args.market,
+                args.month or args.fed or args.survey,
+                args.stage,
+                horizons=tuple(args.horizon or ()),
+                topic=topic,
+                show_matches=args.matches,
+            )
     except (ValueError, KeyError, TypeError, OSError):
-        parser.error("仅支持2019年10月至2023年7月。若月份无误，请先核对本机历史练习原件。")
+        parser.error(
+            "请核对日期、期限、步骤和本机原件。月初题覆盖2019年10月至2023年7月，公告题需给出发布日。"
+        )
+    print(text)
     return 0
 
 
