@@ -1,10 +1,20 @@
 # 雷系统低频复盘｜七段对话共用进度
 
-更新于 2026 年 12 月 21 日晚，北京时间。**先问“今天需要我看什么？”或“这周中美市场和半导体，有什么机会和风险？”** 再问“昨晚周报漏了什么？”或“这轮复盘还有什么没核完？”保留七段原对话。同一批问题已在本机用 Codex 和 GPT 的读取方式对照。外部对话连接和手机通知仍须分别验收。
+更新于 2026 年 12 月 22 日凌晨，北京时间。**先问“今天需要我看什么？”或“这周中美市场和半导体，有什么机会和风险？”** 再问“昨晚周报漏了什么？”或“这轮复盘还有什么没核完？”保留七段原对话。同一批问题已在本机用 Codex 和 GPT 的读取方式对照。外部对话连接和手机通知仍须分别验收。
 
 12 月 20 日晚上 8 时 02 分，已在 Dots 私人会话看到周报全文。[送达与内容核对记录](../public-events/verified-delivery.v1.json)标明核过哪一期、使用了哪些资料。电脑休眠期间未按时交接，稍后补采不等于原周报已读。平时按需问，尚未开通每天主动送达。
 
 [科创50首日已事后复核](../../experiments/weekly-star50-first-close-2026-12-21.md)。[纳斯达克100已核到换股前收盘](nasdaq-december-2026.md)，新名单首日收盘最早在北京时间 12 月 22 日早上 5 时。下文旧日期记录保留当时知道的范围。
+
+## 纳指100定投的单张静态图｜2026 年 12 月 22 日凌晨
+
+**仍从 Codex 问“纳斯达克最近能定投吗”，也能追问“用一张图讲清股债差离上下轨多远，结合新闻和以前类似的时候”。** [问答说明](../../../.agents/skills/lei-system-chat/references/decision-review.md)区分只查估值、定投、额外买入。系统按问题取数，主控核验原文并选择相关资料，默认直接给静态图。标普、国内宽基和行业不套纳指的估值。桌面看板、另一窗口的择时研究、提醒和账户没有变动。
+
+- **这一次仅凭靠近上轨，不足以临时多投。** 北京时间 00 时 16 分核对的是美股 12 月 18 日完整收盘。12 月 21 日换股生效后的完整收盘还没有。按[蛋卷估值公开存档](https://github.com/caibingcheng/djeva/tree/223902bff6ed7f07a2c918cd09262ac1a559fafd/csv)和[美国财政部十年期普通国债](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026)，过去一年盈利折合 3.99%，比国债 4.98% 少 0.99 个百分点。此前三年 669 个可比日，均值 −1.42，上轨 −0.86，下轨 −1.97，单位均为百分点。距上轨 0.13 个百分点，距下轨 0.98 个百分点。仅将同日市盈率从 [25.07 倍](https://www.gjdrb.com/tool/guzhi/NDX)换成 [26.45 倍](https://www.gurufocus.com/economic_indicators/6778/nasdaq-100-pe-ratio)，利差就变了 0.21 个百分点。第二家没有参与历史计算。估值是第三方估算，未逐股复原。
+- **宏观和历史。** [实际利率](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_real_yield_curve&field_tdr_date_value=2026)在三年和十年里都高，[低评级企业多付的利息](https://fred.stlouisfed.org/series/BAMLH0A0HYM2)拉长到十年接近中位。2023 年 12 月 22 日以前的信用数据为本机旧存档。按估值记录生成时最近的美股收盘配国债，采用桌面美股轨道算法。排除最近一年，按当天利差选最接近且相隔至少 183 天的两例。候选日实际利率最高 2.49%，低于本次 2.84%。[2023 年 12 月 20 日当时的政策](https://www.federalreserve.gov/newsevents/pressreleases/monetary20231213a.htm)和[后来英伟达的季报](https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2024/)分开。同样分开[2025 年 5 月 7 日的政策](https://www.federalreserve.gov/newsevents/pressreleases/monetary20250507a.htm)和[后来中美的联合声明](https://www.whitehouse.gov/briefings-statements/2025/05/joint-statement-on-u-s-china-economic-and-trade-meeting-in-geneva/)。同期事件不证明因果，两例不代表胜率。
+- **实际核对。** 已从日常提问、原话追问、限定本机与排除估值几种路径读回。两轮独立阅读都将已开始的计划与第一笔分开。主控核过[指数盈利](https://www.nasdaq.com/economic-institute/the-print/third-quarter-earnings-defies-index-concentration-story)、[政策利率](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm)、[换股公告](https://www.nasdaq.com/press-release/nasdaq-announces-annual-reconstitution-nasdaq-100-indexr-2026-12-12)及[美光季报](https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx)。图只列选摘。与[纳指100收盘原表](https://fred.stlouisfed.org/data/NASDAQ100)逐日对照，最高点当日系统与原表相差 0.22 点，日期、最终收盘和显示的距高点跌幅一致。历史价格用原表，未改写行情库。剔除隐含盈利变化超过 5% 的九次跳变或直接按存档标签日作误差核对，上轨变化均不足 0.002 个百分点。仅用于发现日期和数值问题，未新增交易条件或收益检验。
+
+两次案例都保留了涨幅和途中从收盘高点跌下来的最大幅度。2023 年 12 月 20 日后 63 个交易日涨 10.78%，期间从 12 月 27 日到次年 1 月 4 日回落 3.70%。2025 年 5 月 7 日后 63 个交易日涨 17.72%，期间从 7 月 28 日到 8 月 1 日回落 2.54%。按[纳斯达克100日收盘原表](https://fred.stlouisfed.org/data/NASDAQ100)核对。两次结果未给两方作当前判断的依据。单问估值时，即使上一问讨论了定投，也不据此建议交易。
 
 ## 买前判断已接回本机 Codex｜2026 年 12 月 21 日
 

@@ -10,7 +10,8 @@ from .public_market_picture import _PICTURE, _clean, available
 GUIDE = (
     "先分清本来要投的钱、额外加买和已有持仓。逐项核对标的、最晚收盘、资料日期和缺项。"
     "用同一批公开材料分别取主判断和独立反例，核实后只列影响选择的理由、代价和改判条件。"
-    "需要图时只选能解释本次选择的一条原曲线。未核齐不宣称已复核、可以买到或已出现买点。"
+    "要图时优先给一张静态图。纳指的股债差须用本指数估值，说明上下轨距离、历史差异和已核新闻。"
+    "未核齐不宣称已复核、可以买到或已出现买点。"
 )
 
 
@@ -71,6 +72,7 @@ ASSETS = {
     ),
 }
 ACTIONS = {
+    "context": "解释纳斯达克100的估值和宏观环境，仅作观察，不推断买卖计划",
     "plan": "定投新钱，区分开始、继续和加大金额",
     "first": "新钱是否投第一笔",
     "add": "原计划之外是否加买",
@@ -106,7 +108,15 @@ _TERMS = (
     r"限额|额度|限购|费率|手续费|起购|起投|直销|代销|渠道|平台|天天基金|支付宝|好买|"
     r"怎么买|哪里买|能买多少"
 )
-_CHART = _PICTURE + r"|一张图|合成.{0,4}图|一图|单图"
+_CHART = _PICTURE + r"|一张图|合成.{0,4}图|一图|单图|静态图|一[个幅]图|图(?:讲清|说明|解释)"
+_RISK_PREMIUM = r"(?:股权|股票|股市|权益)?风险溢价|(?<![a-z])erp(?![a-z])"
+_GAP = r"股债(?:收益差|利差|差|性价比)|盈利收益率"
+_CONTEXT = _GAP + r"|(?:估值|市盈率).{0,8}(?:宏观|新闻|历史|位置|上下轨)"
+_ONLY_CONTEXT = (
+    r"(?:只看|只问|仅看|只想看|只查).{0,10}(?:股债|估值|市盈率|上下轨)|"
+    r"(?:不要|不用|别|不谈|不问|无需|不需要)(?:给我?|讨论|提|说)?(?:买卖|操作|定投|交易|建议)"
+)
+_SIMILAR = r"相似|类似|接近的(?:时候|时期|情况)|相近|可比时期"
 _OPINION = r"判断|依据|反例|反方|反对|建议|怎么看|怎么做|改主意|改判|反驳|理由|正反|证据"
 _CHOICE = (
     r"适合|值得|想|能否|能不|能[买投加开定抄继续]|可[以否]|可不可以|该|要不要|还要|要[加买投停卖]|"
@@ -117,7 +127,7 @@ _CHOICE = (
 
 def _subject(t):
     hits = {key for key, pattern in _MATCH.items() if re.search(pattern, t)}
-    if re.search("纳指|纳斯达克|nasdaq", t) and re.search("定投|月投|场外", t):
+    if re.search("纳指|纳斯达克|nasdaq", t) and re.search("定投|月投|场外|" + _CONTEXT, t):
         hits.add("ndx")
     if "半导体" in t or "芯片" in t:
         if re.search("美国|美股|美半导体|美市", t):
@@ -166,11 +176,43 @@ def _action(t):
     return None
 
 
+def _normal(text):
+    # Keep fund premiums excluded. Only remove the explicit name of the equity measure.
+    t = re.sub(_RISK_PREMIUM, "股债利差", _clean(text)).replace("盈利收益率", "股债利差")
+    t = re.sub(r"((?:美国国债|美债|国债)(?:的)?(?:实际|名义)?)收益率", r"\1利率", t)
+    if re.search(_SIMILAR, t) and re.search(_GAP + "|现在|目前|最近|当前", t):
+        t = re.sub(r"当时(?=有|发生|后来|是|的|怎么|为什|怎样|如何)", "那些日子", t)
+    return t
+
+
+def wants_valuation(question, match):
+    # For an identified decision the same-asset comparison is useful even without the acronym.
+    return match["key"] == "ndx" and not re.search(
+        r"(?:不要|不用|不需要|别|不|无需|跳过|排除)(?:看|带|列|查|参考|分析|估算|提)?"
+        r"(?:任何|这个|相关|纳指的?)?(?:股债|估值|市盈率|风险溢价)",
+        _normal(question),
+    )
+
+
 def identify(question, previous=None):
     if not isinstance(question, str) or not 1 <= len(question.strip()) <= 600:
         return None
-    clean = _clean(question)
-    old = _clean(previous) if isinstance(previous, str) and len(previous) <= 600 else ""
+    clean = _normal(question)
+    old = _normal(previous) if isinstance(previous, str) and len(previous) <= 600 else ""
+    picture = re.sub(r"(?:不(?:需要|用|要)|别)(?:给我?|画|做)?交互(?:式)?图", "", clean)
+    chart = bool(
+        re.search(_CHART, picture)
+        and not re.search(r"不.{0,2}(?:画|用|看|要|附).{0,3}图|纯文字|别画", picture)
+    )
+    # Price bands are a different question. Bare rails only inherit an explicit valuation.
+    context = bool(
+        re.search(_CONTEXT, clean)
+        or (
+            re.search("上轨|下轨", clean)
+            and re.search(_CONTEXT, old)
+            and not re.search("布林|价格|行情|均线|股价|boll", clean)
+        )
+    )
     if re.search(_EXCLUDE, clean) or (
         re.search("场内|etf", clean)
         and re.search(_TERMS, clean)
@@ -200,12 +242,23 @@ def identify(question, previous=None):
                 "指数|基金|半导体|芯片|美股|国内|a股|中美|行业|纳|标普|沪深|科创|股票|港股|银行|[a-z]{2,}|[0-9]",
                 clean,
             )
-            or not (action or re.search(_OPINION + "|" + _CHART, clean))
+            or not (context or action or re.search(_OPINION + "|" + _CHART, clean))
         ):
             return None
         key = _subject(old)
         follow = True
         action = action or _action(old)
+    if key == "ndx" and context and re.search(_ONLY_CONTEXT, clean):
+        action = "context"
+    elif key == "ndx" and context and not action and not re.search(_TERMS, clean):
+        carry = (
+            old
+            and not re.search(_EXCLUDE, old)
+            and _subject(old) == key
+            and chart
+            and not re.search("只看|只问|仅看|只想|不谈|不问|不要建议", clean)
+        )
+        action = (_action(old) if carry else None) or "context"
     if not key or not action:
         return None
     terms = bool(re.search(_TERMS, clean))
@@ -216,7 +269,13 @@ def identify(question, previous=None):
             clean,
         )
     )
-    if not (re.search(_OPINION + "|" + _CHOICE, clean) or "抄底" in clean or follow or also_terms):
+    if not (
+        re.search(_OPINION + "|" + _CHOICE, clean)
+        or "抄底" in clean
+        or follow
+        or also_terms
+        or (key == "ndx" and context)
+    ):
         return None
     # A pure fund quote stays with the fund reader, even if it mentions monthly investing.
     if terms and (
@@ -239,10 +298,7 @@ def identify(question, previous=None):
         "key": key,
         "action": action,
         "funds": terms,
-        "chart": bool(
-            re.search(_CHART, clean)
-            and not re.search(r"不.{0,2}(?:画|用|看|要|附).{0,3}图|纯文字|别画", clean)
-        ),
+        "chart": chart,
         "off_exchange": bool(terms or re.search("场外|联接", text)),
         "counter_only": bool(re.search("只(?:要|看|说|讲)(?:反例|反面|反方|反对)", clean)),
         "assumed": (key == "ndx" and not re.search(_MATCH["ndx"], text))

@@ -203,6 +203,91 @@ def _research():
     }
 
 
+def valuation(data, cache, now, *, live, alternate=None):
+    """One matched Nasdaq series. A missing vintage must never fall back to S&P earnings."""
+    from datetime import date
+
+    from lei_signal.market_context import ndx_context as ndx
+    from lei_signal.market_context import ndx_sources as provider
+
+    end = date.fromisoformat(data["expected_close"])
+    try:
+        raw = ndx.read(cache, now, end, data["curves"]["price"], live=live)
+    except provider._FAILED + (ImportError,):
+        data["gaps"].append(
+            "纳斯达克100同日市盈率、国债或三年历史未核齐。缺股债差和上下轨，不借用标普数据。"
+        )
+        return
+    p = raw["current"]
+    urls = [
+        f"https://github.com/{provider.REPO}/tree/{raw['proof']['revision']}/csv",
+        provider.CMT,
+        provider.NOMINAL + str(end.year),
+    ]
+    note = ndx.summary(p)
+    other = {}
+    if alternate is not None:
+        src.check(
+            isinstance(alternate, dict)
+            and set(alternate) == {"day", "url", "pe", "checked_original"}
+            and alternate["day"] == str(end)
+            and alternate["checked_original"] is True
+            and type(alternate["pe"]) in (int, float)
+            and 0 < alternate["pe"] < 1000
+            and alternate["url"]
+            == "https://www.gurufocus.com/economic_indicators/6778/nasdaq-100-pe-ratio"
+        )
+        changed = 100 / alternate["pe"] - p["nominal"]
+        other = {"alternate": {"pe": alternate["pe"], "source": "GuruFocus", "gap": changed}}
+        urls.append(alternate["url"])
+        note += (
+            f"仅换用另一家当日市盈率{alternate['pe']:.2f}倍，"
+            f"差为{changed:+.2f}个百分点，不共用轨道。"
+        )
+    data["facts"]["erp"] = observation(
+        "erp",
+        "纳指100盈利与十年期美债之差",
+        str(end),
+        note,
+        "蛋卷估值公开存档、联储与美国财政部",
+        urls,
+        **{k: v for k, v in p.items() if k != "as_of"},
+        **other,
+        precision=2,
+        unit="个百分点",
+        limit="第三方滚动市盈率估算。按记录生成时最近美股收盘匹配名义利率。"
+        "轨道用此前三年均值上下各两倍标准差。只能说明相对位置，不能推算未来收益或买点。",
+    )
+    data["curves"]["erp"] = raw.pop("curve")
+    data["valuation"] = raw
+    for key in ("real_rate", "credit"):
+        if key in data["facts"]:
+            macro = data["facts"][key]
+            decade = macro["windows"]["10"]
+            macro["summary"] += (
+                f"拉长到十年，{decade['at_or_below_pct']:.2f}%不高于本次，"
+                f"中位数{decade['median']:.2f}{macro['unit']}。"
+            )
+    if raw["examples"]:
+        comp = raw["comparison"]
+        count = "两例" if len(raw["examples"]) == 2 else "唯一完整的一例"
+        data["facts"]["history"] = observation(
+            "history",
+            "仅股债差接近的往事",
+            str(end),
+            f"{comp['first']}至{comp['last']}有{comp['n']}个资料齐的可比日，"
+            f"实际利率最高为{comp['high']:.2f}%。排除最近一年，只按股债差从近到远选两天，"
+            f"彼此至少相隔一百八十三天。{count}仅作说明。",
+            "纳斯达克、联储、雷系统与估值存档",
+            [provider.PRICES, *urls[:3]],
+            use="illustration",
+            examples=raw["examples"],
+            limit=f"{count}不能估计胜率或归因，均未计分红、汇率和费用。更早的信用资料来自本机旧存档。",
+        )
+    if len(raw["examples"]) != 2:
+        data["gaps"].append("早期行情或同时期利率未核齐，缺少完整的历史对照。")
+
+
 def read_public(scope, cache, now):
     """Independent failure boundaries. News headlines are leads, not corroboration."""
     from lei_signal.market_context.review_backdrop import read_backdrop

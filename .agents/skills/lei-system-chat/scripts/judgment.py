@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "src"))
 
 from lei_signal.copilot.assistant_inputs import read_question_object  # noqa: E402
-from lei_signal.copilot.decision_packet import digest, prepare, require  # noqa: E402
+from lei_signal.copilot.decision_packet import digest, prepare, require, verify  # noqa: E402
 from lei_signal.copilot.decision_review import MODELS, assignment, compose  # noqa: E402
 
 
@@ -40,10 +40,14 @@ def execute(mode, request):
     return compose(request)
 
 
-def render(display):
-    require(display and display.get("chart"), "本题没有选用可解释操作的原曲线，保留文字即可。")
+def render(display, *, still=False):
+    require(
+        display and (still or display.get("chart")),
+        "本题没有选用可解释操作的原曲线，保留文字即可。",
+    )
+    script = "render-ndx-figure.mjs" if still else "render-decision.mjs"
     process = subprocess.run(
-        ["node", str(ROOT / "web/scripts/render-decision.mjs")],
+        ["node", str(ROOT / "web/scripts" / script)],
         cwd=ROOT / "web",
         input=json.dumps(display, ensure_ascii=False, allow_nan=False),
         text=True,
@@ -60,13 +64,30 @@ def render(display):
 
 def main():
     parser = argparse.ArgumentParser(description="核对一笔操作的公开证据，按需输出单图。")
-    parser.add_argument("mode", choices=("prepare", "lead", "counter", "bind", "compose", "html"))
+    parser.add_argument(
+        "mode", choices=("prepare", "lead", "counter", "bind", "compose", "html", "png")
+    )
     mode = parser.parse_args().mode
     try:
         limit = 32_768 if mode == "prepare" else 524_288
         raw = sys.stdin.buffer.read(limit + 1)
         require(len(raw) <= limit, "本次输入过长，请只保留单一公开问题。")
-        result = execute(mode, read_question_object(raw))
+        request = read_question_object(raw)
+        illustration = request.pop("illustration", None) if mode == "png" else None
+        result = execute(mode, request)
+        if mode == "png":
+            from lei_signal.copilot.decision_figure import photograph, public_figure
+
+            still = illustration is not None
+            figure = (
+                public_figure(result, request["packet"], illustration)
+                if still
+                else result.get("display")
+            )
+            shot = photograph(render(figure, still=still), still=still)
+            verify(request["packet"])
+            sys.stdout.buffer.write(shot)
+            return 0
         if mode == "html":
             print(render(result.get("display")))
         else:
@@ -89,7 +110,7 @@ def main():
         )
         print(
             json.dumps({"status": "blocked", "reason": reason}, ensure_ascii=False),
-            file=sys.stderr if mode == "html" else sys.stdout,
+            file=sys.stderr if mode in ("html", "png") else sys.stdout,
         )
         return 1
     return 0

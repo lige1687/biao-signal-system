@@ -26,6 +26,9 @@ _OFFICIAL = {
         "www.sec.gov",
         "fred.stlouisfed.org",
         "www.federalreserve.gov",
+        "investors.micron.com",
+        "nvidianews.nvidia.com",
+        "www.whitehouse.gov",
         "www.bls.gov",
         "www.bea.gov",
         "home.treasury.gov",
@@ -63,7 +66,8 @@ def _supplements(items, scope, now):
     """Controller-only. Domain and dates can be checked here, the truth of a quote cannot."""
     from .decision_inputs import observation
 
-    require(isinstance(items, list) and len(items) <= 6, "补充原件一次最多六条。")
+    maximum = 8 if scope["key"] == "ndx" else 6
+    require(isinstance(items, list) and len(items) <= maximum, "本次补充原件过多。")
     market = scope["market"]
     today = now.astimezone(NY if market == "us" else CN).date()
     extra, seen = {}, set()
@@ -111,6 +115,20 @@ def _supplements(items, scope, now):
         require(
             url.scheme == "https"
             and url.netloc in _OFFICIAL[market]
+            and (
+                url.netloc != "investors.micron.com"
+                or (
+                    scope["key"] in {"ndx", "sox", "spx"}
+                    and url.path.startswith("/news/press-release/")
+                )
+            )
+            and (
+                url.netloc != "nvidianews.nvidia.com"
+                or (scope["key"] in {"ndx", "sox", "spx"} and url.path.startswith("/news/"))
+            )
+            and (
+                url.netloc != "www.whitehouse.gov" or url.path.startswith("/briefings-statements/")
+            )
             and url.path.startswith("/")
             and not url.query
             and not url.fragment
@@ -189,8 +207,8 @@ def current_sales(sales, *, now=None):
 EXPIRED_SALES = "渠道限额或费率已过期或时间未核清，请单独刷新这组销售条件。"
 
 
-def _freeze(request, match, *, originals=None, now=None, cache=None, reader=None):
-    from .decision_inputs import read_public
+def _freeze(request, match, *, originals=None, alternate=None, now=None, cache=None, reader=None):
+    from .decision_inputs import read_public, valuation
 
     require("known_at" not in request, "指定历史时点不能套用当前资料。")
     require(
@@ -215,17 +233,42 @@ def _freeze(request, match, *, originals=None, now=None, cache=None, reader=None
     data = read_public(
         {**scope, "live": live}, cache or Path.home() / ".lei_signal_lab/cache", clock
     )
+    need_gap = questions.wants_valuation(request["question"], match)
+    require(need_gap or alternate is None, "该对照只用于本题的纳指估值。")
+    if need_gap:
+        valuation(
+            data,
+            cache or Path.home() / ".lei_signal_lab/cache",
+            clock,
+            live=live,
+            alternate=alternate,
+        )
     if now is None:
         clock = datetime.now(UTC)
         zone = NY if scope["market"] == "us" else CN
         if str(last_completed(clock, zone.key)) != data["expected_close"]:
-            data["facts"].pop("price", None)
-            data["curves"].pop("price", None)
+            for key in ("price", "erp", "history"):
+                data["facts"].pop(key, None)
+                data["curves"].pop(key, None)
+            data.pop("valuation", None)
             data["gaps"].append("取数中恰逢收盘，请按新的收盘日重新核对。")
             data["expected_close"] = str(last_completed(clock, zone.key))
     if sales and not current_sales(sales, now=clock):
         sales = []
         issues.append(EXPIRED_SALES)
+    if need_gap:
+        # Historical releases can explain an example. They cannot support today's opinion.
+        local_day = clock.astimezone(NY).date()
+        for row in extra.values():
+            age = local_day - date.fromisoformat(row["published"])
+            if age.days > 45:
+                row["use"] = "historical"
+        require(
+            sum(row["use"] == "original" for row in extra.values()) <= 6,
+            "额外两条仅用于核对往事，当前原件最多六条。",
+        )
+    else:
+        require(len(extra) <= 6, "当前原件最多六条。")
     data["facts"].update(extra)
     gaps = data["gaps"]
     gaps.extend(issues)
@@ -233,7 +276,11 @@ def _freeze(request, match, *, originals=None, now=None, cache=None, reader=None
         gaps.append("缺本次渠道和份额报价，不能判断买哪只或能扣多少。")
     if scope["off_exchange"]:
         gaps.append("指数走势和渠道条件分开，未核个人剩余额度、实际扣款、汇率或跟踪差异。")
-    if not scope["industry"]:
+    if "erp" in data["facts"]:
+        gaps.append(
+            "第三方估值未逐股复算，换股和最新盈利也会影响比较。不能把相对位置当成低估结论。"
+        )
+    elif not scope["industry"]:
         gaps.append("当前未核齐同日估值、最新盈利与成分变化，不能据此说便宜。")
     gaps.append("已有公开资料仅用于解释操作，不据此宣称出现买点或确认见底。")
     packet = {
@@ -297,6 +344,23 @@ def verify(snapshot, *, now=None):
         "缺最近完整收盘，只能列出已核资料。",
     )
     require(all(k == row["id"] for k, row in facts.items()), "证据和出处未对应。")
+    if "erp" in facts or "valuation" in snapshot:
+        from lei_signal.market_context.ndx_context import position, summary
+
+        series, erp = snapshot["valuation"], facts["erp"]
+        rows = series["rows"]
+        p = position(rows)
+        curve = snapshot["curves"]["erp"]
+        require(
+            scope["key"] == "ndx"
+            and erp["as_of"] == snapshot["expected_close"]
+            and p == series["current"]
+            and all(erp[k] == v for k, v in p.items())
+            and erp["summary"].startswith(summary(p))
+            and curve == [[d, 100 / pe - rate] for d, pe, rate in rows[-len(curve) :]]
+            and series["examples"] == facts.get("history", {}).get("examples", []),
+            "估值、国债、历史或轨道与这一批纳指资料不符。",
+        )
     for k, points in snapshot["curves"].items():
         row = facts[k]
         require(
@@ -318,16 +382,22 @@ def prepare(request, *, cache=None, now=None, reader=None):
     require(
         isinstance(request, dict)
         and "question" in request
-        and not request.keys() - {"question", "previous_question", "originals"},
+        and not request.keys() - {"question", "previous_question", "originals", "alternate_pe"},
         "只接收现时公共问题、可选上一句及已核原件。",
     )
-    q = {k: v for k, v in request.items() if k != "originals"}
+    q = {k: v for k, v in request.items() if k not in ("originals", "alternate_pe")}
     guide = discover(q)
     match = guide.get("public_decision")
     require(match, "请明确单一市场和所问操作。询价、回测、持仓与复盘请用原入口。")
     require(match["key"] != "semi_unspecified", "半导体请先指明国内还是美国，不能混用两地行情。")
     return _freeze(
-        q, match, originals=request.get("originals"), cache=cache, now=now, reader=reader
+        q,
+        match,
+        originals=request.get("originals"),
+        alternate=request.get("alternate_pe"),
+        cache=cache,
+        now=now,
+        reader=reader,
     )
 
 
