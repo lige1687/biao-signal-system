@@ -132,6 +132,7 @@ def _examples(rows, real, credit, prices, verified_from):
                     "start_close": float(series.iloc[0]),
                     "end_close": float(series.iloc[-1]),
                     "max_drawdown": result["max_drawdown_pct"],
+                    "closes": [[str(k.date()), float(v)] for k, v in series.items()],
                     "credit_archived": dt < verified_from,
                 }
             )
@@ -196,12 +197,15 @@ def read(cache, now, end, points, *, live=False, payload=None):
         proof["closes"] = hashlib.sha256(payload["prices"].encode()).hexdigest()
     except src._FAILED + (ImportError,):
         proof["examples_missing"] = True  # Keep the spread if only older prices are unavailable.
+    # Keep paths out of the compact question, reviewer prompts and historical comparison.
+    paths = {row["day"]: row.pop("closes") for row in examples}
     return dict(
         current=latest,
         rows=rows,
         curve=curve,
         examples=examples,
         comparison=comparison,
+        paths=paths,
         proof=proof,
     )
 

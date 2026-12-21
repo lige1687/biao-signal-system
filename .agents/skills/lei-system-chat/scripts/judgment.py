@@ -46,6 +46,9 @@ def render(display, *, still=False):
         "本题没有选用可解释操作的原曲线，保留文字即可。",
     )
     script = "render-ndx-figure.mjs" if still else "render-decision.mjs"
+    if not still and "assessment" in display:
+        # The single-curve exporter has a narrower public schema, with no cross-market labels.
+        display = {k: value for k, value in display.items() if k != "assessment"}
     process = subprocess.run(
         ["node", str(ROOT / "web/scripts" / script)],
         cwd=ROOT / "web",

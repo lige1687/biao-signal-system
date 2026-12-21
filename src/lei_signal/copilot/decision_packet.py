@@ -236,6 +236,9 @@ def _freeze(request, match, *, originals=None, alternate=None, now=None, cache=N
     need_gap = questions.wants_valuation(request["question"], match)
     require(need_gap or alternate is None, "该对照只用于本题的纳指估值。")
     if need_gap:
+        from .decision_environment import add_context
+
+        add_context(data, cache or Path.home() / ".lei_signal_lab/cache", clock)
         valuation(
             data,
             cache or Path.home() / ".lei_signal_lab/cache",
@@ -247,7 +250,7 @@ def _freeze(request, match, *, originals=None, alternate=None, now=None, cache=N
         clock = datetime.now(UTC)
         zone = NY if scope["market"] == "us" else CN
         if str(last_completed(clock, zone.key)) != data["expected_close"]:
-            for key in ("price", "erp", "history"):
+            for key in ("price", "erp", "history", "fear", "breadth"):
                 data["facts"].pop(key, None)
                 data["curves"].pop(key, None)
             data.pop("valuation", None)
@@ -344,6 +347,11 @@ def verify(snapshot, *, now=None):
         "缺最近完整收盘，只能列出已核资料。",
     )
     require(all(k == row["id"] for k, row in facts.items()), "证据和出处未对应。")
+    if {"fear", "breadth"} & facts.keys():
+        from .decision_environment import validate_window
+
+        require(scope["key"] == "ndx", "美股环境资料未对应本次提问。")
+        validate_window(facts, snapshot["curves"]["price"])
     if "erp" in facts or "valuation" in snapshot:
         from lei_signal.market_context.ndx_context import position, summary
 

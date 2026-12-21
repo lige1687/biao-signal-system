@@ -9,8 +9,14 @@ from .decision_packet import NY, require
 from .decision_review import _VALUATION, _plain
 
 
+def _environment(facts, view):
+    return ({"fear", "breadth"} & facts.keys()).union(view.get("assessment", {}).get("refs", ()))
+
+
 def figure_plan(packet, view):
     """Suggest a first arrangement only. Dates don't prove relevance or controller approval."""
+    from .decision_environment import JOINT
+
     facts = packet["facts"]
     core = {"price", "erp", "credit", "real_rate"}
     if not core <= packet["curves"].keys() or any(
@@ -31,11 +37,31 @@ def figure_plan(packet, view):
         if len(during) == 1:
             later[day] = during[0]
     news = sorted(news, key=lambda k: facts[k]["published"])[-4:]
-    refs = core.union(view["evidence"], news, events.values(), later.values())
+    refs = core.union(
+        view["evidence"], news, events.values(), later.values(), _environment(facts, view)
+    )
+    joint = {}
+    if (
+        not view.get("assessment")
+        and facts.keys() >= JOINT
+        and all(facts[k]["as_of"] == packet["expected_close"] for k in JOINT)
+    ):
+        joint = {
+            "review_assessment": {
+                "case": packet["digest"],
+                "risk": "",
+                "stress": "",
+                "together": "",
+                "watch": "",
+                "checked_refs": [],
+            },
+            "assessment_to_check": sorted(JOINT),
+        }
     if examples:
         refs.add("history")
     return {
         "ready": True,
+        **joint,
         "to_check": sorted(refs),
         "illustration": {
             "checked_refs": [],
@@ -44,7 +70,11 @@ def figure_plan(packet, view):
             "later": later,
             "notes": {},
         },
-        "note": "按时间排列的草稿，逐条核实相关性和出处后再用。原件未齐就标明缺项。",
+        "note": (
+            "先说哪种风险有多大，区分估值压力和大范围融资困难。"
+            "核清六项及引用的原件，说明几项合起来对本题的意义和复查条件。"
+            "有草稿时填入主控复核的风险说明。未核齐不下综合判断。"
+        ),
     }
 
 
@@ -83,7 +113,8 @@ def public_figure(result, packet, notes):
     )
     examples = packet["valuation"]["examples"]
     checked = notes["checked_refs"]
-    needed = keys.union(news, events.values(), later.values(), view["evidence"])
+    background = _environment(facts, view)
+    needed = keys.union(news, events.values(), later.values(), view["evidence"], background)
     if examples:
         needed.add("history")
     require(
@@ -109,7 +140,8 @@ def public_figure(result, packet, notes):
             "近期变化与原始曲线未对应。",
         )
     remarks = notes["notes"]
-    allowed = {"price", "erp", "real_rate", "credit", *news}
+    ancillary = background & {"breadth", "fear"}
+    allowed = {"price", "erp", "real_rate", "credit", *ancillary, *news}
     if examples:
         allowed.add("history")
     require(
@@ -142,6 +174,12 @@ def public_figure(result, packet, notes):
     history = []
     for row in examples:
         example = dict(row)
+        path = packet["valuation"].get("paths", {}).get(row["day"])
+        if path is not None:
+            from .decision_environment import verify_path
+
+            verify_path(path, row)
+            example["path"] = path
         if row["day"] in events:
             article = facts[events[row["day"]]]
             require(
@@ -160,6 +198,11 @@ def public_figure(result, packet, notes):
             )
             example.update(later=entry["published"], update=entry["summary"])
         history.append(example)
+    from .decision_environment import CUTS, band, validate_window
+
+    validate_window(facts, packet["curves"]["price"])
+    selected = keys | ancillary
+    bands = {k: band(k, facts[k]["value"]) for k in CUTS if k in selected and "value" in facts[k]}
     # Only public display fields leave Python. No hidden receipts, channel data or raw snapshots.
     return {
         "day": end,
@@ -173,13 +216,15 @@ def public_figure(result, packet, notes):
         "other": view["readings"]["counter"]["reason"],
         "cost": view["alternative"],
         "purpose": scope["action"],
+        "bands": bands,
+        "assessment": {k: v for k, v in view.get("assessment", {}).items() if k != "refs"},
         "facts": {
             k: {
                 field: value
                 for field, value in facts[k].items()
                 if field not in ("urls", "limit", "summary", "source")
             }
-            for k in sorted(keys)
+            for k in sorted(selected)
         },
         "curves": {k: packet["curves"][k] for k in sorted(keys)},
         "observations": packet["valuation"]["rows"],

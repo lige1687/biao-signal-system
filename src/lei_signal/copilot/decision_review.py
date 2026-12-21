@@ -77,6 +77,15 @@ def assignment(packet, role, *, now=None):
             for row in facts
         ]
     explain = scope["action"] == "context"
+    joint = (
+        [
+            "把利率、企业借钱的成本、波动和参与面合起来看，区分股价再跌的风险与广泛融资困难。"
+            "不要把美股大盘样本写成纳指公司，也不要用一个读数断言有没有危机。"
+            "只给影响判断的通俗解释，选最关键的两条依据。"
+        ]
+        if {"fear", "breadth"} <= packet["facts"].keys()
+        else []
+    )
     return {
         "task": (
             "仅解释这个指数目前的环境和局限，不假定用户有买卖计划。"
@@ -98,6 +107,7 @@ def assignment(packet, role, *, now=None):
         "chart_options": list(packet["curves"]) if scope["chart"] else [],
         "public_facts": facts,
         "limits": [
+            *joint,
             "只引用能解释历史位置和市场环境的曲线。"
             if explain
             else "如有图可选，只在原曲线能解释操作时引用对应资料。无需凑图。",
@@ -151,6 +161,7 @@ def _plain(text, scope):
         require(
             not re.search(
                 r"定投|停投|加仓|减仓|建仓|补仓|入场|抄底|买入|卖出|持有|清仓|加码|多投|"
+                r"加买|多买|少买|扣款|停扣|减持|增持|追加投入|分批投|"
                 r"(?:现在|可以|应该|建议|不宜|暂不|不必|适合|开始|继续|分批|加倍)[买卖投]",
                 text,
             ),
@@ -253,6 +264,54 @@ def _check_language(display, picked):
     return None
 
 
+def _assessment(packet, reading, selected):
+    """A signed-off interpretation, never a formula that infers crisis from a threshold."""
+    from .decision_environment import JOINT
+
+    if reading is None:
+        return None
+    scope, facts = packet["scope"], packet["facts"]
+    require(
+        scope["key"] == "ndx"
+        and not scope["counter_only"]
+        and selected
+        and isinstance(reading, dict)
+        and set(reading) == {"case", "risk", "stress", "together", "watch", "checked_refs"}
+        and reading["case"] == packet["digest"],
+        "风险解释须对应同一份已完成复核的纳指资料。",
+    )
+    refs = reading["checked_refs"]
+    require(
+        isinstance(refs, list)
+        and all(isinstance(k, str) for k in refs)
+        and len(set(refs)) == len(refs)
+        and JOINT <= set(refs) <= facts.keys()
+        and all(
+            facts[k]["as_of"] == packet["expected_close"]
+            and facts[k]["use"] in {"price", "context"}
+            for k in JOINT
+        )
+        and all(facts[k]["use"] == "original" for k in set(refs) - JOINT),
+        "先核对同一收盘日的指数、股债差、利率、信用、波动、参与面和引用的原件。",
+    )
+    joint = {}
+    for k, n in (("risk", 15), ("stress", 16), ("together", 56), ("watch", 46)):
+        text = _plain(reading[k], scope)
+        require(
+            len(text) <= n
+            and not _VALUATION.search(text)
+            and not re.search(
+                r"危机已排除|不会有危机|绝对安全|肯定安全|毫无风险|必然|确定性|"
+                r"加满|满仓|一定涨|一定跌|安全买点|出现买点|风险分数|风险评分|"
+                r"排除危机|绝无危机|肯定没有危机|一定没有危机|没有任何风险|确保赚钱",
+                text,
+            ),
+            "只写本题的具体风险、相反迹象和复查条件，不作保证或打分。",
+        )
+        joint[k] = text
+    return {**joint, "refs": refs}
+
+
 def compose(request, *, now=None):
     """Only surface selected, controller-checked evidence. Missing work never looks completed."""
     require(
@@ -279,7 +338,7 @@ def compose(request, *, now=None):
     review = request["review"]
     require(
         isinstance(review, dict)
-        and set(review) - {"wording"}
+        and set(review) - {"wording", "assessment"}
         == {
             "select",
             "why",
@@ -354,6 +413,8 @@ def compose(request, *, now=None):
     }
     if issue := _check_language(display, picked):
         return _unreviewed(issue)
+    if review.get("assessment") is not None:
+        display["assessment"] = _assessment(packet, review["assessment"], picked)
     sales = current_sales(packet["sales"], now=now)
     gaps = list(packet["gaps"])
     if packet["sales"] and not sales:
@@ -381,6 +442,7 @@ def compose(request, *, now=None):
             if len(roles) == 2
             else "仅核对反方。",
             "source_ids": refs,
+            "assessment_ids": display.get("assessment", {}).get("refs", []),
             "editorial_fields": sorted(wording),
             "content_quality_scored": False,
         },
