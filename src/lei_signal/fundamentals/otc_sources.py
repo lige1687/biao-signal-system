@@ -16,6 +16,7 @@ import requests
 from lei_signal.api.config import cache_root
 
 CN = ZoneInfo("Asia/Shanghai")
+QUOTE_TTL_SECONDS = 15 * 60
 PAGES = {
     "directory": "https://fund.eastmoney.com/js/fundcode_search.js",
     "summary": "https://qdiilimit.com/",
@@ -162,7 +163,7 @@ class PublicPages:
             raise ValueError("无效的基金代码或查询对象。")
         url = PUBLIC.get(kind, PAGES[kind]).format(code=code)
         path = self.root / f"{kind}{code}.json"
-        ttl = 6 * 3600 if kind == "directory" else 15 * 60
+        ttl = 6 * 3600 if kind == "directory" else QUOTE_TTL_SECONDS
         if not self.refresh:
             try:
                 entry = json.loads(path.read_text(encoding="utf-8"))

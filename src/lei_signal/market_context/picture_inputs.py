@@ -40,28 +40,39 @@ def validate(s, start, end, *, min_days, max_gap=5):
     return q
 
 
-def closes(cache, now):
-    from lei_signal.api.close_sessions import adjacent_closes, last_completed
+def close_window(raw, zone, expected):
+    """One six-calendar-month window. Check sessions, including the left edge."""
+    from lei_signal.api.close_sessions import adjacent_closes, last_possible_session
+
+    check(expected is not None and raw is not None and len(raw))
+    e = pd.Timestamp(expected)
+    start = e - pd.DateOffset(months=6)
+    q = validate(raw, start, e, min_days=110 if zone == CN else 115, max_gap=14)
+    dates = q.index.date
+    before = last_possible_session((start - pd.Timedelta(days=1)).date(), zone.key)
+    check(
+        adjacent_closes(before, dates[0], zone.key)
+        and all(adjacent_closes(a, b, zone.key) for a, b in zip(dates[:-1], dates[1:], strict=True))
+        and (q > 0).all()
+        and q.pct_change(fill_method=None).abs().max() < 0.25
+    )
+    return q
+
+
+def closes(cache, now, *, symbol="^NDX"):
+    from lei_signal.api.close_sessions import last_completed
     from lei_signal.market_context.completed_fund_bars import _complete
 
-    path = cache / "^NDX.bars.parquet"
+    zone = {"^NDX": NY, "^GSPC": NY, "^SOX": NY, "000300.SS": CN, "000688.SS": CN}[symbol]
+    path = cache / (symbol + ".bars.parquet")
     companion = path.with_suffix(".meta.json")
     check(companion.is_file() and not companion.is_symlink())
     meta = json.loads(companion.read_bytes())
     fetched = datetime.fromisoformat(meta["fetched_at"])
     check(meta.get("kind") == "bars" and fetched.tzinfo and fetched <= now)
-    raw = _complete(path, "^NDX", NY, now)
-    expected = last_completed(now, NY.key)
-    check(expected is not None and raw is not None and len(raw))
-    e = pd.Timestamp(expected)
-    q = validate(raw, e - pd.DateOffset(months=6), e, min_days=115)
-    dates = q.index.date
-    check(
-        dates[0] <= (e - pd.DateOffset(months=6) + pd.Timedelta(days=4)).date()
-        and all(adjacent_closes(a, b, NY.key) for a, b in zip(dates[:-1], dates[1:], strict=True))
-        and q.pct_change(fill_method=None).abs().max() < 0.25
-    )
-    return q
+    raw = _complete(path, symbol, zone, now)
+    check(not companion.is_symlink() and json.loads(companion.read_bytes()) == meta)
+    return close_window(raw, zone, last_completed(now, zone.key))
 
 
 def real_rates(cache, now):
@@ -125,12 +136,37 @@ def money(cache, now):
     return f.loc[end - pd.Timedelta(weeks=13) :], info
 
 
-def dated_releases(cache, now):
+_RELEASE_HOSTS = {
+    "us": (
+        "www.federalreserve.gov",
+        "www.sec.gov",
+        "www.bls.gov",
+        "www.bea.gov",
+        "home.treasury.gov",
+        "www.nasdaq.com",
+        "indexes.nasdaq.com",
+    ),
+    "cn": (
+        "www.stats.gov.cn",
+        "www.pbc.gov.cn",
+        "gks.mof.gov.cn",
+        "www.mof.gov.cn",
+        "www.mofcom.gov.cn",
+        "www.miit.gov.cn",
+        "www.csrc.gov.cn",
+        "www.sse.com.cn",
+    ),
+}
+
+
+def dated_releases(cache, now, *, market="us"):
     from urllib.parse import urlsplit
 
     from lei_signal.public_events import snapshot
 
     doc, published = snapshot.current(cache.parent / "weekly-public-events/public/weekly.json", now)
+    hosts = _RELEASE_HOSTS[market]
+    local_day = published.astimezone(NY if market == "us" else CN).date()
     e = published.astimezone(CN).date()
     check(doc["as_of"] == str(e) and doc["window_end"] == str(e))
     sel = []
@@ -139,24 +175,15 @@ def dated_releases(cache, now):
         link = urlsplit(url)
         if not (
             link.scheme == "https"
-            and link.netloc
-            in (
-                "www.federalreserve.gov",
-                "www.sec.gov",
-                "www.bls.gov",
-                "www.bea.gov",
-                "home.treasury.gov",
-                "www.nasdaq.com",
-                "indexes.nasdaq.com",
-            )
+            and link.netloc in hosts
             and link.path.startswith("/")
             and not link.query
             and not link.fragment
         ):
             continue
         at = datetime.strptime(row["date"], "%Y-%m-%d").date()
-        # This allowlist is all US releases. Beijing can already be a day ahead.
-        if str(at) < doc["window_start"] or at > min(e, published.astimezone(NY).date()):
+        # Beijing can already be a day ahead of the publishing office.
+        if str(at) < doc["window_start"] or at > min(e, local_day):
             continue
         if not row.get("title") or len(url) > 320 or any(c.isspace() for c in url):
             continue

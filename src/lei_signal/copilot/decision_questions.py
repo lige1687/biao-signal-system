@@ -1,0 +1,287 @@
+"""Recognise a single public low-frequency decision. Never infer a portfolio or an order."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import asdict, dataclass
+
+from .public_market_picture import _PICTURE, _clean, available
+
+GUIDE = (
+    "先分清本来要投的钱、额外加买和已有持仓。逐项核对标的、最晚收盘、资料日期和缺项。"
+    "用同一批公开材料分别取主判断和独立反例，核实后只列影响选择的理由、代价和改判条件。"
+    "需要图时只选能解释本次选择的一条原曲线。未核齐不宣称已复核、可以买到或已出现买点。"
+)
+
+
+@dataclass(frozen=True)
+class Asset:
+    name: str
+    market: str
+    symbol: str
+    source: str
+    url: str
+    industry: bool = False
+
+    @property
+    def fund(self):
+        return self.symbol == "512480.SS"
+
+
+ASSETS = {
+    "ndx": Asset(
+        "纳斯达克100", "us", "^NDX", "纳斯达克", "https://indexes.nasdaq.com/Index/Overview/NDX"
+    ),
+    "spx": Asset(
+        "标普500",
+        "us",
+        "^GSPC",
+        "标普道琼斯指数",
+        "https://www.spglobal.com/spdji/en/indices/equity/sp-500/",
+    ),
+    "sox": Asset(
+        "费城半导体指数",
+        "us",
+        "^SOX",
+        "纳斯达克",
+        "https://indexes.nasdaq.com/Index/Overview/SOX",
+        True,
+    ),
+    "hs300": Asset(
+        "沪深300",
+        "cn",
+        "000300.SS",
+        "中证指数",
+        "https://www.csindex.com.cn/#/indices/family/detail?indexCode=000300",
+    ),
+    "star50": Asset(
+        "科创50",
+        "cn",
+        "000688.SS",
+        "上交所",
+        "https://www.sse.com.cn/market/sseindex/indexlist/s/i000688/",
+    ),
+    "cn_semi": Asset(
+        "国联安半导体基金 512480",
+        "cn",
+        "512480.SS",
+        "上交所与份额折算记录",
+        "https://www.sse.com.cn/assortment/fund/list/etfinfo/basic/index.shtml?FUNDID=512480",
+        True,
+    ),
+}
+ACTIONS = {
+    "plan": "定投新钱，区分开始、继续和加大金额",
+    "first": "新钱是否投第一笔",
+    "add": "原计划之外是否加买",
+    "pause": "下一笔定投是否暂停",
+    "reduce": "已有份额是否减少，未读个人持仓",
+    "hold": "现有份额是否继续持有，未读个人持仓",
+}
+_MATCH = {
+    "ndx": r"(?:纳斯达克(?:指数)?|纳指|nasdaq)-?(?:100|一百)(?!\d)|(?<![a-z])ndx(?![a-z\d])",
+    "spx": r"(?:标普|标准普尔|s&p|sp)-?(?:500|五百)(?!\d)|(?<![a-z])spx(?![a-z\d])",
+    "hs300": r"(?:沪深|hs)(?:300|三百)(?!\d)",
+    "star50": r"科创(?:50|五十)(?!\d)",
+    "sox": r"费城半导体|(?<![a-z])sox(?![a-z\d])",
+    "cn_semi": r"(?<!\d)512480(?!\d)|国联安半导体",
+}
+# Historical requests, private calculations and alternatives have their own readers.
+_EXCLUDE = (
+    r"个人|仓位|账户|账号|账本|持仓|持有天数|我的|我持有|我有|买了|本金|成本价|交易记录|收益率|回本|"
+    r"帮我[买卖]|替我[买卖]|下单|操作记录|买多少|分几笔|几成仓|调仓比例|设置提醒|推送|"
+    r"[买卖][入出]?(?:场内基金)?(?:512480)?之?前|准备[买卖]|核查|先核|交易费|佣金|印花税|"
+    r"回测|择时指标|历史回报|模拟|胜率|复盘|截至|去年|当时|昨天|上个月|上周|预测|"
+    r"20\d\d(?:年|[./-]\d)|\d+月\d+(?:号|日)|\d+年前|"
+    r"谁更|哪个更|哪个基金|哪只基金|哪支基金|买哪|哪一个|选哪个|对比|比较一下|二选一|"
+    r"换成|切换|换基|成分调整|换股|跟踪误差|溢价|个股|股票代码|台积电|英伟达|中芯国际|"
+    r"纳斯达克综合|纳综|纳指综|纳指科技|生物科技|综合指数|杠杆|反向|等权|增强|"
+    r"ixic|qqq|spy(?![a-z])|tqqq|soxx|smh|黄金|原油|比特币|港股|恒生|创业板|"
+    r"中证(?:红利|a?\d)|上证(?:指|\d)|深证|道琼|北证|科创(?:板指|100)|"
+    r"只(?:查|看|问|要)(?:新闻|宏观|报价|费率|限额|价格|数据|行情|走势|来源)|"
+    r"(?:不要|别|不看|不查|不要查|跳过|排除|不带|无需|不用|不需要)(?:看|读|查|带|拉|用|任何)*(?:新闻|宏观|利率|消息|基金|场外|行情|历史|研究|数据|账户)|"
+    r"(?<!\d)(?!512480)\d{6}(?!\d)|https?://|@|/users/|[\u0000-\u001f]"
+)
+_TERMS = (
+    r"限额|额度|限购|费率|手续费|起购|起投|直销|代销|渠道|平台|天天基金|支付宝|好买|"
+    r"怎么买|哪里买|能买多少"
+)
+_CHART = _PICTURE + r"|一张图|合成.{0,4}图|一图|单图"
+_OPINION = r"判断|依据|反例|反方|反对|建议|怎么看|怎么做|改主意|改判|反驳|理由|正反|证据"
+_CHOICE = (
+    r"适合|值得|想|能否|能不|能[买投加开定抄继续]|可[以否]|可不可以|该|要不要|还要|要[加买投停卖]|"
+    r"继续|需要|买[吗么]|投[吗么]|投不投|买不买|行不行|开始吗|考虑|建议|怎么办|合适|"
+    r"怎么定投|加仓[吗么]?|减仓[吗么]?|入场[吗么]|持有[吗么]|暂停[吗么]|能卖"
+)
+
+
+def _subject(t):
+    hits = {key for key, pattern in _MATCH.items() if re.search(pattern, t)}
+    if re.search("纳指|纳斯达克|nasdaq", t) and re.search("定投|月投|场外", t):
+        hits.add("ndx")
+    if "半导体" in t or "芯片" in t:
+        if re.search("美国|美股|美半导体|美市", t):
+            hits.add("sox")
+        if re.search("国内|中国|a股|境内|沪市|国产", t):
+            hits.add("cn_semi")
+        if not hits.intersection({"sox", "cn_semi"}):
+            if not hits and not re.search(
+                "大盘|股票|纳指|标普|场外|联接|中美|全球|海外|欧洲|日本|韩国|台湾|设备|材料|设计|制造",
+                t,
+            ):
+                return "semi_unspecified"
+            return None
+    if len(hits) != 1:
+        return None
+    key = hits.pop()
+    if (
+        (key != "ndx" and re.search("纳指|纳斯达克|nasdaq", t))
+        or (key != "spx" and re.search("标普|标准普尔", t))
+        or (key != "star50" and "科创" in t)
+        or (key != "hs300" and "沪深" in t)
+        or (key == "cn_semi" and re.search("美股|美国|场外|联接", t))
+        or (key == "sox" and re.search("国内|a股|场外|联接", t))
+        or (key in ("ndx", "spx") and re.search("美股和a股|中美|a股和美股", t))
+    ):
+        return None
+    return key
+
+
+def _action(t):
+    if re.search("减仓|卖出|卖不卖|止盈|清仓|该卖|要卖|减持", t):
+        return "reduce"
+    if re.search("暂停|停投|停一停|停止定投|要停|停扣|停掉", t):
+        return "pause" if re.search("投|扣", t) else None
+    if re.search("加仓|加码|加大|多投|加买|补仓|额外买|加倍|加一笔|追加|多买", t):
+        return "add"
+    if re.search("继续拿|持有|拿着|还拿|继续持", t):
+        return "hold"
+    if re.search("定投|月投|按月投", t):
+        return "plan"
+    if re.search(
+        "买入|买点|抄底|入场|建仓|上车|入手|[买投]第?一笔|第一笔|想买|能买|可以买吗|买不买|值得买|适合买|该买|现在买",
+        t,
+    ):
+        return "first"
+    return None
+
+
+def identify(question, previous=None):
+    if not isinstance(question, str) or not 1 <= len(question.strip()) <= 600:
+        return None
+    clean = _clean(question)
+    old = _clean(previous) if isinstance(previous, str) and len(previous) <= 600 else ""
+    if re.search(_EXCLUDE, clean) or (
+        re.search("场内|etf", clean)
+        and re.search(_TERMS, clean)
+        and not re.search("联接|场外", clean)
+    ):
+        return None
+    key = _subject(clean)
+    action = _action(clean)
+    follow = False
+    if (
+        old
+        and not re.search(_EXCLUDE, old)
+        and _subject(old) in {"cn_semi", "sox", "semi_unspecified"}
+        and re.fullmatch(
+            r"(?:那|就|只)?(?:看|说)?(?:美国|美股|国内|中国|a股|境内)(?:的|呢|那边|的呢|吧|[?。!])*",
+            clean,
+        )
+    ):
+        key = "sox" if re.search("美国|美股", clean) else "cn_semi"
+        action, follow = _action(old), True
+    if key is None:
+        # A follow-up must have an unambiguous anchor and contain no new asset.
+        if (
+            not old
+            or re.search(_EXCLUDE, old)
+            or re.search(
+                "指数|基金|半导体|芯片|美股|国内|a股|中美|行业|纳|标普|沪深|科创|股票|港股|银行|[a-z]{2,}|[0-9]",
+                clean,
+            )
+            or not (action or re.search(_OPINION + "|" + _CHART, clean))
+        ):
+            return None
+        key = _subject(old)
+        follow = True
+        action = action or _action(old)
+    if not key or not action:
+        return None
+    terms = bool(re.search(_TERMS, clean))
+    # For “纳指定投，顺便看限额和费率” the quote is the second request.
+    also_terms = terms and bool(
+        re.search(
+            r"(?:定投|月投|加仓)[,。?！!]*(?:顺便|顺带|再帮我|另外|同时)(?:看|查|核|问|说|给)",
+            clean,
+        )
+    )
+    if not (re.search(_OPINION + "|" + _CHOICE, clean) or "抄底" in clean or follow or also_terms):
+        return None
+    # A pure fund quote stays with the fund reader, even if it mentions monthly investing.
+    if terms and (
+        key in ("cn_semi", "sox", "semi_unspecified")
+        or not (
+            also_terms
+            or re.search(_OPINION, clean)
+            or re.search(
+                r"(?:想|适合|值得|要不要|该不该|能否|能不能|可以|最近能|现在能|还能)(?:开始|继续|现在)?(?:定投|加仓|买|投)",
+                clean,
+            )
+            or re.search(
+                r"(?:定投|月投|加仓).{0,12}(?:可以吗|合适吗|行吗|值得吗|要继续吗|可行吗)", clean
+            )
+        )
+    ):
+        return None
+    text = old if follow else clean
+    return {
+        "key": key,
+        "action": action,
+        "funds": terms,
+        "chart": bool(
+            re.search(_CHART, clean)
+            and not re.search(r"不.{0,2}(?:画|用|看|要|附).{0,3}图|纯文字|别画", clean)
+        ),
+        "off_exchange": bool(terms or re.search("场外|联接", text)),
+        "counter_only": bool(re.search("只(?:要|看|说|讲)(?:反例|反面|反方|反对)", clean)),
+        "assumed": (key == "ndx" and not re.search(_MATCH["ndx"], text))
+        or (key == "cn_semi" and not re.search(_MATCH["cn_semi"], text)),
+    }
+
+
+def authorised(question, previous, rows):
+    match = identify(question, previous)
+    if not match or not available(rows):
+        return None
+    if match["key"] == "cn_semi":
+        # Direct buy/sell and pre-trade checks already have a scoped, no-account reader.
+        from .daily_questions import plan
+
+        if any(item["tool"] == "trade-check" for item in plan(question, previous)):
+            return None
+    required = {"research-releases-agent"}
+    if match["key"] == "semi_unspecified" or ASSETS[match["key"]].industry:
+        required.add("semiconductor-brief")
+    if not required.issubset({r["id"] for r in rows if r.get("access") == "read"}):
+        return None
+    return match
+
+
+def scope(match):
+    asset = ASSETS[match["key"]]
+    return {
+        **match,
+        **asdict(asset),
+        "purpose": ACTIONS[match["action"]],
+        "basis": "按份额折算还原的场内收盘价"
+        if asset.fund
+        else "价格指数，未计分红、汇率或基金费用",
+        "assumption": (
+            "只用这只基金观察国内行业，未指定要买它。"
+            if asset.fund
+            else "暂按纳斯达克100理解，具体基金待核。"
+        )
+        if match["assumed"]
+        else "",
+    }

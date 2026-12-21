@@ -1,0 +1,302 @@
+"""Read facts for one named market. No strategy generation, portfolio access or model calls."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from urllib.parse import urlsplit
+
+import pandas as pd
+
+from lei_signal.api.close_sessions import last_completed
+from lei_signal.market_context import picture_inputs as src
+
+from . import public_market_picture as picture
+from .decision_questions import ASSETS
+
+
+def observation(ref, label, as_of, summary, source, urls, *, use="context", **details):
+    return {
+        "id": ref,
+        "label": label,
+        "as_of": as_of,
+        "summary": summary,
+        "source": source,
+        "urls": urls,
+        "use": use,
+        **details,
+    }
+
+
+def _fund(cache, now, end, *, live):
+    from lei_signal.market_context.review_inputs import current_sector
+    from lei_signal.strategy_lab.candidate_close_data import read_candidate_bars
+    from lei_signal.strategy_lab.data_portal import DataPortal
+
+    portal = DataPortal(lab_home=cache.parent)
+    try:
+        bars = read_candidate_bars(portal, "512480.SS", as_of=end)
+    except FileNotFoundError:
+        if not live:
+            raise
+        from lei_signal.market_context.decision_fund_close import exchange_window
+
+        return exchange_window(cache, now, end, portal), "上交所收盘与新浪份额折算原表"
+    src.check(
+        bars.attrs.get("fund_tick") == 0.001
+        and bars.attrs.get("fund_basis") == 2
+        and bars.attrs.get("adjusted") is True
+        and datetime.fromisoformat(bars.attrs["requested_at"]) <= now
+    )
+    prices = src.close_window(bars.close, src.CN, end)
+    # The sector reader also checks the exchange's unadjusted final close when available.
+    check = current_sector(cache, "cn", prices)
+    src.check(check.equals(prices.tail(len(check))))
+    return prices, "雷系统行情"
+
+
+def _market(cache, asset, now, end, *, live=False):
+    if asset.fund:
+        q, source = _fund(cache, now, end, live=live)
+    else:
+        q, source = src.closes(cache, now, symbol=asset.symbol), "雷系统行情"
+    unit, precision = ("元", 3) if asset.fund else ("点", 2)
+    # Split-adjusted history can contain half-ticks. Round only the displayed price.
+    points = [
+        [str(at.date()), round(float(v), 8 if asset.fund else precision)] for at, v in q.items()
+    ]
+    day, last = points[-1]
+    src.check(day == str(end) and all(v > 0 for _, v in points))
+    high = max(points, key=lambda x: x[1])
+    low = min(points, key=lambda x: x[1])
+    change = round((last / points[-6][1] - 1) * 100, 2)
+    from_high = round((last / high[1] - 1) * 100, 2)
+    urls = [asset.url]
+    if asset.symbol == "^NDX":
+        urls.append("https://fred.stlouisfed.org/series/NASDAQ100")
+    if asset.fund:
+        urls.append("https://finance.sina.com.cn/realstock/company/sh512480/qfq.js")
+    row = observation(
+        "price",
+        "复权收盘价" if asset.fund else "指数收盘",
+        day,
+        f"收于{last:,.{precision}f}{unit}，近五个交易日{change:+.2f}%，距半年最高收盘{from_high:+.2f}%。",
+        source,
+        urls,
+        use="price",
+        unit=unit,
+        precision=precision,
+        value=last,
+        start=points[0][0],
+        observations=len(points),
+        high=high,
+        low=low,
+        five_sessions_ago=points[-6],
+        change_five_sessions_pct=change,
+        from_high_pct=from_high,
+        cross_check=asset.source,
+        limit=(
+            "基金按份额折算还原，不能代表整个行业。"
+            if asset.fund
+            else "指数点位不能代替基金净值。历史涨跌不能证明见底或便宜。"
+        ),
+    )
+    return row, points
+
+
+def _rate(cache, now, credit):
+    rate = picture._rate(src, cache, now, True, credit=credit)
+    unit = rate["unit"]
+    title = "低评级企业债额外利息" if credit else "美国十年期实际利率"
+    key = "credit" if credit else "real_rate"
+    prior = rate["prior20"]
+    recent = rate["windows"]["3"]
+    return observation(
+        key,
+        title,
+        rate["date"],
+        f"{title}为{rate['value']:.2f}{unit}，{prior['date']}为{prior['value']:.2f}{unit}。"
+        f"近三年有{recent['at_or_below_pct']:.2f}%的日读数不高于本次。",
+        "圣路易斯联储" if credit else "美国财政部",
+        rate["sources"],
+        unit=unit,
+        precision=2,
+        value=rate["value"],
+        prior20=prior,
+        windows=rate["windows"],
+        limit=rate["note"] + "历史位置不代表未来涨跌概率。",
+    ), rate["daily"]
+
+
+def _money(cache, now):
+    m = picture._liquidity(src, cache, now, False)
+    v = m["four_week_change"]
+    a, b = v["周三存款"], v["全周平均存款"]
+    return observation(
+        "balance",
+        "美国资金变化估算",
+        m["date"],
+        f"近四周按周三存款算{a:+.2f}亿美元，按全周平均存款算{b:+.2f}亿美元。",
+        "圣路易斯联储",
+        m["sources"],
+        use="conflict" if a * b < 0 else "context",
+        limit=m["note"],
+        unit=m["unit"],
+        four_week_change=v,
+    )
+
+
+def _industry(cache, market, now):
+    from lei_signal.market_context.review_inputs import fundamentals
+
+    raw, _ = fundamentals(cache, market, now)
+    local = now.astimezone(src.CN if market == "cn" else src.NY)
+    age = pd.Period(local.date(), freq="M") - pd.Period(raw["month"], freq="M")
+    src.check(1 <= age.n <= 2)
+    if market == "cn":
+        from lei_signal.fundamentals.semiconductor_valuation import url
+
+        src.check(raw["pe"] > 0 and raw["pb"] > 0)
+        return observation(
+            "industry",
+            "申万半导体行业估值",
+            raw["date"],
+            f"行业市盈率{raw['pe']:.2f}倍，市净率{raw['pb']:.2f}倍。",
+            "申万宏源研究",
+            [url(raw["date"], "MONTH")],
+            scope=raw["scope"],
+            values={"pe": raw["pe"], "pb": raw["pb"]},
+            unit="倍",
+            limit="申万行业样本与基金成分不同，月末数不能当作今天这只基金的估值。",
+        )
+    return observation(
+        "industry",
+        raw["scope"] + "产能利用率",
+        raw["month"],
+        f"产能利用率{raw['value']:.2f}%，上月{raw['previous']:.2f}%，上年同期{raw['year_back']:.2f}%。",
+        "美联储工业月报",
+        [raw["url"]],
+        published=raw["published"],
+        unit="%",
+        limit="还包含其他电子元件，不能直接推算费城半导体指数公司的盈利。",
+    )
+
+
+def _research():
+    from .research_release_boundary import load_research_authorization
+
+    auth = load_research_authorization()
+    if auth["status"] != "read":
+        return {"status": "unknown", "items": [], "note": "未核实获准用于助手判断的研究版本。"}
+    # This is an index for a separate read. A permission never establishes applicability.
+    items = [
+        {key: item[key] for key in ("id", "version", "title", "universe") if key in item}
+        for item in auth["approved_for_agent"]
+    ]
+    return {
+        "status": "read",
+        "items": items,
+        "note": (
+            "仅供另查对应版本、对象和当日读数，本次未用它生成操作。"
+            if items
+            else "未查到获准用于助手判断的研究版本。"
+        ),
+    }
+
+
+def read_public(scope, cache, now):
+    """Independent failure boundaries. News headlines are leads, not corroboration."""
+    from lei_signal.market_context.review_backdrop import read_backdrop
+
+    asset = ASSETS[scope["key"]]
+    zone = src.NY if asset.market == "us" else src.CN
+    end = last_completed(now, zone.key)
+    if end is None:
+        raise ValueError("该市场最近一次应收盘日期未核清。")
+    facts, curves, gaps = {}, {}, []
+
+    def read(label, reader):
+        try:
+            record = reader()
+            if isinstance(record, tuple):
+                row, points = record
+                curves[row["id"]] = points
+            else:
+                row = record
+            facts[row["id"]] = row
+        except picture._FAILURES:
+            gaps.append(label + "的日期、原表或连续性未核齐。")
+
+    read(
+        asset.name + "截至" + str(end) + "的半年收盘",
+        lambda: _market(cache, asset, now, end, live=scope.get("live", False)),
+    )
+    if asset.market == "us":
+        read("美国实际利率", lambda: _rate(cache, now, False))
+        read("低评级企业债额外利息", lambda: _rate(cache, now, True))
+        read("资金估算", lambda: _money(cache, now))
+        for key in ("real_rate", "credit"):
+            if key in facts and facts[key]["as_of"] < str(end):
+                gaps.append(
+                    f"{facts[key]['label']}只到{facts[key]['as_of']}，不可当作{end}的读数。"
+                )
+    if asset.industry:
+        read("行业月报", lambda: _industry(cache, asset.market, now))
+    try:
+        rows, issues = read_backdrop(cache, now, asset.market, str(end))
+        gaps.extend(issues)
+        for obj in rows:
+            key = {
+                "首次申领失业金": "jobs",
+                "十年期通胀补偿": "inflation",
+                "央行社会融资与实体贷款": "financing",
+                "银行间7天资金成本": "repo",
+            }[obj["label"]]
+            facts[key] = observation(
+                key,
+                obj["label"],
+                obj["as_of"],
+                obj["text"],
+                urlsplit(obj["url"]).hostname,
+                [obj["url"]],
+                **({"published": obj["published"]} if obj.get("published") else {}),
+            )
+    except picture._FAILURES:
+        gaps.append("本地宏观原表未核齐。")
+    try:
+        feed = src.dated_releases(cache, now, market=asset.market)
+        for i, item in enumerate(feed["events"], 1):
+            key = f"news_{i}"
+            facts[key] = observation(
+                key,
+                item.get("scope_tag") or "公开报道线索",
+                item["date"],
+                item["title"],
+                item.get("source") or urlsplit(item["url"]).hostname,
+                [item["url"]],
+                use="lead",
+                window_end=feed["as_of"],
+                limit="日期为事件记录日，入选理由前另核原文、统计期与生效日。",
+            )
+        cov = feed["coverage"]
+        if (
+            not feed["events"]
+            or not cov["checked"]
+            or cov["limited"]
+            or len(feed["events"]) < feed["selected"]
+        ):
+            gaps.append("新闻来源或列表未查全，不能推断没有重要变化。")
+    except picture._FAILURES:
+        gaps.append("近期新闻原件未核齐，不能断言没有大事。")
+    try:
+        research = _research()
+    except picture._FAILURES:
+        research = {"status": "unknown", "items": [], "note": "研究使用许可未核实。"}
+    if research["status"] != "read":
+        gaps.append(research["note"])
+    return {
+        "expected_close": str(end),
+        "facts": facts,
+        "curves": curves,
+        "gaps": gaps,
+        "research": research,
+    }

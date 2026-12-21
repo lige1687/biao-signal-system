@@ -2,12 +2,26 @@
 
 from __future__ import annotations
 
+import re
+
 from lei_signal.fundamentals.otc_search import question
 
 GUIDE = (
     "用公开查询按原问题核对人民币场外份额的直销、代销限额和申购费。"
     "带上前一句可接续同一产品。金额按单次扣款，缺少报价的渠道单列。"
 )
+
+
+def local_only(request):
+    """A short follow-up on the same question must not silently enable a public lookup."""
+    return any(
+        re.search(
+            r"仅(?:限|用|查|看)?本[机地]|只(?:用|查|看|从)?本[机地]|离线|"
+            r"(?:请勿|禁止|不要|别|不用|不许|不)(?:上网|联网|外查|查外网)",
+            re.sub(r"\s+", "", request.get(key) or ""),
+        )
+        for key in ("question", "previous_question")
+    )
 
 
 def collect_terms(request, *, reader=None):
@@ -27,6 +41,8 @@ def collect_terms(request, *, reader=None):
     evidence = []
     if "known_at" in request:
         gaps = ["只查现时公开销售规则，无法用今天的报价还原指定历史时点。"]
+    elif local_only(request):
+        gaps = ["按仅用本机的要求未查询销售页，不能确认当前限额和费率。"]
     elif not query:
         gaps = ["请带上基金名称或代码，说明要核对的渠道、限额或费率。"]
     else:
