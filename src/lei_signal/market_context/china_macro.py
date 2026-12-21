@@ -345,15 +345,20 @@ def policy(inputs):
     if op:
         basis = op.get("previous", {}).get("rate", 1.25)
         scope = "较上份已核公告" if op.get("previous") else "较2026年11月2日"
-        compare.append("隔夜操作利率" + scope + _delta(op["rate"], basis))
+        # The quotation can arrive while the latest operation still belongs to Friday.
+        if op["date"] < inputs.get("date", op["date"]):
+            compare.append(f"央行隔夜操作只核到{op['date']}，当日利率{op['rate']:.2f}%")
+        else:
+            compare.append(f"{op['date']}央行隔夜操作利率" + scope + _delta(op["rate"], basis))
     if rate:
         if a["one"] == b["one"] and a["five"] == b["five"]:
-            compare.append("两档贷款报价较上次都不变")
+            compare.append(f"{a['date']}两档贷款报价较上次都不变")
         else:
             compare.append(
-                f"两档贷款报价分别{_delta(a['one'], b['one'])}、{_delta(a['five'], b['five'])}"
+                f"{a['date']}贷款报价较上次，1年期{_delta(a['one'], b['one'])}，"
+                f"5年期以上{_delta(a['five'], b['five'])}"
             )
-    title = "，".join(compare) + "。" if compare else "本期政策操作与贷款报价未核实，不能判断调息。"
+    title = "。".join(compare) + "。" if compare else "本期政策操作与贷款报价未核实，不能判断调息。"
     if not rate and op:
         title += "本期贷款报价未核实，不判断银行是否调整。"
     if not op and rate:

@@ -198,6 +198,40 @@ def test_daily_repo_only_explicit_overnight():
         macro._check_release("operations", data, NEW + timedelta(days=1, hours=2))
 
 
+def test_policy_summary_keeps_each_publication_date_during_morning(tmp_path):
+    friday = NOW.replace(day=18)
+    pub.save(tmp_path, "operations", pub.operation_body(_op(friday), _url(friday), friday), NOW)
+    pub.save(tmp_path, "rates", pub.quotes(_lpr(BEFORE, OLDER), NOW), NOW)
+
+    def assess(t):
+        return macro.policy(macro.read_inputs(tmp_path, t, policy_only=True))
+
+    early = assess(NEW.replace(hour=8))
+    assert "只核到2026-12-18" in early["判断"] and "2026-11-20两档贷款报价" in early["判断"]
+    wait = assess(NEW)
+    assert "贷款报价未核实" in wait["判断"] and "银行贷款报价" not in wait
+    pub.save(tmp_path, "rates", pub.quotes(_lpr((AFTER[0], *BEFORE[1:]), BEFORE), NEW), NEW)
+    separate = assess(NEW)["判断"]
+    assert "只核到2026-12-18，当日利率1.25%" in separate
+    assert "2026-12-21两档贷款报价较上次都不变" in separate
+    assert "隔夜操作利率较" not in separate
+    late = assess(NEW.replace(hour=10))
+    assert "央行实际操作" not in late and "央行最新操作未核实" in late["判断"]
+    assert "2026-12-21两档贷款报价" in late["判断"]
+    today = pub.operation_body(_op(NEW, 1.20), _url(NEW), NEW)
+    today["previous"] = {"date": str(friday.date()), "rate": 1.25, "url": _url(friday)}
+    pub.save(tmp_path, "operations", today, NEW)
+    assert "2026-12-21央行隔夜操作利率较上份已核公告下调0.05个百分点" in assess(NEW)["判断"]
+
+
+def test_unchanged_operation_is_distinct_from_a_change_to_one_loan_quote(tmp_path):
+    pub.save(tmp_path, "operations", pub.operation_body(_op(NEW), _url(NEW), NEW), NEW)
+    pub.save(tmp_path, "rates", pub.quotes(_lpr(AFTER, BEFORE), NEW), NEW)
+    title = macro.policy(macro.read_inputs(tmp_path, NEW, policy_only=True))["判断"]
+    assert "2026-12-21央行隔夜操作利率较2026年11月2日不变" in title
+    assert "2026-12-21贷款报价较上次，1年期下调0.10个百分点，5年期以上不变" in title
+
+
 def test_rolling_public_refresh_and_fail_closed(tmp_path):
     friday = NOW.replace(day=18)
     pub.save(tmp_path, "operations", pub.operation_body(_op(friday), _url(friday), friday), NOW)
