@@ -40,7 +40,10 @@ AI先查原件、现有定义、相近实验和负责人。用少量候选比较
 
 ## 一次研究只保留一张开题记录
 
-研究参照资料先用现有准备入口查询：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m lei_signal.research.preparation --term JKP --term French --term AQR --limit 50`；准确卡片用`--reference-ref reference.aqr.bab@1.0.0`。参照卡与可计算因子对象分开返回，保留原用途、市场和实现状态；超过数量上限会披露未显示项。返回仅代表取到了已有登记，仍须核原件及版本；不代表新抓取、有效性或研究执行授权。复用原定义、案例与家族账本，不另建资料库。
+**先查旧结论，再核完整定义。** 在项目根目录执行。核对原报告与更正，不另建资料库。
+
+- 只找已做过的研究时，可查 `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m lei_signal.research.preparation --practice-only --term 成品库存 --term 新订单 --limit 6`。遇到相似题，再用 `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m lei_signal.strategy_lab preflight --domain macro_timing --topic "制造业新订单之外，产成品库存能预测下月生产吗" --json` 查反例。这个例子应找到订单与成品库存的研究并提示重复。命中反例只约束同一用途，先读报告中的边界，不能据此宣称其他用途都无效。
+- 需要参照资料和可计算定义时，用 `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m lei_signal.research.preparation --term JKP --term French --term AQR --limit 20`。也可用准确编号 `--reference-ref reference.aqr.bab@1.0.0`。参照卡与可计算因子分开核实，单次上限20，结果被截断应缩小查询范围并标明未查部分。来源、完整定义或原始证据有缺口时，仍可查已有研究，依赖缺件的计算留待核实。旧报告命中、查重通过都不等于定义已核准、效果已证实或获准执行。
 
 将以下内容放进本任务已有计划、研究合同附件或raw记录，复用已有文字与链接；不要另开总登记表。学习/审查任务不强行生成实验合同。正式效果计算前采用现有冻结入口；不得向严格JSON合同随意添加不被支持的字段。
 
