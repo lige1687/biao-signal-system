@@ -12,6 +12,7 @@ GUIDE = (
     "用同一批公开材料分别取主判断和独立反例，核实后只列影响选择的理由、代价和改判条件。"
     "先讲具体风险、严重程度和哪些变化会影响选择。优先用一张静态图说明用户要的图表，"
     "纳指估值只取本指数，说明上下轨、市场压力、历史差异和已核新闻怎样共同影响判断。"
+    "核对本周资料时，分清公司实际披露、投产进度和机构观点。先用原表查证再谈影响。"
     "未核齐不宣称已复核、可以买到或已出现买点。"
 )
 
@@ -73,6 +74,7 @@ ASSETS = {
     ),
 }
 ACTIONS = {
+    "reports": "核对近一周的行业研究和企业披露，只解释资料，不推断交易意图",
     "context": "解释纳斯达克100的估值和宏观环境，仅作观察，不推断买卖计划",
     "plan": "定投新钱，区分开始、继续和加大金额",
     "first": "新钱是否投第一笔",
@@ -114,6 +116,39 @@ _CHART = (
 )
 _RISK_PREMIUM = r"(?:股权|股票|股市|权益)?风险溢价|(?<![a-z])erp(?![a-z])"
 _GAP = r"股债(?:收益差|利差|差|性价比)|盈利收益率"
+_REPORTS = (
+    r"研报|投研报告|机构(?:观点|报告|调研|解读|预测)|投产|量产进度|财报|业绩报告|行业研究报告"
+)
+_SKIP_REPORTS = (
+    r"(?:不要|不看|不查|别|无需|不用|不需要|排除|跳过)(?:看|带|查|参考|提|列|读|分析)?.{0,6}(?:"
+    + _REPORTS
+    + r")"
+)
+
+
+def wants_reports(text):
+    return bool(re.search(_REPORTS, text)) and not excludes_reports(text)
+
+
+def excludes_reports(text):
+    return bool(re.search(_SKIP_REPORTS, text))
+
+
+def include_disclosures(text, match):
+    """Attach recent public releases to a relevant choice without another online request."""
+    if excludes_reports(text):
+        return False
+    if wants_reports(text) or match["action"] == "reports":
+        return True
+    return (
+        match["key"] in {"ndx", "sox"}
+        and match["action"] != "context"
+        and not re.search(
+            r"(?:仅|只)(?:用|看|问|说|要|查)(?:股债|估值|价格|走势|利率|风险|反例|反方)", text
+        )
+    )
+
+
 _CONTEXT = (
     _GAP + r"|(?:估值|市盈率).{0,8}(?:宏观|新闻|历史|位置|上下轨)"
     r"|危不危|危险吗|危机|风险.{0,6}(?:多大|高不高|高吗|程度|位置|区间|机会|严重|等级)"
@@ -135,7 +170,9 @@ _CHOICE = (
 
 def _subject(t):
     hits = {key for key, pattern in _MATCH.items() if re.search(pattern, t)}
-    if re.search("纳指|纳斯达克|nasdaq", t) and re.search("定投|月投|场外|" + _CONTEXT, t):
+    if re.search("纳指|纳斯达克|nasdaq", t) and (
+        re.search("定投|月投|场外|" + _CONTEXT, t) or wants_reports(t)
+    ):
         hits.add("ndx")
     if "半导体" in t or "芯片" in t:
         if re.search("美国|美股|美半导体|美市", t):
@@ -188,6 +225,23 @@ def _normal(text):
     # Keep fund premiums excluded. Only remove the explicit name of the equity measure.
     t = re.sub(_RISK_PREMIUM, "股债利差", _clean(text)).replace("盈利收益率", "股债利差")
     t = re.sub(r"((?:美国国债|美债|国债)(?:的)?(?:实际|名义)?)收益率", r"\1利率", t)
+    if wants_reports(t):
+        t = re.sub(r"机构预测(?!股价|点位|涨跌|收益|行情|走势)", "机构观点", t)
+        t = re.sub(
+            r"(?:研究|资讯|专业|行业)?平台(?:公布|发布|发|出)的(?=投研报告|研报|投产报告|行业研究报告)",
+            "",
+            t,
+        )
+        t = re.sub(
+            r"(?:不看|不要|不谈|不问|不需要|不涉及)(?:买卖|交易)(?:建议|操作)?", "仅核资料", t
+        )
+        # Only a named source embedded in a sector question. A stock question must not
+        # silently become an index decision, even if it also mentions the index.
+        t = re.sub(
+            r"(?:参考|结合|对照|根据|用)(?:(?:美光|英伟达|台积电|中芯国际)(?:和|、|与)?)+(?:等龙头)?的?(?:最新)?财报",
+            "参考龙头财报",
+            t,
+        )
     if re.search(_SIMILAR, t) and re.search(_GAP + "|现在|目前|最近|当前", t):
         t = re.sub(r"当时(?=有|发生|后来|是|的|怎么|为什|怎样|如何)", "那些日子", t)
     return t
@@ -195,10 +249,14 @@ def _normal(text):
 
 def wants_valuation(question, match):
     # For an identified decision the same-asset comparison is useful even without the acronym.
-    return match["key"] == "ndx" and not re.search(
-        r"(?:不要|不用|不需要|别|不|无需|跳过|排除)(?:看|带|列|查|参考|分析|估算|提)?"
-        r"(?:任何|这个|相关|纳指的?)?(?:股债|估值|市盈率|风险溢价)",
-        _normal(question),
+    return (
+        match["key"] == "ndx"
+        and match.get("action") != "reports"
+        and not re.search(
+            r"(?:不要|不用|不需要|别|不|无需|跳过|排除)(?:看|带|列|查|参考|分析|估算|提)?"
+            r"(?:任何|这个|相关|纳指的?)?(?:股债|估值|市盈率|风险溢价)",
+            _normal(question),
+        )
     )
 
 
@@ -221,14 +279,30 @@ def identify(question, previous=None):
             and not re.search("布林|价格|行情|均线|股价|boll", clean)
         )
     )
-    if re.search(_EXCLUDE, clean) or (
-        re.search("场内|etf", clean)
-        and re.search(_TERMS, clean)
-        and not re.search("联接|场外", clean)
+    if (
+        re.search(_EXCLUDE, clean)
+        or (wants_reports(clean) and re.search("美光|博通|阿斯麦|三星|英特尔|龙头股|买哪家", clean))
+        or (
+            re.search("场内|etf", clean)
+            and re.search(_TERMS, clean)
+            and not re.search("联接|场外", clean)
+        )
     ):
         return None
     key = _subject(clean)
     action = _action(clean)
+    reports = wants_reports(clean) and not re.search(
+        _TERMS + "|基金(?:财报|研报|季报|年报|经理)|持仓报告|公司研究", clean
+    )
+    if reports and re.search("点位预测|择时效果", clean):
+        return None
+    if (
+        reports
+        and not action
+        and (not context or key != "ndx")
+        and not re.search("买卖|仓位|股票池|策略收益|定投", clean)
+    ):
+        action = "reports"
     follow = False
     if (
         old
@@ -240,7 +314,7 @@ def identify(question, previous=None):
         )
     ):
         key = "sox" if re.search("美国|美股", clean) else "cn_semi"
-        action, follow = _action(old), True
+        action, follow = _action(old) or ("reports" if wants_reports(old) else None), True
     if key is None:
         # A follow-up must have an unambiguous anchor and contain no new asset.
         if (
@@ -269,6 +343,15 @@ def identify(question, previous=None):
         action = (_action(old) if carry else None) or "context"
     if not key or not action:
         return None
+    if action == "reports" and key not in {
+        "sox",
+        "ndx",
+        "spx",
+        "cn_semi",
+        "semi_unspecified",
+        "star50",
+    }:
+        return None
     terms = bool(re.search(_TERMS, clean))
     # For “纳指定投，顺便看限额和费率” the quote is the second request.
     also_terms = terms and bool(
@@ -282,6 +365,7 @@ def identify(question, previous=None):
         or "抄底" in clean
         or follow
         or also_terms
+        or reports
         or (key == "ndx" and context)
     ):
         return None

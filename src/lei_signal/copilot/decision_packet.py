@@ -24,6 +24,7 @@ _OFFICIAL = {
         "indexes.nasdaq.com",
         "www.spglobal.com",
         "www.sec.gov",
+        "s25.q4cdn.com",
         "fred.stlouisfed.org",
         "www.federalreserve.gov",
         "investors.micron.com",
@@ -37,6 +38,7 @@ _OFFICIAL = {
     },
     "cn": {
         "www.csindex.com.cn",
+        "www1.hkexnews.hk",
         "www.sse.com.cn",
         "www.stats.gov.cn",
         "www.pbc.gov.cn",
@@ -112,9 +114,38 @@ def _supplements(items, scope, now):
                     "只接受公开原件的简短事实。",
                 )
         url = urlsplit(item["url"])
+        # The fixed annual Treasury table is the only accepted parameterised release.
+        annual = item["url"] == (
+            "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
+            "?data=daily_treasury_yield_curve&field_tdr_date_value=" + item["as_of"][:4]
+        )
         require(
             url.scheme == "https"
             and url.netloc in _OFFICIAL[market]
+            and (
+                url.netloc != "www1.hkexnews.hk"
+                or (
+                    scope["key"] in {"cn_semi", "star50"}
+                    and re.fullmatch(
+                        r"/listedco/listconews/sehk/(\d{4})/(\d{4})/\1\2\d{5}(?:_c)?\.pdf", url.path
+                    )
+                    and url.path.rsplit("/", 1)[1][:8] == item["published"].replace("-", "")
+                )
+            )
+            and (
+                url.netloc != "s25.q4cdn.com"
+                or (
+                    scope["key"] in {"ndx", "sox", "spx"}
+                    and re.fullmatch(
+                        r"/621799436/files/doc_financials/20(\d{2})/q([1-4])/Q\2FY\1-Prepared-Remarks\.pdf",
+                        url.path,
+                    )
+                )
+            )
+            and (
+                url.netloc != "www.nasdaq.com"
+                or not url.path.startswith(("/articles/", "/economic-institute/chartstopper-"))
+            )
             and (
                 url.netloc != "investors.micron.com"
                 or (
@@ -130,9 +161,12 @@ def _supplements(items, scope, now):
                 url.netloc != "www.whitehouse.gov" or url.path.startswith("/briefings-statements/")
             )
             and url.path.startswith("/")
-            and not url.query
+            and (annual or not url.query)
             and not url.fragment
-            and not re.search(r"\s", item["url"])
+            and (
+                annual
+                or not re.search(r"[\s?#]|(?:^|/)\.\.?(?:/|$)|%(?:2e|2f|5c)", item["url"], re.I)
+            )
             and item["url"] not in seen,
             "补充原件的地址重复、未核准或带有额外参数。",
         )
@@ -207,7 +241,18 @@ def current_sales(sales, *, now=None):
 EXPIRED_SALES = "渠道限额或费率已过期或时间未核清，请单独刷新这组销售条件。"
 
 
-def _freeze(request, match, *, originals=None, alternate=None, now=None, cache=None, reader=None):
+def _freeze(
+    request,
+    match,
+    *,
+    originals=None,
+    alternate=None,
+    reports=None,
+    week=None,
+    now=None,
+    cache=None,
+    reader=None,
+):
     from .decision_inputs import read_public, valuation
 
     require("known_at" not in request, "指定历史时点不能套用当前资料。")
@@ -233,6 +278,24 @@ def _freeze(request, match, *, originals=None, alternate=None, now=None, cache=N
     data = read_public(
         {**scope, "live": live}, cache or Path.home() / ".lei_signal_lab/cache", clock
     )
+    with_reports = questions.include_disclosures(request["question"], match)
+    require(not reports or with_reports, "本题未包含研报核查，请按原问题取数。")
+    if questions.excludes_reports(request["question"]):
+        # The ordinary cross-market reader may have surfaced the same earnings as a news lead.
+        data["facts"] = {k: f for k, f in data["facts"].items() if f["use"] != "lead"}
+    if with_reports:
+        from .decision_reports import attach_public_checks, read_week
+
+        if week is None:
+            week = read_week(
+                scope["key"], cache or Path.home() / ".lei_signal_lab/cache", clock, live=False
+            )
+        attach_public_checks(data, week, extra, clock)
+        if week.get("reviewed") and reports is None:
+            # Only the controller sees earlier reading notes, pending source and date checks.
+            data["reading_list"] = week["reviewed"]
+        if week["items"] or questions.wants_reports(request["question"]):
+            data["gaps"].extend(week["gaps"])
     need_gap = questions.wants_valuation(request["question"], match)
     require(need_gap or alternate is None, "该对照只用于本题的纳指估值。")
     if need_gap:
@@ -250,7 +313,7 @@ def _freeze(request, match, *, originals=None, alternate=None, now=None, cache=N
         clock = datetime.now(UTC)
         zone = NY if scope["market"] == "us" else CN
         if str(last_completed(clock, zone.key)) != data["expected_close"]:
-            for key in ("price", "erp", "history", "fear", "breadth"):
+            for key in ("price", "erp", "history", "fear", "breadth", "memory_mix", "chip_output"):
                 data["facts"].pop(key, None)
                 data["curves"].pop(key, None)
             data.pop("valuation", None)
@@ -259,9 +322,9 @@ def _freeze(request, match, *, originals=None, alternate=None, now=None, cache=N
     if sales and not current_sales(sales, now=clock):
         sales = []
         issues.append(EXPIRED_SALES)
-    if need_gap:
+    if need_gap or with_reports:
         # Historical releases can explain an example. They cannot support today's opinion.
-        local_day = clock.astimezone(NY).date()
+        local_day = clock.astimezone(NY if scope["market"] == "us" else CN).date()
         for row in extra.values():
             age = local_day - date.fromisoformat(row["published"])
             if age.days > 45:
@@ -273,19 +336,28 @@ def _freeze(request, match, *, originals=None, alternate=None, now=None, cache=N
     else:
         require(len(extra) <= 6, "当前原件最多六条。")
     data["facts"].update(extra)
+    if reports is not None:
+        from .decision_views import review_views
+
+        checked = review_views(reports, scope, data["facts"], clock)
+        if checked:
+            data["reports"] = checked
     gaps = data["gaps"]
     gaps.extend(issues)
     if scope["funds"] and not sales:
         gaps.append("缺本次渠道和份额报价，不能判断买哪只或能扣多少。")
     if scope["off_exchange"]:
         gaps.append("指数走势和渠道条件分开，未核个人剩余额度、实际扣款、汇率或跟踪差异。")
-    if "erp" in data["facts"]:
+    if scope["action"] == "reports":
+        gaps.append("只核对公开资料。机构调查不能证明整个行业的销量，预测和投产计划仍需跟进。")
+    elif "erp" in data["facts"]:
         gaps.append(
             "第三方估值未逐股复算，换股和最新盈利也会影响比较。不能把相对位置当成低估结论。"
         )
     elif not scope["industry"]:
         gaps.append("当前未核齐同日估值、最新盈利与成分变化，不能据此说便宜。")
-    gaps.append("已有公开资料仅用于解释操作，不据此宣称出现买点或确认见底。")
+    if scope["action"] != "reports":
+        gaps.append("已有公开资料仅用于解释操作，不据此宣称出现买点或确认见底。")
     packet = {
         "protocol": _PROTOCOL,
         "scope": scope,
@@ -340,12 +412,49 @@ def verify(snapshot, *, now=None):
         ),
         "标的或用途与本题不符。",
     )
-    _current(snapshot, now or datetime.now(UTC))
+    clock = now or datetime.now(UTC)
+    _current(snapshot, clock)
+    if "reports" in snapshot:
+        from .decision_views import verify_views
+
+        verify_views(snapshot, clock)
     facts = snapshot["facts"]
-    require(
-        "price" in facts and facts["price"]["as_of"] == snapshot["expected_close"],
-        "缺最近完整收盘，只能列出已核资料。",
-    )
+    fresh = {"memory_mix", "chip_output"} & facts.keys()
+    if "window_end" in facts.get("industry", {}):
+        fresh.add("industry")
+    if scope["action"] == "reports":
+        require(
+            fresh or any(r["use"] == "original" for r in facts.values()) or snapshot.get("reports"),
+            "缺可供核对的行业或公司原件，不能用行情代替。",
+        )
+    if scope["action"] != "reports" or "price" in facts:
+        require(
+            "price" in facts and facts["price"]["as_of"] == snapshot["expected_close"],
+            "缺最近完整收盘，只能列出已核资料。",
+        )
+    for key in fresh:
+        row = facts[key]
+        day = date.fromisoformat(row["published"])
+        require(
+            scope["key"] in {"ndx", "sox", "spx"}
+            and 0 <= (clock.astimezone(NY).date() - day).days <= 6
+            and day <= date.fromisoformat(row["window_end"]) <= clock.astimezone(CN).date()
+            and (date.fromisoformat(row["as_of"] + ("-01" if key != "memory_mix" else "")) <= day)
+            and row["use"] == "context"
+            and len(row["urls"]) == 1
+            and (
+                re.fullmatch(
+                    r"https://www\.sec\.gov/Archives/edgar/data/723125/0000723125\d{8}/mu-"
+                    + date.fromisoformat(row["as_of"]).strftime("%Y%m%d")
+                    + r"\.htm",
+                    row["urls"][0],
+                )
+                if key == "memory_mix"
+                else row["urls"][0]
+                == f"https://www.federalreserve.gov/releases/g17/{day:%Y%m%d}/default.htm"
+            ),
+            "行业原件超过七天或与发布日、对象、网址不符。",
+        )
     require(all(k == row["id"] for k, row in facts.items()), "证据和出处未对应。")
     if {"fear", "breadth"} & facts.keys():
         from .decision_environment import validate_window
@@ -390,10 +499,11 @@ def prepare(request, *, cache=None, now=None, reader=None):
     require(
         isinstance(request, dict)
         and "question" in request
-        and not request.keys() - {"question", "previous_question", "originals", "alternate_pe"},
+        and not request.keys()
+        - {"question", "previous_question", "originals", "alternate_pe", "reports"},
         "只接收现时公共问题、可选上一句及已核原件。",
     )
-    q = {k: v for k, v in request.items() if k not in ("originals", "alternate_pe")}
+    q = {k: v for k, v in request.items() if k not in ("originals", "alternate_pe", "reports")}
     guide = discover(q)
     match = guide.get("public_decision")
     require(match, "请明确单一市场和所问操作。询价、回测、持仓与复盘请用原入口。")
@@ -402,6 +512,7 @@ def prepare(request, *, cache=None, now=None, reader=None):
         q,
         match,
         originals=request.get("originals"),
+        reports=request.get("reports"),
         alternate=request.get("alternate_pe"),
         cache=cache,
         now=now,
@@ -422,6 +533,17 @@ def collect_decision(request, match, *, cache=None, now=None, reader=None):
             "open_needs": [{"text": q, "status": "unavailable", "reason": why}],
             "next": why,
         }
+    asked = questions.wants_reports(q)
+    live = now is None and cache is None and not _local_only(request)
+    extras = {}
+    if match["action"] == "reports" or asked:
+        from .decision_reports import read_week, sources_only
+
+        path = cache or Path.home() / ".lei_signal_lab/cache"
+        clock = now or datetime.now(UTC)
+        if match["action"] == "reports":
+            return sources_only(q, match, path, clock, live=live)
+        extras["weekly"] = read_week(match["key"], path, clock, live=live)
     if match["key"] == "semi_unspecified":
         from .decision_inputs import read_public
 
@@ -460,11 +582,11 @@ def collect_decision(request, match, *, cache=None, now=None, reader=None):
             "status": "partial",
             "evidence": evidence,
             "distinct_calls": len(evidence),
-            "decision": {"stage": "needs_subject"},
+            "decision": {"stage": "needs_subject", **extras},
             "open_needs": needs,
             "next": why + " 可带上一句追问国内或美股。",
         }
-    packet = _freeze(request, match, cache=cache, now=now, reader=reader)
+    packet = _freeze(request, match, week=extras.get("weekly"), cache=cache, now=now, reader=reader)
     dated = {"checked_at": packet["checked_at"], "expected_close": packet["expected_close"]}
     market = (
         [
@@ -486,6 +608,12 @@ def collect_decision(request, match, *, cache=None, now=None, reader=None):
         "distinct_calls": len(evidence),
         "decision": {
             **dated,
+            **extras,
+            **(
+                {"reading_list": packet["reading_list"]}
+                if "reading_list" in packet and not extras
+                else {}
+            ),
             "subject": packet["scope"],
             "research": packet["research"],
             "stage": "evidence_only" if "price" in packet["facts"] else "missing_close",
