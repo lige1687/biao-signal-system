@@ -10,7 +10,7 @@ from collections import Counter
 from statistics import mean, median
 
 from lei_signal.market_context.observation_sessions import MarketClock
-from lei_signal.research.observation_timing import read_local
+from lei_signal.research.observation_timing import ObservationChanged, read_local
 
 # First *market date* after the goal and the outcome definitions were registered.
 # Never use a change to this cut to clear previous evidence.
@@ -33,6 +33,11 @@ def outcome(clock, prices, day, side):
     if len(previous) == 21 and all(d in prices for d in previous):
         result["prior_return"] = prices[day] / prices[previous[0]] - 1
     low = min(path) / path[0] - 1
+    peak, drawdown = path[0], 0.0
+    for px in path:
+        peak = max(peak, px)
+        drawdown = min(drawdown, px / peak - 1)
+    result.update(drawdown_pct=round(drawdown * 100, 4), positive=path[-1] > path[0])
     result.update(price_change_pct=w["return_pct"], low_pct=round(low * 100, 4))
     if risk:
         past = clock.days[max(i - 59, 0) : i + 1]
@@ -119,6 +124,10 @@ def summarize(rows):
     observed_hits = sum(r["event"] for r in alerts)
     simple_leads = [r["lead_sessions"] for r in simple if r.get("lead_sessions")]
     paired_leads = [r["lead_sessions"] for r in alerts if r.get("lead_sessions")]
+    # Count each decline once for BOTH methods, even if an alert switches
+    # off and on again. Compare the earliest qualifying dates on shared
+    # episodes only. Keep raw hits/false alarms as a separate workload.
+    simple_days = {r["day"] for r in simple}
     episodes = []
     for r in events:
         # First breach ends the risk interval. Opportunity needs the whole horizon.
@@ -128,9 +137,17 @@ def summarize(rows):
         e = episodes[-1]
         e["through"] = max(end, e["through"])
         e["low_pct"] = min(e["low_pct"], r["low_pct"])
-        if r["state"] == "first" and not e["first"]:
-            e["first"] = r["day"]
+        if r["state"] == "first":
+            if not e["first"]:
+                e["first"] = r["day"]
+                e["lead"] = r.get("lead_sessions")
+            if "prior_return" in r:
+                e.setdefault("matched", r["day"])
+        if r["day"] in simple_days:
+            e.setdefault("simple", r["day"])
     missed = [e for e in episodes if not e["first"]]
+    shared = [e for e in episodes if "matched" in e and "simple" in e]
+    episode_leads = [e["lead"] for e in episodes if e.get("lead")]
     return dict(
         firsts=len(firsts),
         hit=len(correct),
@@ -139,6 +156,8 @@ def summarize(rows):
         comparable=len(usable),
         episodes=len(episodes),
         missed_episodes=len(missed),
+        repeat_hits=len(correct) - (len(episodes) - len(missed)),
+        first_lead_per_episode=median(episode_leads) if episode_leads else None,
         separate_firsts=len(disjoint),
         separate_hits=sum(r["event"] for r in disjoint),
         separate_mean_gap_ex_best_pct=round(mean(split_gaps[:-1]), 4)
@@ -156,6 +175,13 @@ def summarize(rows):
         same_count=dict(
             eligible=len(paired),
             count=len(alerts),
+            observed_episodes=sum("matched" in e for e in episodes),
+            simple_episodes=sum("simple" in e for e in episodes),
+            observed_false=len(alerts) - observed_hits,
+            simple_false=len(simple) - baseline_hits,
+            common_episodes=len(shared),
+            observed_earlier=sum(e["matched"] < e["simple"] for e in shared),
+            simple_earlier=sum(e["simple"] < e["matched"] for e in shared),
             first_hits=observed_hits,
             simple_median_lead=median(simple_leads) if simple_leads else None,
             observed_median_lead=median(paired_leads) if paired_leads else None,
@@ -174,10 +200,48 @@ def summarize(rows):
     )
 
 
-def review(cache, now, markets=("cn", "us"), *, details=False):
-    from lei_signal.market_context.signal_forward_tracker import SIGNAL_TAXONOMY
+def separate_scores(rows, side):
+    """Keep the old prepaid-cash illustration out of the market judgement.
 
-    data = read_local(cache, now, include_quotes=True)
+    Existing origin files and the original event flag remain reproducible.
+    A broad-market event is a subsequent positive return. Its frequency and
+    magnitude still need comparison with the ordinary and same-count dates.
+    """
+    if side == "defense":
+        return summarize(rows), None
+    market = []
+    for row in rows:
+        if row["status"] == "complete" and row["state"] != "unknown":
+            clean = {k: v for k, v in row.items() if k != "versus_split_pct"}
+            clean["event"] = clean["positive"]
+            market.append(clean)
+        else:
+            market.append(row)
+    result = summarize(market)
+    valid = [r for r in market if r["status"] == "complete" and r["state"] != "unknown"]
+    alerts = [r for r in valid if r["state"] == "first"]
+    other = [r for r in valid if r["state"] != "first"]
+
+    def avg(group):
+        return mean(r["price_change_pct"] for r in group)
+
+    result.update(
+        ordinary_rate_pct=round(100 * mean(r["positive"] for r in valid), 2) if valid else None,
+        ordinary_return_pct=round(avg(valid), 4) if valid else None,
+        first_return_pct=round(avg(alerts), 4) if alerts else None,
+        first_minus_other_pct=round(avg(alerts) - avg(other), 4) if alerts and other else None,
+        worst_drawdown_pct=min((r["drawdown_pct"] for r in alerts), default=None),
+    )
+    return result, summarize(rows)
+
+
+def review(cache, now, markets=("cn", "us"), *, details=False):
+    try:
+        data = read_local(cache, now, include_quotes=True)
+    except ObservationChanged:
+        # Start once more from a consistent snapshot. Keep the original cutoff;
+        # a second change or a data error must not be turned into silence.
+        data = read_local(cache, now, include_quotes=True)
     result = dict(
         cut=START,
         markets={},
@@ -193,6 +257,8 @@ def review(cache, now, markets=("cn", "us"), *, details=False):
         if not summary.get("as_of"):
             result["gaps"].append(label + "交易日历待核，不能按普通工作日计算。")
             continue
+        from lei_signal.market_context.signal_forward_tracker import SIGNAL_TAXONOMY
+
         clock = MarketClock(market.upper(), now)
         names = [k for k in SIGNAL_TAXONOMY if k.startswith(market + "-")]
         latest = summary["as_of"]
@@ -214,12 +280,15 @@ def review(cache, now, markets=("cn", "us"), *, details=False):
                 r["day"] for r in valid if r["state"] == "first" and r["day"] in clock.complete[-5:]
             ]
             changes.extend((d, k) for d in recent)
+            score, cash = separate_scores(frozen, side)
             result["signals"][k] = dict(
                 benchmark=spec["benchmark_name"],
                 side=side,
                 latest=latest_row,
                 first_in_five=recent,
-                score=summarize(frozen),
+                score=score,
+                market_test="further_decline" if side == "defense" else "positive_vs_ordinary",
+                prepaid_cash_example=cash,
                 no_record=len(data["coverage"][k]["no_record"]),
                 recent_missing=sum(
                     d not in {row["day"] for row in valid[-5:]} for d in clock.complete[-5:]

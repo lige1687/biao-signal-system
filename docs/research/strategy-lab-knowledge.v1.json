@@ -1,8 +1,49 @@
 {
   "schema": "strategy-lab-knowledge/1.0",
-  "updated_at": "2026-12-22",
+  "updated_at": "2026-12-23",
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
+    {
+      "id": "ap-us-weekly-breadth-credit-increment-20261223",
+      "domain": "macro_timing",
+      "title": "把宽度水平和企业债利差的原始分组差异当成额外预警能力",
+      "keywords": [
+        "市场宽度",
+        "高于50日均价",
+        "标普500",
+        "企业债利差",
+        "高收益债",
+        "周度大跌预警",
+        "相同提醒次数",
+        "宏观增量"
+      ],
+      "scope": "2006年8月至2023年9月美国大盘796个可比周，次收盘后60个交易日内再跌一成。宽度为固定登记样本倒推，企业债缺旧版时间。只限本实验。",
+      "evidence": "12段下跌，事后各选30次，行情4段，加入宽度3段，加入利差5段，两项同用3段，简单跌幅也有5段。按时序合用多报对1段，晚一天反少1段。两项同加概率误差由0.105929升至0.107140。",
+      "economic_reason": "股价下跌本身会改变宽度和信用担忧。看清股票参与情况仍有用，独立预警缺历史原名单和新证据。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/independent-signals-2026-12-23.md"
+    },
+    {
+      "id": "ap-us-sector-facts-vs-relative-vs-plan-20261223",
+      "domain": "sector_rotation",
+      "title": "将出货增长、芯片跑赢大盘和一次投优于分批混算，或拿平均把握接近实际当作能挑时机",
+      "keywords": [
+        "半导体机会",
+        "台积电营收",
+        "产能利用率",
+        "电子产品出货",
+        "库存",
+        "行业相对机会",
+        "概率校准",
+        "改定投",
+        "机会识别"
+      ],
+      "scope": "美国电子业2017年6月至2023年5月共72个月末，台积电及美联储行业数据2019年6月至2023年5月共48个月末。与标普500基金比120个交易日，不外推。",
+      "evidence": "两项合用均未改进原法。48个起点跑赢36次，合并营收与产能报八成以上仅26次中的16次兑现，9个起点的行业胜负与现钱一次投既赚又胜过分批相反。产能单项加入后微小改善在后期和晚一天都翻转。",
+      "economic_reason": "名义出货含售价变化，一家公司营收不能代表市场预期差。相对少跌不等于赚钱，现钱分六次也不等于未来逐月到账。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/independent-signals-2026-12-23.md"
+    },
     {
       "id": "ap-medium-market-drivers-20261222",
       "domain": "macro_timing",

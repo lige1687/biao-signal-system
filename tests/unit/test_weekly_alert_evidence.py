@@ -115,3 +115,74 @@ def test_undeclared_calendar_never_rolls_into_a_weekday():
         outcome(c, dict.fromkeys(c.complete, 20), c.latest, "opportunity")["status"]
         == "calendar_unavailable"
     )
+
+
+def test_breadth_question_keeps_markets_and_private_requests_separate():
+    assert weekly_scope("这周宽度怎么看？") == ("participation", ("cn", "us"))
+    assert weekly_scope("这周A股市场宽度怎么样？") == ("participation", ("cn",))
+    assert weekly_scope("本周美股宽度如何") == ("participation", ("us",))
+    assert not weekly_scope("这周市场宽度怎么看？我的持仓要减吗")
+    assert not weekly_scope("这周市场宽度能预测下周涨跌吗")
+
+
+def test_participation_and_different_horizons_are_not_votes():
+    from lei_signal.copilot.weekly_breadth import add_breadth
+
+    week = dict(
+        market="us",
+        dates=["2026-12-11", "2026-12-18"],
+        index_cn="标普500",
+        index=dict(source_cn="收盘", current_pct=1.25),
+        pool_cn="标普500登记样本",
+        advancers=dict(total=4, common=4, current=dict(up=1, down=3)),
+        breadth=dict(
+            levels={
+                "20": dict(above=3, eligible=4, pct=75),
+                "50": dict(above=1, eligible=4, pct=25),
+                "200": dict(above=0, eligible=3, pct=0),
+            }
+        ),
+    )
+
+    def view():
+        evidence = dict(
+            strongest_counterevidence_cn="不能将这些期限当成独立证据。",
+            dominant_evidence_cn="",
+            approved_research=[],
+        )
+        lean = dict(continue_observing_spec={}, what_would_change_view_cn="")
+        rows = dict(
+            topic="participation",
+            gaps=[],
+            limitations=[],
+            status="complete",
+            four_questions=dict(q2_what_matters_most=evidence, q4_options_and_lean=lean),
+        )
+        add_breadth(rows, [week])
+        return rows
+
+    report = view()
+    text = report["markdown"]
+    assert "只有20日过半" in text and "3只跌" in text
+    assert "官方名单" in text and "下次周收盘" in text and "沪深" not in text
+    assert "75.00%" in report["four_questions"]["q2_what_matters_most"]["dominant_evidence_cn"]
+    assert not report["four_questions"]["q2_what_matters_most"]["approved_research"]
+    week["breadth"]["levels"]["20"].update(above=2, pct=50)
+    tie = view()
+    assert "刚好一半" in tie["markdown"] and "只有20日过半" not in tie["markdown"]
+    del week["breadth"]["levels"]
+    partial = view()
+    assert "不同期限均价比例待核" in partial["markdown"]
+    assert "只有20日过半" not in partial["markdown"] and "25.00%" not in partial["markdown"]
+
+
+def test_missing_prices_cannot_decide_a_majority():
+    from lei_signal.copilot.weekly_breadth import _coverage
+
+    counts = dict(total=10, eligible=8, up=5, down=3)
+    row = dict(evidence=counts)
+    assert _coverage(row) == ""
+    counts.update(up=6, down=2)
+    assert "缺的2只即使全跌" in _coverage(row)
+    counts.update(up=1, down=7)
+    assert "缺的2只即使全涨" in _coverage(row)

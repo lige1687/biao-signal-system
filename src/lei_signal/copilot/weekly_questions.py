@@ -146,6 +146,23 @@ def weekly_scope(question):
     if not isinstance(question, str) or not 1 <= len(question) <= 240:
         return None
     text = "".join(unicodedata.normalize("NFKC", question).lower().split())
+    width = re.fullmatch(
+        r"(?:这周|本周|周末)(?:的)?(中美|国内|中国|a股|美股|美国)?(?:市场|股市|大盘)?"
+        r"(?:的)?宽度(?:如何|怎么样|怎么看|有变化吗|说明什么|能看出什么)?[?。!]*",
+        text,
+    )
+    if width:
+        area = width[1]
+        markets = _BOTH if not area or area == "中美" else (
+            ("us",) if area in {"美股", "美国"} else ("cn",)
+        )
+        return "participation", markets
+    if re.fullmatch(
+        r"(?:这周|本周|周末)(?:的)?(?:四项验收|四项验证)(?:结果|进展)?"
+        r"(?:怎么样|如何|到哪了|有变化吗)?[?。!]*",
+        text,
+    ):
+        return "alert_evidence", _BOTH
     if re.fullmatch(r"(?:这周|本周|周末)(?:的)?(?:风险和机会|机会和风险)提醒(?:怎么样|如何|准不准|有用吗|有变化吗)[?。!]*", text):
         return "alert_evidence", _BOTH
     if "上周" in text and not re.search(r"本周|这一?周|上周比|[比较]上周", text):
@@ -234,15 +251,25 @@ def build_weekly(question, *, now, cache_dir=None, previous_question=None):
 
     from lei_signal.api.config import cache_root
 
-    from .weekly_market import read_market_week
-    from .weekly_summary import summarize
-
     topic, markets = scope
     cache = Path(cache_dir if cache_dir is not None else cache_root())
     if topic == "alert_evidence":
         from .weekly_alert_review import weekly_alert_report
 
-        return weekly_alert_report(cache, now, markets)
+        report = weekly_alert_report(cache, now, markets)
+        if "四项" in question:
+            from .weekly_alert_review import four_checks
+
+            four_checks(report)
+        elif report["status"] != "missing":
+            from .weekly_breadth import add_breadth
+            from .weekly_market import read_market_week
+
+            add_breadth(report, [read_market_week(m, cache, now) for m in markets])
+        return report
+    from .weekly_market import read_market_week
+    from .weekly_summary import summarize
+
     weeks = [] if topic == "semiconductor" else [read_market_week(m, cache, now) for m in markets]
     industry = None
     if topic in {"semiconductor", "market_and_sector"}:
@@ -286,6 +313,10 @@ def build_weekly(question, *, now, cache_dir=None, previous_question=None):
         from .weekly_alert_review import combine_weekly
 
         combine_weekly(result, check)
+    if topic == "participation" and "宽度" in question:
+        from .weekly_breadth import add_breadth
+
+        add_breadth(result, weeks)
     if followup:
         result["continued_from"] = "previous_public_weekly_question"
     return result

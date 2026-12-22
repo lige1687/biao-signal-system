@@ -441,6 +441,10 @@ def observation_progress(data, expected):
     return markets, issues
 
 
+class ObservationChanged(ValueError):
+    """A writer changed an input while the observations were being checked."""
+
+
 def read_local(cache, now=None, *, include_quotes=False):
     """Read only current public quotes and frozen observations. No writes, refresh or alerts."""
     from lei_signal.market_context.observation_book import read_book
@@ -472,7 +476,7 @@ def read_local(cache, now=None, *, include_quotes=False):
     if include_quotes:  # Same checked source snapshot for path-dependent follow-up.
         result["quotes"] = quotes
     if prior != versions():
-        raise ValueError("读取期间原始资料已更新，请重新核对。")
+        raise ObservationChanged("读取期间原始资料已更新，请重新核对。")
     return result
 
 
