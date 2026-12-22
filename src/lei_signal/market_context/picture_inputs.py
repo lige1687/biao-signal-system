@@ -59,8 +59,8 @@ def close_window(raw, zone, expected):
     return q
 
 
-def closes(cache, now, *, symbol="^NDX"):
-    from lei_signal.api.close_sessions import last_completed
+def cached_closes(cache, now, *, symbol):
+    """Verify the original observations and their collection time before checking freshness."""
     from lei_signal.market_context.completed_fund_bars import _complete
 
     zone = {"^NDX": NY, "^GSPC": NY, "^SOX": NY, "000300.SS": CN, "000688.SS": CN}[symbol]
@@ -72,6 +72,13 @@ def closes(cache, now, *, symbol="^NDX"):
     check(meta.get("kind") == "bars" and fetched.tzinfo and fetched <= now)
     raw = _complete(path, symbol, zone, now)
     check(not companion.is_symlink() and json.loads(companion.read_bytes()) == meta)
+    return raw, zone
+
+
+def closes(cache, now, *, symbol="^NDX"):
+    from lei_signal.api.close_sessions import last_completed
+
+    raw, zone = cached_closes(cache, now, symbol=symbol)
     return close_window(raw, zone, last_completed(now, zone.key))
 
 

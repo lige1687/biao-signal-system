@@ -54,9 +54,15 @@ def _fund(cache, now, end, *, live):
     return prices, "雷系统行情"
 
 
-def _market(cache, asset, now, end, *, live=False):
+def _market(cache, asset, now, end, *, live=False, ndx_bundle=None):
+    previous_end = None
     if asset.fund:
         q, source = _fund(cache, now, end, live=live)
+    elif asset.symbol == "^NDX" and live:
+        from lei_signal.market_context import ndx_sources
+
+        q, previous_end = ndx_sources.verified_window(cache, now, end, ndx_bundle)
+        source = "纳斯达克，圣路易斯联储收录" if previous_end else "雷系统行情"
     else:
         q, source = src.closes(cache, now, symbol=asset.symbol), "雷系统行情"
     unit, precision = ("元", 3) if asset.fund else ("点", 2)
@@ -100,6 +106,11 @@ def _market(cache, asset, now, end, *, live=False):
             else "指数点位不能代替基金净值。历史涨跌不能证明见底或便宜。"
         ),
     )
+    if previous_end:
+        row["urls"].append(ndx_sources.PRICES)
+        row["limit"] = (
+            f"本机只到{previous_end}。半年行情整体采用联储收录的纳指100收盘。" + row["limit"]
+        )
     return row, points
 
 
@@ -203,7 +214,7 @@ def _research():
     }
 
 
-def valuation(data, cache, now, *, live, alternate=None):
+def valuation(data, cache, now, *, live, alternate=None, ndx_bundle=None):
     """One matched Nasdaq series. A missing vintage must never fall back to S&P earnings."""
     from datetime import date
 
@@ -212,7 +223,15 @@ def valuation(data, cache, now, *, live, alternate=None):
 
     end = date.fromisoformat(data["expected_close"])
     try:
-        raw = ndx.read(cache, now, end, data["curves"]["price"], live=live)
+        raw = ndx.read(
+            cache, now, end, data["curves"]["price"], live=live, payload=ndx_bundle or None
+        )
+    except provider.LaggingValuation as exc:
+        data["gaps"].append(
+            f"本次能核实的纳指100市盈率只到{exc.latest}。不能配{end}的利率算股债差，"
+            "也不能据此说现在便宜。"
+        )
+        return
     except provider._FAILED + (ImportError,):
         data["gaps"].append(
             "纳斯达克100同日市盈率、国债或三年历史未核齐。缺股债差和上下轨，不借用标普数据。"
@@ -313,7 +332,14 @@ def read_public(scope, cache, now):
 
     read(
         asset.name + "截至" + str(end) + "的半年收盘",
-        lambda: _market(cache, asset, now, end, live=scope.get("live", False)),
+        lambda: _market(
+            cache,
+            asset,
+            now,
+            end,
+            live=scope.get("live", False),
+            ndx_bundle=scope.get("ndx_bundle"),
+        ),
     )
     if asset.market == "us":
         read("美国实际利率", lambda: _rate(cache, now, False))

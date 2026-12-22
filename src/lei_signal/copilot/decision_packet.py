@@ -275,8 +275,12 @@ def _freeze(
     if now is None:
         clock = datetime.now(UTC)
     live = now is None and cache is None and not local_only
+    need_gap = questions.wants_valuation(request["question"], match)
+    ndx_bundle = {} if live and need_gap else None
     data = read_public(
-        {**scope, "live": live}, cache or Path.home() / ".lei_signal_lab/cache", clock
+        {**scope, "live": live, "ndx_bundle": ndx_bundle},
+        cache or Path.home() / ".lei_signal_lab/cache",
+        clock,
     )
     with_reports = questions.include_disclosures(request["question"], match)
     require(not reports or with_reports, "本题未包含研报核查，请按原问题取数。")
@@ -296,7 +300,6 @@ def _freeze(
             data["reading_list"] = week["reviewed"]
         if week["items"] or questions.wants_reports(request["question"]):
             data["gaps"].extend(week["gaps"])
-    need_gap = questions.wants_valuation(request["question"], match)
     require(need_gap or alternate is None, "该对照只用于本题的纳指估值。")
     if need_gap:
         from .decision_environment import add_context
@@ -308,6 +311,7 @@ def _freeze(
             clock,
             live=live,
             alternate=alternate,
+            ndx_bundle=ndx_bundle,
         )
     if now is None:
         clock = datetime.now(UTC)

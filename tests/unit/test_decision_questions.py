@@ -199,8 +199,18 @@ def test_partial_quote_failure_still_returns_price(monkeypatch):
 
     monkeypatch.setattr(inputs, "read_public", sample_prices)
     monkeypatch.setattr(otc_questions, "collect_terms", broken)
+
+    # Exercise the actual collect route on the Monday before the US close.
+    class TestClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return NOW.astimezone(tz)
+
+    monkeypatch.setattr(packet, "datetime", TestClock)
+    monkeypatch.setattr(inputs, "valuation", lambda *a, **kw: None)
     out = collect({"question": MIXED})
     assert len(out["evidence"]) == 1 and out["evidence"][0]["facts"]["price"]
+    assert out["evidence"][0]["as_of"]["expected_close"] == "2026-12-18"
     assert "不能判断买哪只" in str(out["open_needs"])
 
 

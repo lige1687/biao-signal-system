@@ -158,6 +158,14 @@ def _archive(seed=None):
     )
 
 
+class LaggingValuation(ValueError):
+    """A valid historical release did not yet cover the requested US close."""
+
+    def __init__(self, latest):
+        self.latest = latest
+        super().__init__(f"本次能核实的纳指100市盈率只到{latest}。")
+
+
 def align(rows, at, end):
     """Pair to the last closed US session at the vendor timestamp, never the CSV filename.
 
@@ -196,6 +204,8 @@ def align(rows, at, end):
             if first_at <= stamp:
                 continue
         result[session] = stamp, pe
+    if result and end not in result:
+        raise LaggingValuation(max(result))
     check(end in result)
     counts["shifted"] = sum(d != ts.date() for d, (ts, _) in result.items())
     return {d.isoformat(): v[1] for d, v in sorted(result.items())}, counts
@@ -310,7 +320,48 @@ def price_table(text, now, end):
             check(math.isfinite(value) and value > 0)
             data[pd.Timestamp(day)] = value
     check(len(data) >= 750 and 0 <= (end - max(data).date()).days <= 7)
+    available = last_completed(release, NY.key)
+    check(available is not None and max(data).date() <= available)
     return pd.Series(data, dtype=float)
+
+
+def verified_window(cache, now, end, bundle=None):
+    """Use one series. A local hole or a conflicting overlapping close is not a late update.
+
+    Call only for an online current question. The optional per-question dictionary
+    shares a single published snapshot with the valuation read, never the user packet.
+    """
+    from .picture_inputs import cached_closes, close_window
+
+    check(end is not None and end == last_completed(now, NY.key))
+    local, zone = cached_closes(cache, now, symbol="^NDX")
+    check(zone == NY and local is not None and len(local))
+    through = local.index[-1].date()
+    check(through <= end)
+    if through == end:
+        return close_window(local, NY, end), None
+    # Do not download if the prior series itself is incomplete or far out of date.
+    previous = close_window(local, NY, through)
+    start = pd.Timestamp(end) - pd.DateOffset(months=6)
+    common = previous.loc[start:]
+    check(len(common) >= 110)
+    text = None
+    if bundle is not None:
+        check(not bundle)
+        try:
+            bundle.update(acquire(cache, now, end, live=True))
+            text = bundle.get("prices")
+        except _FAILED:
+            # An unrelated earnings or bond feed must not prevent an index check.
+            pass
+    if not text:
+        text = _get(PRICES, 2_000_000).decode("utf-8-sig")
+    current = close_window(price_table(text, now, end), NY, end)
+    overlap = current.loc[: pd.Timestamp(through)]
+    check(overlap.index.equals(common.index))
+    # Same tolerance as the existing Nasdaq-100 historical illustration.
+    check(all(abs(q - r) <= max(0.25, 0.00001 * q) for q, r in zip(overlap, common, strict=True)))
+    return current, through
 
 
 def _optional(url, limit):
