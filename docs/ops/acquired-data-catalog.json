@@ -1,4 +1,25 @@
 {
+  "latest_medium_market_drivers": {
+    "captured": "2026-12-22",
+    "scope": "中美利润增长来源、经营现金和盈利预期的中期研究。当前公开资料与固定日期的行业原文分开。",
+    "reference": "docs/research/earnings-drivers-2026-12-22.json",
+    "sources": [
+      "国家统计局工业利润和增长贡献解读",
+      "东方财富按报告期汇总的上市企业财报",
+      "FactSet 年度展望及季度盈利周刊",
+      "美国财政部十年通胀保值债券实际利率及联储转发表",
+      "沪深300市值加权股债比较",
+      "中证指数公布的沪深300名单"
+    ],
+    "scope_notes": "分清增长率、百分点贡献、同一目标期的总额变动、已报告与预测混合值。当前样本存在存续偏差，不能作为历史交易池。",
+    "offline_reader": "PYTHONPATH=src python3 -m lei_signal.research.earnings_reading",
+    "current": "只读已有公开缓存和经济周历，缺更新明确列出。季度比较需要完整的相同报告期资料。",
+    "historical_reader": "加 --example 另读已核对的12月22日版。加 --json 查来源、覆盖和分组。新闻正文和机构周刊未自动更新。",
+    "evidence": "docs/experiments/raw/medium-market-drivers-2026-12-22/stage-4.json",
+    "methods": "docs/experiments/raw/medium-market-drivers-2026-12-22/reproduce.md",
+    "report": "docs/experiments/medium-market-drivers-2026-12-22.md",
+    "usage": "仅研究。无增仓减仓或实盘许可。"
+  },
   "latest_macro_forecast_history": {
     "captured": "2026-12-22",
     "scope": "中美经济预期的接收记录与预定公布时刻。按来源和版本分开，只有研究用途。",
