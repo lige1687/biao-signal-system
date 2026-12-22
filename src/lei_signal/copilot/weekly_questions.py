@@ -146,6 +146,8 @@ def weekly_scope(question):
     if not isinstance(question, str) or not 1 <= len(question) <= 240:
         return None
     text = "".join(unicodedata.normalize("NFKC", question).lower().split())
+    if re.fullmatch(r"(?:这周|本周|周末)(?:的)?(?:风险和机会|机会和风险)提醒(?:怎么样|如何|准不准|有用吗|有变化吗)[?。!]*", text):
+        return "alert_evidence", _BOTH
     if "上周" in text and not re.search(r"本周|这一?周|上周比|[比较]上周", text):
         return None
     if scope := _comparison_scope(text):
@@ -237,6 +239,10 @@ def build_weekly(question, *, now, cache_dir=None, previous_question=None):
 
     topic, markets = scope
     cache = Path(cache_dir if cache_dir is not None else cache_root())
+    if topic == "alert_evidence":
+        from .weekly_alert_review import weekly_alert_report
+
+        return weekly_alert_report(cache, now, markets)
     weeks = [] if topic == "semiconductor" else [read_market_week(m, cache, now) for m in markets]
     industry = None
     if topic in {"semiconductor", "market_and_sector"}:
@@ -267,6 +273,19 @@ def build_weekly(question, *, now, cache_dir=None, previous_question=None):
         normalized = "".join(unicodedata.normalize("NFKC", question).lower().split())
         focus = _focus(normalized) if topic == "connections" else []
         attach_comparisons(result, cache, now, live=cache_dir is None, focus=focus)
+    if topic in {"market", "market_and_sector"} and "机会" in question and "风险" in question:
+        from .weekly_alert_review import weekly_alert_report
+
+        check = weekly_alert_report(cache, now, markets)
+        result["alert_evidence"] = check["alert_evidence"]
+        result["limitations"] = list(dict.fromkeys(result["limitations"] + check["limitations"]))
+        result["sources"] = list(dict.fromkeys(result["sources"] + check["sources"]))
+        result["gaps"] = list(dict.fromkeys(result["gaps"] + check["gaps"]))
+        if check["gaps"] and result["status"] == "complete":
+            result["status"] = "partial"
+        from .weekly_alert_review import combine_weekly
+
+        combine_weekly(result, check)
     if followup:
         result["continued_from"] = "previous_public_weekly_question"
     return result

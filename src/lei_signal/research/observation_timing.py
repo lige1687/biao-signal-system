@@ -441,7 +441,7 @@ def observation_progress(data, expected):
     return markets, issues
 
 
-def read_local(cache, now=None):
+def read_local(cache, now=None, *, include_quotes=False):
     """Read only current public quotes and frozen observations. No writes, refresh or alerts."""
     from lei_signal.market_context.observation_book import read_book
     from lei_signal.market_context.observation_sources import reference_files, references
@@ -469,6 +469,8 @@ def read_local(cache, now=None):
     stamp = now or datetime.now(UTC)
     result = audit_current(raw, SIGNAL_TAXONOMY, quotes, stamp)
     result["last_collection"] = _collection(status, stamp, result["summary"])
+    if include_quotes:  # Same checked source snapshot for path-dependent follow-up.
+        result["quotes"] = quotes
     if prior != versions():
         raise ValueError("读取期间原始资料已更新，请重新核对。")
     return result
