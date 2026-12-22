@@ -17,6 +17,14 @@ if __name__ == "__main__":
     print(json.dumps(run(scopes=tuple(args.scope or SCOPES), force=args.force), ensure_ascii=False))
     if not args.scope:
         try:
+            from lei_signal.market_context.forecast_archive import refresh_forecasts
+
+            capture = refresh_forecasts()
+            if capture["status"] == "error":
+                print("经济预期本次未取得", capture["reason"], file=sys.stderr)
+        except Exception as exc:
+            print("经济预期本次未留存", type(exc).__name__, file=sys.stderr)
+        try:
             from lei_signal.market_context.china_collection import refresh_china
 
             refresh_china()

@@ -1,3 +1,9 @@
+# 中美事前预期与公告后价格表现（2026-12-22）
+
+[历史比较与预期留存](../experiments/news-price-divergence-2026-12-22.md)按收到时间查第一版和修订。公开周历留存中美待公布预期，长桥先留两条制造业原件。过了预告时间、改期和无预测的项目单独核实，不能补成当时已知。机器目录可查 latest_macro_forecast_history。
+
+---
+
 # 行业横截面观察资料补齐（2026-11-03）
 
 新增独立资料包：[横截面观察接续报告](../experiments/market-increment-map-2026-11-02.md)。沪深300十大行业价格指数640共同交易日至2026-11-02；11只Sector SPDR行业ETF499完整交易日至2026-10-30，11/2未收盘已排除。原响应、分红拆分、指标与指纹在[外盘读取包](</Volumes/win+mac通用/LeiSignal-新实验结果/market-increment-map-20261102/market-increment-map-20261102-20261103T001645-6461aa2fb48e/result/data-package.json>)，机器入口为 `latest_cross_section_observation`。

@@ -1,4 +1,18 @@
 {
+  "latest_macro_forecast_history": {
+    "captured": "2026-12-22",
+    "scope": "中美经济预期的接收记录与预定公布时刻。按来源和版本分开，只有研究用途。",
+    "weekly": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+    "origin": "Forex Factory 本周经济日历，长桥只导入两条已有时间凭据的资料。",
+    "coverage": "本批公开周历11条，长桥中美制造业各一条。各条的预计时间与真实发布时间需单独查证。",
+    "location": "~/.lei_signal_lab/forecast-history/releases.sqlite3",
+    "offline_reader": "PYTHONPATH=src python3 -m lei_signal.market_context.forecast_archive --audit --brief",
+    "historical_reader": "加 --as-of 2026-12-22T11:00:00+08:00 只看当时已收到的版本。加 --history 包括过了预定时间的条目。",
+    "first_capture": "docs/experiments/raw/news-price-divergence-2026-12-22/initial-receipts.json",
+    "methods": "docs/experiments/raw/news-price-divergence-2026-12-22/reproduce.md",
+    "report": "docs/experiments/news-price-divergence-2026-12-22.md",
+    "trial": "原市场完整更新时顺带读取。成功后至少六小时再取。尚缺官方初值与连续盈利预测。无交易许可。"
+  },
   "schema": "lei-acquired-data-location-catalog/1",
   "updated_at": "2026-10-30T17:10:14.351822+00:00",
   "scope": "Data acquired or referenced in this conversation; not a census of every project database. Existing reports and their qualifications remain authoritative.",
