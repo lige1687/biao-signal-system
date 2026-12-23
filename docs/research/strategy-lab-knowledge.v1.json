@@ -4,6 +4,29 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "ap-cn-us-forecast-average-20261223",
+      "domain": "macro_timing",
+      "title": "把多个预测取平均的论文直接解释为三项同向加大定投",
+      "keywords": [
+        "估值",
+        "趋势",
+        "均线",
+        "预测组合",
+        "历史均值",
+        "等权平均",
+        "利率",
+        "信贷",
+        "月度定投",
+        "沪深300",
+        "标普500"
+      ],
+      "scope": "价格指数逐月检验至2023年，国内123笔、美国203笔。仅新增资金等一月，既有资产不卖。",
+      "evidence": "全部预测平均相对历史均值，月度平均平方误差国内高1.77%、美国高1.21%。按负值等一期，终值国内少0.61%、美国少0.19%。美国六次等待全在2009年上半年。",
+      "economic_reason": "不同观测值负相关，预测犯错仍可高度同步。预测取平均、三项打分与多资产仓位研究需分开验收。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/cn-us-forecast-average-2026-12-23.md"
+    },
+    {
       "id": "ap-cn-us-recovery-spread-joint-20261223",
       "domain": "macro_timing",
       "title": "把高股债利差和普跌恢复直接相加，认作已验证的双重机会",
