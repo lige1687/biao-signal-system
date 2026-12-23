@@ -4,6 +4,47 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "ap-historical-breadth-universe-and-extremes-20261223",
+      "domain": "macro_timing",
+      "title": "把现存样本回看得到的标普高宽度胜率当成历年真实提醒能力",
+      "keywords": [
+        "市场宽度",
+        "成分股",
+        "标普500",
+        "50日均线",
+        "85%",
+        "15%",
+        "当年名单",
+        "极值",
+        "幸存者偏差"
+      ],
+      "scope": "1994年至2023年标普基金旧提醒当日。仅输入审查，另用历史成员区间、复权价和缺数上下界。未重跑未来表现。",
+      "evidence": "7552个共同日的极值分档有252日无论怎样分配缺失报价都不同。旧44次高宽度22次仍过线、21次不过、1次未知。旧21次低宽度有19次仍成立。",
+      "economic_reason": "名单、报价、复权与记录完整性都会改变参与比例。先核当日名单与价格，再评价极端状态是否有用。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/extreme-breadth-value-2026-12-23.md"
+    },
+    {
+      "id": "ap-erp-overlap-decomposition-20261223",
+      "domain": "macro_timing",
+      "title": "把三年股债利差和十年高分位当作同一个极值，或把60日间隔的全年表现当作独立样本",
+      "keywords": [
+        "沪深300",
+        "标普500",
+        "股债利差",
+        "ERP",
+        "10年分位",
+        "3年标准差",
+        "提前提醒",
+        "利率变化"
+      ],
+      "scope": "11月及12月既有研究的触发日期、期限、对照与利率变化核对。周观察缺当年完整发布记录。",
+      "evidence": "沪深300首次上穿7次中3次当周债息贡献较大。12月按60日间隔的6次均在该7次里。严格十年最高一成6次的250期互不重叠只留3次。2006年11月起标普高利差5次仅留2次。",
+      "economic_reason": "同一轮价格和利率变化会多次触发。股价、盈利和国债利率变化的金融含义不同，需分别解释。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/extreme-breadth-value-2026-12-23.md"
+    },
+    {
       "id": "ap-us-weekly-breadth-credit-increment-20261223",
       "domain": "macro_timing",
       "title": "把宽度水平和企业债利差的原始分组差异当成额外预警能力",
