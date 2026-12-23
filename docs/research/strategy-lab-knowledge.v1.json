@@ -4,6 +4,26 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "ap-cn-us-recovery-spread-joint-20261223",
+      "domain": "macro_timing",
+      "title": "把高股债利差和普跌恢复直接相加，认作已验证的双重机会",
+      "keywords": [
+        "市场宽度",
+        "股债利差",
+        "当年成分",
+        "恢复",
+        "高位收窄",
+        "沪深300",
+        "标普500",
+        "极值"
+      ],
+      "scope": "沪深含退出样本与历史标普成分。国内2013年、美股2006年起按周向前检验至2023年，未使用后续保留期。",
+      "evidence": "高利差与宽度恢复主检验无同周。两地机会和风险组合在同日起点都未超过较好单项。沪深300高利差三轮均上涨但两轮越线当周主要由债息下降推动。标普高位收窄33次中6次跌一成，27次未跌一成。",
+      "economic_reason": "盈利相对价格、债息与反弹参与度含义不同。条件同时出现的次数、等候的价格变化和多报漏报均须与同日起点对照。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/cn-us-extreme-increment-2026-12-23.md"
+    },
+    {
       "id": "ap-historical-breadth-universe-and-extremes-20261223",
       "domain": "macro_timing",
       "title": "把现存样本回看得到的标普高宽度胜率当成历年真实提醒能力",
