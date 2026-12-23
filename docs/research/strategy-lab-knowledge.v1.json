@@ -4,6 +4,26 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "ap-cn-us-breadth-five-day-recovery-20261223",
+      "domain": "macro_timing",
+      "title": "把宽度五天内曾低与连续五天脱离低位混用，或将少跌回直接等同于多赚",
+      "keywords": [
+        "市场宽度",
+        "连续五天",
+        "五日确认",
+        "首次回升",
+        "宏观模型",
+        "深度研究",
+        "沪深300",
+        "标普500"
+      ],
+      "scope": "同一批低位周，沪深全体合格股票对沪深300，标普历史成分对标普500。历史至2023年，期末固定，现金零息。",
+      "evidence": "两种确认后都有五天可比时，沪深11轮中重回低位由4轮减为3轮，标普13轮中由4轮减为2轮。三次差别中两次期末更差。全部12轮和13轮平均收益差分别为正2.68和负1.49个百分点。",
+      "economic_reason": "原文两组都等五天，不能单独归因。多等使观察期后移，也使投入时间缩短，参与度稳定不等于买价更低。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/cn-us-breadth-five-day-recovery-2026-12-23.md"
+    },
+    {
       "id": "ap-nvda-consensus-comparison-20261223",
       "domain": "sector_rotation",
       "title": "将英伟达旧指引与实际之差当成新消息，或把首日涨幅算成事后能赚到的收益",
