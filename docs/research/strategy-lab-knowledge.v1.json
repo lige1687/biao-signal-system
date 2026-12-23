@@ -4,6 +4,27 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "ap-nvda-consensus-comparison-20261223",
+      "domain": "sector_rotation",
+      "title": "将英伟达旧指引与实际之差当成新消息，或把首日涨幅算成事后能赚到的收益",
+      "keywords": [
+        "英伟达",
+        "半导体",
+        "财报",
+        "事前预期",
+        "预告",
+        "公司指引",
+        "深度研究",
+        "市场反应",
+        "行业基金"
+      ],
+      "scope": "2022和2023年八次英伟达财报和一次提前预告，七次有完整观察期。首日以后20个交易日，美国半导体基金与大盘和纳指100基金同期比较。",
+      "evidence": "2022年8月已经提前16日下修。2023年5月行业首日跑赢大盘7.73个百分点，随后相对大盘只多0.11个百分点，相对纳指100少0.88个百分点。",
+      "economic_reason": "公开预告可能早已引起价格反应。营收同比、公司原指引、当时的分析师汇总预测回答不同问题，公告后个股上涨也不保证行业仍有额外回报。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/semi-earnings-expectations-2026-12-23.md"
+    },
+    {
       "id": "ap-cn-us-forecast-average-20261223",
       "domain": "macro_timing",
       "title": "把多个预测取平均的论文直接解释为三项同向加大定投",
