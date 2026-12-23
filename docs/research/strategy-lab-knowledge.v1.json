@@ -4,6 +4,47 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "periodic-overlap-concentration-20261224",
+      "domain": "portfolio",
+      "title": "把重叠的五年定投都领先当成多轮独立成功，或把整笔现金分批等同于逐月到账",
+      "keywords": [
+        "每月定投",
+        "分批",
+        "宽基",
+        "沪深300",
+        "科创50",
+        "纳指",
+        "标普",
+        "股债利差",
+        "市场宽度",
+        "延迟投入",
+        "重叠窗口",
+        "按期投入"
+      ],
+      "scope": "2016年9月至2023年7月的83笔人民币定投，另看美国本土和科创50短期。",
+      "evidence": "每月入金1,000元，趋势弱加股债利差偏低时等一个月，83笔合计沪深300多153元，标普少58元，纳指少10元。科创50只比到32笔，暂不改定投。另一条件为趋势弱且盈利相对股价偏低，24个五年起点全覆盖2018年12月，标普和纳指只有三次延后，均仅一次多赚。",
+      "economic_reason": "同一轮下跌在多组起点中反复出现。工资只能到账后再分配，最低收费还可能抵消分笔收益。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/cn-us-periodic-contributions-2026-12-24.md"
+    },
+    {
+      "id": "common-training-history-20261224",
+      "domain": "macro_timing",
+      "title": "比较市场宽度有没有新增帮助时，切到较短历史却仍与长历史训练的对照比",
+      "keywords": [
+        "市场宽度",
+        "股票名单",
+        "风险预警",
+        "同一训练期",
+        "信号增量"
+      ],
+      "scope": "沪深300成分宽度，2015年起的月度评估。",
+      "evidence": "国内近高收窄且低于200日均价未触发过，沿用不同训练历史竟出现误差差别。两边同月重算后差别为零。",
+      "economic_reason": "原始数据可用期不同引起训练时间差，可能被错当新条件带来的帮助或拖累。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/cn-us-periodic-contributions-2026-12-24.md"
+    },
+    {
       "id": "earnings-aggregate-vs-industry-20261224",
       "domain": "macro_timing",
       "title": "把大盘行业普遍下调等同于科技行业盈利一定下降，或拿后版回顾替代当时预测",
