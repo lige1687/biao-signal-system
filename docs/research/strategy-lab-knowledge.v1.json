@@ -1,8 +1,29 @@
 {
   "schema": "strategy-lab-knowledge/1.0",
-  "updated_at": "2026-12-23",
+  "updated_at": "2026-12-24",
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
+    {
+      "id": "earnings-aggregate-vs-industry-20261224",
+      "domain": "macro_timing",
+      "title": "把大盘行业普遍下调等同于科技行业盈利一定下降，或拿后版回顾替代当时预测",
+      "keywords": [
+        "盈利预期",
+        "上调公司占比",
+        "盈利修订",
+        "标普500",
+        "市场宽度",
+        "股债利差",
+        "盈利下调",
+        "预测版本",
+        "行业扩散"
+      ],
+      "scope": "标普500按季度的盈利增长，2020年前三季。国内只核可比性。",
+      "evidence": "2020年前三季，标普500盈利增速更新预测比季初参考平均少错4.70个百分点。第二季11个行业全下调，信息技术却增长3.4%。样本太少，不改变定投。2月28日原版第一季增速0.7%，3月6日回顾为0.5%。第三季逐行业比统一调整多错0.41个百分点。",
+      "economic_reason": "大盘调整会掩盖行业分歧，预测也可能过度反应。公司数和行业数不同，原始版本与事后回列不可混用。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/earnings-revisions-and-participation-2026-12-24.md"
+    },
     {
       "id": "cn-us-delayed-confirmation-20261223",
       "domain": "macro_timing",
