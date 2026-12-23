@@ -4,6 +4,28 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "cn-us-delayed-confirmation-20261223",
+      "domain": "macro_timing",
+      "title": "把等确认期间已经跌掉的部分当成新提醒之后能避开的损失",
+      "keywords": [
+        "市场宽度",
+        "股债利差",
+        "ERP",
+        "高位收窄",
+        "极值",
+        "均线",
+        "第二确认",
+        "等候",
+        "提前预警",
+        "双重确认"
+      ],
+      "scope": "中美旧验证周，沪深300与标普500，至2023年。各自分开计数。",
+      "evidence": "标普收窄后等跌破200日均价，沿旧起点算11次提醒有4次提前。从提醒后第一个可执行收盘起重算60日内再跌一成，只有1次提前，与单看跌破均价同一天。低宽度等双重确认相比只等回升，标普平均少5.75个百分点。",
+      "economic_reason": "均价与市场宽度都来自价格，确认需要时间，缩短持有同时错过上涨。原起点只能用来评价最初判断，实际提醒必须从可执行时点再算，并留相同等待对照。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/cn-us-breadth-value-second-check-2026-12-23.md"
+    },
+    {
       "id": "us-cn-spread-price-age-20261223",
       "domain": "macro_timing",
       "title": "把旧周盈利相对旧股价的比例当作今天能买到的估值",
