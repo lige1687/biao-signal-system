@@ -4,6 +4,27 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "us-cn-spread-price-age-20261223",
+      "domain": "macro_timing",
+      "title": "把旧周盈利相对旧股价的比例当作今天能买到的估值",
+      "keywords": [
+        "市场宽度",
+        "股债利差",
+        "盈利收益率",
+        "股债性价比",
+        "股票风险溢价",
+        "ERP",
+        "资料发布时间",
+        "匹配对照",
+        "宏观模型"
+      ],
+      "scope": "到2023年的旧研究，沪深300、标普500和沪深全体合格股票，按原始观察日。",
+      "evidence": "沪深300三次高利差都用一周前的股价。只更新股价，只有2014年达标。事后整周资料重新计算，只有2019年达标。两者都缺当时首次公布的完整盈利。沪深回升15次仅6次配成对，未配成的9次中只有3次上涨。",
+      "economic_reason": "推迟整个估值比率也会推迟价格。债息变化和盈利修订可能抵消价格变化。控制历史价格路径也不能只报告容易配对的行情。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/cn-us-breadth-spread-source-review-2026-12-23.md"
+    },
+    {
       "id": "ap-cn-us-breadth-five-day-recovery-20261223",
       "domain": "macro_timing",
       "title": "把宽度五天内曾低与连续五天脱离低位混用，或将少跌回直接等同于多赚",
