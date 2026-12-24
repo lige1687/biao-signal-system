@@ -4,6 +4,26 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "periodic-execution-minimum-fee-20261224",
+      "domain": "portfolio",
+      "title": "定投延后后少付了手续费，不能把省下的费用当作判断行情更准",
+      "keywords": [
+        "定投决策",
+        "每月新钱",
+        "固定延后",
+        "合单",
+        "最低收费",
+        "整手",
+        "场外限购",
+        "科创50"
+      ],
+      "scope": "按月1000元、同一市场同一资金，三个83笔账户加科创50短期32笔。行情止于2023年8月15日。",
+      "evidence": "沪深300接近高点但上涨面收窄时延后3笔，按最低5元、闲钱年息1.8%计算，同日合单多13.58元，同日分单少2.46元。分成两次每次500元，有3次买不够100份加费用。",
+      "economic_reason": "比较延后既要对齐待投本金和天数，也要查同日合单、余钱、整手与申购状态。限购造成的未成交不能当成主动避跌。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/periodic-execution-2026-12-24.md"
+    },
+    {
       "id": "weekend-risk-breadth-vol-20261224",
       "domain": "macro_timing",
       "title": "把高位收窄当作独立报跌优势，或把减少波动预测误差当成报跌准确率提高",
