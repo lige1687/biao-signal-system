@@ -7,7 +7,7 @@ import { experimentsApi } from "../api/client";
 import type { ExperimentReportItem, ExperimentVerdict } from "../types";
 import "./page-reading.css";
 import ReportReader from "./ReportReader";
-import { patchReportLibraryParams, reportLibrarySearch } from "./reportLibraryUrl";
+import { patchReportLibraryParams, reportLibrarySearch, reportLinkVisitor } from "./reportLibraryUrl";
 import "./reports-library.css";
 import "./reports-library-ux.css";
 
@@ -128,7 +128,21 @@ export default function ReportsLibraryPage() {
 
   const stats = data?.stats;
   const selectedMeta = data?.items.find((item) => item.name === selected);
-  const html = detail.data ? (marked.parse(detail.data.markdown, { async: false }) as string) : "";
+  // Keep ordinary report clicks inside the reader. Modified clicks retain native link behavior.
+  const openRelated = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="?"]') : null;
+    if (!link || link.target || link.hasAttribute("download")) return;
+    const name = new URLSearchParams(link.search).get("report");
+    if (!name || !data?.items.some(item => item.name === name)) return;
+    event.preventDefault();
+    setSearchParams(patchReportLibraryParams(searchParams, "report", name));
+  };
+  const report = detail.data;
+  const html = report ? marked.parse(report.markdown, {
+    async: false,
+    walkTokens: reportLinkVisitor(searchParams, report.name, data?.items),
+  }) : "";
 
   return (
     <div className={`page lib-page${selected ? " lib-page--reading" : ""}`}>
@@ -209,7 +223,7 @@ export default function ReportsLibraryPage() {
                 <div className="lib-reader-oneliner">一句话结论：{detail.data.oneLiner}</div>
               )}
               <ResearchResultsPanel reportName={detail.data.name} />
-              <div className="lib-markdown" dangerouslySetInnerHTML={{ __html: html }} />
+              <div className="lib-markdown" onClick={openRelated} dangerouslySetInnerHTML={{ __html: html }} />
             </>
           )}
           </ReportReader>
