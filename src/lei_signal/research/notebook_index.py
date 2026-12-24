@@ -150,6 +150,8 @@ def lookup(db, topic=None, notes=(), book="宏观模型"):
         misses = len(set(notes) - set(index))
     else:
         q = normal(topic or "")
+        # A short model name like SHAR must not match "Sharpe" or "shares".
+        words = set(re.findall("[a-z]+", unicodedata.normalize("NFKC", topic or "").casefold()))
         targets = markets(q)
         years = {
             int(y)
@@ -166,7 +168,12 @@ def lookup(db, topic=None, notes=(), book="宏观模型"):
                 return 0
             if years and not years.intersection(r.get("years", [])):
                 return 0
-            return sum(min(12, len(k)) for k in {normal(v) for v in r["terms"]} if k and k in q)
+            terms = {
+                normal(v)
+                for v in r["terms"]
+                if not (v.isascii() and v.isalpha()) or v.casefold() in words
+            }
+            return sum(min(12, len(k)) for k in terms if k and k in q)
 
         selected = sorted([r for r in rows if score(r)], key=score, reverse=True)[:3]
     docs = {}
@@ -514,6 +521,18 @@ def topic_words(topic):
         re.I,
     ):
         q += " 盈利预期修订"
+    if re.search(r"科技(?:行业|板块|股)?(?:的)?盈利(?:预期|修订|预测|调整|变化)", q):
+        q += " 科技盈利"
+    if (
+        re.search(
+            r"^(?:请|帮我|接续|继续|看看|验证|核对|查一下|研究|复核|上次的?|上一次的?|这次的?| )*"
+            r"(?:周末|大盘|股市|市场|股票市场)?(?:的)?风险预警",
+            q,
+        )
+        and re.search(r"验证|研究|增量|复核|接续|深研|论文|进度", q)
+        and not re.search(r"宽度|波动|利差|信贷|估值|成交量", q)
+    ):
+        q += " 市场宽度 波动预测"
     return q
 
 

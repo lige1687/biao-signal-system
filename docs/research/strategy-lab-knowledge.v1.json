@@ -4,6 +4,29 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "forecast-loss-rows-20261224",
+      "domain": "macro_timing",
+      "title": "把同一个模型另一行的预测误差当作预警改善，或把几处同时调整的结果归给单项",
+      "keywords": [
+        "波动预测",
+        "预警风险",
+        "预测误差",
+        "波动率预测",
+        "市场宽度",
+        "波动预警",
+        "谷歌深度研究",
+        "误差算法",
+        "核对论文",
+        "原表核对",
+        "按波动调仓"
+      ],
+      "scope": "标普500波动预测。Bollerslev等期刊表7和表8、Clements与Preve作者表9。",
+      "evidence": "同一周度模型在近期千日和全部历史、不同误差算法下取0.9350或0.8365。前者才回答本题。另一篇十天直接预测为0.675，逐日合并才是0.650，均方误差反从0.837升到0.844。",
+      "economic_reason": "波动幅度、下跌方向和含费投入效果回答不同问题。按标的、时长、估计样本、误差和参照逐行复核，列出相邻替代办法。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/volatility-forecast-evidence-2026-12-24.md"
+    },
+    {
       "id": "periodic-execution-minimum-fee-20261224",
       "domain": "portfolio",
       "title": "定投延后后少付了手续费，不能把省下的费用当作判断行情更准",

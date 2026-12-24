@@ -159,8 +159,12 @@ def context(request, *, preflight=False):
         preflight
         or TOPIC.search(q)
         or (
-            re.search("研究|复核|验证|以往|案例|接续|旧报告|之前|上次", q)
-            and re.search("宽度|股债|ERP|盈利预期|定投|科创50|多周期波动", q, re.I)
+            re.search("研究|复核|验证|原件|原文|以往|案例|接续|旧报告|之前|上次", q)
+            and re.search(
+                "宽度|股债|ERP|盈利预期|盈利修订|科技盈利|定投|科创50|多周期波动|波动预测|风险预警",
+                q,
+                re.I,
+            )
         )
         or (follow and TOPIC.search(previous))
     ):

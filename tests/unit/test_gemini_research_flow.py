@@ -304,3 +304,54 @@ def test_rejected_book_evidence_preserves_original(place, change):
         receive.bind_receipt(META, saved, root, book={**review, **change})
     assert initial == file.read_bytes()
     assert "归本待核" in view(place)["stage"]
+
+
+@pytest.mark.parametrize(
+    ("question", "topics"),
+    [
+        ("验证风险预警的增量价值", ("市场宽度", "波动预测")),
+        ("周末风险预警研究怎么了", ("市场宽度", "波动预测")),
+        ("验证科技行业盈利修订机会", ("盈利修订", "科技盈利")),
+        ("验证定投决策策略", ("定投",)),
+        ("盈利修订的验证做完了吗", ("盈利修订",)),
+    ],
+)
+def test_research_entrances_keep_existing_topics(monkeypatch, question, topics):
+    queries = []
+
+    def only_words(q, **kwargs):
+        queries.append(index.topic_words(q))
+        return {}
+
+    monkeypatch.setattr(index, "search", only_words)
+    out = inbox.context({"question": question})
+    assert out and not out["automatic_callback"]
+    assert len(queries) == 1 and all(term in queries[0] for term in topics)
+    assert inbox.context({"question": question, "known_at": "2020-02-01"}) is None
+
+
+def test_topic_expansion_does_not_turn_a_quote_into_a_study():
+    assert inbox.context({"question": "今天有风险预警吗"}) is None
+    assert inbox.context({"question": "科技盈利下调了，今天买入吗"}) is None
+    for t in ("数据库的风险预警", "天气风险预警", "股票市场宽度风险预警的原论文", "昨日风险预警"):
+        assert index.topic_words(t) == t
+    assert "科技盈利" not in index.topic_words("验证银行业盈利修订机会")
+
+
+def test_short_paper_name_is_not_substring(monkeypatch):
+    record = dict(
+        title="波动的比较",
+        scope="指数",
+        terms=["SHAR"],
+        checked="2026-12-24",
+        refs=[dict(url="https://example.org/paper", at="表一")],
+    )
+    data = dict(book="宏观模型", schema=1, records=[record])
+    monkeypatch.setattr(index, "verified", lambda *args: True)
+    assert not index.lookup(data, "Sharpe ratio 的论文")["matches"]
+    assert not index.lookup(data, "research on shares")["matches"]
+    assert index.lookup(data, "请核实 SHAR 模型")["matches"]
+    monkeypatch.setattr(index, "search", lambda *args, **kwargs: {})
+    assert inbox.context({"question": "查宽度和盈利修订的原件"})
+    assert inbox.context({"question": "核股债利差原文"})
+    assert inbox.context({"question": "企业ERP软件的原文"}) is None
