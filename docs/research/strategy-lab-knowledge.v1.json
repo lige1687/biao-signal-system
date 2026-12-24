@@ -4,6 +4,28 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "paper-primary-and-implementation-20261224",
+      "domain": "macro_timing",
+      "title": "把综述的转述当作原表，或把其他策略事后表现当成大盘定投可以得到的结果",
+      "keywords": [
+        "论文复核",
+        "学术研究",
+        "深度研究",
+        "按波动调仓",
+        "波动率调仓",
+        "等权打分",
+        "每月新钱",
+        "原始引文",
+        "发表后复验",
+        "平均预测"
+      ],
+      "scope": "宏观综述有关合并预测、按波动调仓、国内资产配置的三项主张。",
+      "evidence": "引文第73条是硕士论文，第76条才是原件。美国大盘原文表1直接调风险，单位波动所得的超额回报比原做法高0.09。表5按当时数据组合比对照低0.04，比较对象和期间不同，两项证据均不足。",
+      "economic_reason": "事后挑选、借款、不同风险和合并多种策略各自改变了问题。定投须另比同样的新钱、同一可投入时点和费用。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/deep-research-paper-checks-2026-12-24.md"
+    },
+    {
       "id": "periodic-overlap-concentration-20261224",
       "domain": "portfolio",
       "title": "把重叠的五年定投都领先当成多轮独立成功，或把整笔现金分批等同于逐月到账",
