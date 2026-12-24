@@ -4,6 +4,25 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "weekend-risk-breadth-vol-20261224",
+      "domain": "macro_timing",
+      "title": "把高位收窄当作独立报跌优势，或把减少波动预测误差当成报跌准确率提高",
+      "keywords": [
+        "高位收窄",
+        "宽度极低",
+        "首次回升",
+        "多周期波动",
+        "风险预警",
+        "独立下跌",
+        "等次数"
+      ],
+      "scope": "标普500和沪深300，周末，次收盘起60日再跌一成，历史至2023年。",
+      "evidence": "标普500高位变窄提醒33次，提前发现5段中的4段。同在高位只看指数跌幅也找到4段。沪深300提醒8次，没提前找到独立下跌。波动大小与报跌分开。 共同命中三段中只有2020年早19个交易日。沪深300旧名单四段错期已在研究副本改正。",
+      "economic_reason": "收窄同时要求接近前高。要控制指数所处位置、提醒次数、等待时间与同轮行情重复。个股历史初版及之后的新样本未核齐。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/weekend-risk-breadth-vol-2026-12-24.md"
+    },
+    {
       "id": "paper-primary-and-implementation-20261224",
       "domain": "macro_timing",
       "title": "把综述的转述当作原表，或把其他策略事后表现当成大盘定投可以得到的结果",
