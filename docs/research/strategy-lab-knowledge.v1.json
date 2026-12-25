@@ -4,6 +4,26 @@
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
+      "id": "ap-institution-weight-price-20261225",
+      "domain": "portfolio",
+      "title": "从机构科技股市值占比上升推断净买入，或将行业归类比例当作持仓完整度",
+      "keywords": [
+        "机构持仓",
+        "科技股",
+        "持仓比例",
+        "伯克希尔",
+        "机构季报",
+        "行业占比",
+        "13F"
+      ],
+      "scope": "2026年二、三季度同名单26家美国机构的已归类个股市值。",
+      "evidence": "科技股在已归类个股中的市值占比上升 0.64 个百分点。只把伯克希尔所持苹果按上季末市值计，增幅缩为 0.07 个百分点。不能从占比上升推断机构在加仓。",
+      "economic_reason": "价格变化本身会改变市值占比。两季有8家和9家收录持仓条数低于资料所列总数。",
+      "status": "verified_method_counterexample",
+      "report": "docs/experiments/manager-sector-source-2026-12-25.md",
+      "retest_trigger": "如获得申报原表、更正和完整名单，先重算股数与价格变化。"
+    },
+    {
       "id": "ap-us-panic-dividends-credit-20261224",
       "domain": "macro_timing",
       "title": "美股恐慌后用企业分红与信用利差回落决定额外新钱一次加买或分六个月买",

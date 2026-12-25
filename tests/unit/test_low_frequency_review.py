@@ -130,3 +130,68 @@ def test_institution_only_does_not_swallow_unrelated_needs(monkeypatch):
     other = {"open_needs": [{"status": "unmatched"}], "evidence": []}
     assert review.public_supplement({"question": "美国机构行业持仓和欧洲汇率"}, other)["open_needs"]
     assert review.public_supplement({"question": "中国机构行业持仓"}, {}) == {}
+
+
+def test_weekly_is_public_with_only_an_explicit_private_followup(monkeypatch):
+    monkeypatch.setattr(private, "private_review_evidence", lambda **kw: pytest.fail("private"))
+    facts = {"conditions": [{"as_of": "2026-12-24"}], "gaps_cn": []}
+    monkeypatch.setattr(review, "_public", lambda q, t: facts)
+    clause = "这周有什么值得关注的机会和风险"
+    account = "结合我的持仓看看"
+    request = {"question": clause + "，" + account}
+    result = {"open_needs": [{"text": part, "status": "unmatched"} for part in (clause, account)]}
+    out = review.public_supplement(request, result)
+    assert out["low_frequency"] == facts
+    assert out["status"] == "partial" and out["personal_read"] == "personal-review"
+    assert [i["status"] for i in out["open_needs"]] == ["private_only"]
+    assert len(out["evidence"]) == 1 and out["distinct_calls"] == 1
+    other = {"text": "以及欧洲汇率", "status": "unmatched"}
+    result = review.public_supplement(
+        {"question": clause + "，以及欧洲汇率"}, {"open_needs": [other]}
+    )
+    assert result["open_needs"] == [other] and "personal_read" not in result
+    assert review.public_supplement({"question": clause}, {})["status"] == "complete"
+    facts["gaps_cn"].append("美国资料过期。")
+    gap = review.public_supplement({"question": clause}, {})
+    assert gap["status"] == "partial" and len(gap["open_needs"]) == 1
+    assert review.public_supplement({"question": "上周有哪些机会和风险"}, {}) == {}
+    assert review.public_supplement({"question": "这周工作的机会和风险"}, {}) == {}
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "请勿读取我的持仓，评估这周市场机会和风险。",
+        "别再查看我的账户，纳指半年有机会吗？",
+        "不要调取我的持仓，请分析半导体。",
+        "请不使用我的持仓，纳指怎么看",
+        "这是我的持仓说明。",
+        "我想定投纳指，要注意什么机会和风险？",
+        "帮我看看纳指基金适合定投吗",
+        "我应该定投还是一次买纳指基金",
+        '他说"我的持仓中有几只半导体基金"',
+        "我想知道半导体基金持仓比例",
+        "我能否加买纳指，定投还要继续吗",
+    ],
+)
+def test_plan_questions_do_not_imply_existing_holdings(question, monkeypatch):
+    monkeypatch.setattr(private, "private_review_evidence", lambda **kw: pytest.fail("private"))
+    with pytest.raises(ValueError):
+        review.personal_review({"question": question})
+
+
+def test_weekly_keeps_research_limits_and_the_survey_gap(monkeypatch):
+    from lei_signal.copilot import manager_sector_history as managers
+    from lei_signal.market_context import macro_sentiment_context as sentiment
+
+    monkeypatch.setattr(sentiment, "build_macro_sentiment_context", lambda **kw: {"lenses": {}})
+    monkeypatch.setattr(review, "_valuation", lambda *args: [])
+    monkeypatch.setattr(review, "_history", lambda *args: [])
+    monkeypatch.setattr(managers, "manager_sector_context", lambda: {"status": "ok"})
+    pack = review._public("这周有什么值得关注的机会和风险", "overview")
+    assert any("个人投资者调查" in item for item in pack["gaps_cn"])
+    assert any("波动大小" in item for item in pack["research_limits_cn"])
+    assert any("新钱" in item for item in pack["research_limits_cn"])
+    assert not any("公告前" in item for item in pack["research_limits_cn"])
+    chip = review._public("半导体有哪些机会", "semi")
+    assert any("公告前" in item for item in chip["research_limits_cn"])

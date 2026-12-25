@@ -1,6 +1,7 @@
 """Read the locally verified US institutional-sector series.
 
-Place a successor beside the baseline as ``manager-sector-history.YYYYQn.v1.json``.
+An explicit successor beside the baseline as ``manager-sector-history.YYYYQn.v1.json``
+takes precedence over local raw files in the manager_sector cache.
 Use the baseline's schema with exactly one quarter and record the original
 artifact, section, digest and snapshot date. The roster digest is SHA-256 of the
 sorted, unpadded decimal US SEC manager identifiers separated by newlines (no
@@ -36,13 +37,16 @@ _SECTORS = {
 }
 _QUARTER_ENDS = ((3, 31), (6, 30), (9, 30), (12, 31))
 _QUARTER_CN = ("一", "二", "三", "四")
-_SCOPE_CN = "这组美国机构股票持仓季报只按已归类个股的合计市值计算，剔除了交易型基金和信托份额。"
+_SCOPE_CN = (
+    "只按这组美国机构已收录且已归类的个股市值计算，剔除了交易型基金和信托份额。"
+    "归类比例只说明收录的个股有多少能确定行业。"
+)
 _LIMITS_CN = (
     "这组资料缺少美国全市场、中国机构以及半导体行业单独的同口径持仓。",
     "现金、做空和其他未纳入的资产，缺少同一份组合里的对应数据。",
     "股票价格变化和机构买卖都能改变占比，只看比例分不出各自影响。",
     "更早的部分季度换过机构名单。这里的变化只在相邻且名单相同的季度之间计算。",
-    "只读本机已有资料，新季度需要同口径汇总和可核对的出处。",
+    "仅在本机有同口径原始资料或季度汇总时更新。没有收录的持仓不能当成零。",
 )
 
 
@@ -81,6 +85,10 @@ def _read(path: Path, expected: tuple[date, ...], *, today: date) -> dict:
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 32_768:
         raise ValueError("文件无效")
     doc = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique)
+    return _validate(doc, expected, today=today)
+
+
+def _validate(doc: dict, expected: tuple[date, ...], *, today: date) -> dict:
     if not isinstance(doc, dict) or type(doc.get("schema_version")) is not int:
         raise ValueError("格式无效")
     sample = doc.get("sample")
@@ -112,6 +120,11 @@ def _read(path: Path, expected: tuple[date, ...], *, today: date) -> dict:
             raise ValueError("季度或覆盖比例无效")
         if not row["coverage_pct"]:
             raise ValueError("没有可归类的股票")
+        count = row.get("incomplete_manager_count")
+        if count is not None and (
+            type(count) is not int or not 0 <= count <= _SAMPLE["n_managers"]
+        ):
+            raise ValueError("收录不足的机构数量无效")
         for key in ("weights", "weights_without_berkshire"):
             weights = row[key]
             if (
@@ -132,8 +145,42 @@ def _move(change: float) -> str:
     return f"{direction}{abs(change):.2f}个百分点"
 
 
-def manager_sector_context(*, today: date | None = None) -> dict:
+def _raw_successor(end: date, today: date, cache_dir: Path | None, baseline: dict) -> dict | None:
+    if cache_dir is None:
+        from lei_signal.api.config import cache_root
+
+        cache_dir = Path(cache_root()) / "manager_sector"
+    snapshot = cache_dir / _quarter(end)
+    if not snapshot.exists():
+        return None
+    from .manager_sector_import import build_quarter
+
+    if snapshot.is_symlink():
+        raise ValueError("原始资料目录待核对")
+    receipt = _read(snapshot / "receipt.json", (end,), today=today)
+    update = build_quarter(snapshot, end, _day(receipt["source"]["as_of"]))
+    if update != receipt or not _comparable_sample(update["quarters"][0], baseline):
+        raise ValueError("机构申报与本机保存的汇总或样本范围不一致")
+    return receipt
+
+
+def _comparable_sample(row: dict, baseline: dict) -> bool:
+    """Automatic continuation requires at least the poorer coverage of the two checked quarters."""
+    prior = baseline["quarters"]
+    count = row.get("incomplete_manager_count")
+    weight = row.get("minimum_recorded_pct")
+    return (
+        type(count) is int
+        and _percent(weight)
+        and count <= max(x["incomplete_manager_count"] for x in prior)
+        and weight >= min(x["minimum_recorded_pct"] for x in prior)
+        and row["coverage_pct"] >= min(x["coverage_pct"] for x in prior)
+    )
+
+
+def manager_sector_context(*, today: date | None = None, cache_dir: Path | None = None) -> dict:
     """Return a comparable observation or indicate the local evidence gap."""
+    checked_today = today or datetime.now(ZoneInfo("Asia/Shanghai")).date()
     today = today or datetime.now(ZoneInfo("America/New_York")).date()
     previous_end, end = date(2026, 6, 30), date(2026, 9, 30)
     try:
@@ -151,6 +198,14 @@ def manager_sector_context(*, today: date | None = None) -> dict:
         }
 
     previous, current = doc["quarters"]
+    audit = doc.get("position_count_source")
+    if (
+        not isinstance(audit, dict)
+        or not isinstance(audit.get("checked_on"), str)
+        or checked_today.isoformat() < audit["checked_on"]
+    ):
+        for row in (previous, current):
+            row.pop("incomplete_manager_count", None)
     source = doc["source"]
     comparison_source = source
     next_end = _next_end(end)
@@ -158,15 +213,25 @@ def manager_sector_context(*, today: date | None = None) -> dict:
     while next_end < today:
         followup = _BASELINE.with_name(f"manager-sector-history.{_quarter(next_end)}.v1.json")
         try:
-            followup.lstat()
-        except FileNotFoundError:
-            break
-        except OSError:
-            next_invalid = True
-            break
-        try:
-            update = _read(followup, (next_end,), today=today)
-        except (OSError, ValueError, KeyError, TypeError, RecursionError):
+            try:
+                followup.lstat()
+            except FileNotFoundError:
+                if today < next_end + timedelta(days=48):
+                    break
+                update = _raw_successor(next_end, today, cache_dir, doc)
+                if update is None:
+                    break
+            else:
+                update = _read(followup, (next_end,), today=today)
+        except (
+            OSError,
+            ValueError,
+            KeyError,
+            TypeError,
+            RecursionError,
+            ImportError,
+            OverflowError,
+        ):
             next_invalid = True
             break
         previous_end, end = end, next_end
@@ -204,6 +269,10 @@ def manager_sector_context(*, today: date | None = None) -> dict:
     )
     if pending:
         summary = f"{_quarter_cn(next_end)}的本机同口径资料待核。{summary}"
+    count = current.get("incomplete_manager_count")
+    if count:
+        summary += f"本季有{count}家机构收录的持仓条数少于资料所列总数。"
+    summary += "市值占比上升也可能来自股价上涨，不能据此认定机构加仓。"
     return {
         "status": "pending" if pending else "ok",
         "summary_cn": summary,
@@ -215,6 +284,8 @@ def manager_sector_context(*, today: date | None = None) -> dict:
         "sample_size": _SAMPLE["n_managers"],
         "scope_cn": _SCOPE_CN,
         "coverage_pct": current["coverage_pct"],
+        "incomplete_manager_count": count,
+        "previous_incomplete_manager_count": previous.get("incomplete_manager_count"),
         "limitations_cn": list(_LIMITS_CN),
         "pending_quarter": _quarter(next_end) if pending else None,
         "next_review_on": review_on.isoformat(),

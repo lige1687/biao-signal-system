@@ -14,6 +14,14 @@ _MARKET = re.compile(
 _REVIEW = re.compile(
     r"半年|一年|中长期|大周期|三至五年|风险|机会|复盘|环境|怎么看|定投|加买|加仓|额外|值不值|入场|能否买|值得买|适合买|买入|第一笔|减仓|择时|过热|恐慌|情绪|恐贪|重合|重复|集中|重仓|持有"
 )
+_WEEKLY = re.compile(
+    r"(?:这周|本周|这星期|这个星期)(?:市场|投资)?(?:有(?:什么|哪些|啥))?"
+    r"(?:值得关注的|要关注的|要看的)?(?:机会[和与及、跟]?风险|风险[和与及、跟]?机会)"
+    r"(?:有(?:什么|哪些|啥)|怎么看)?[？?。]?"
+)
+_ACCOUNT_CLAUSE = re.compile(
+    r"(?:结合|看看|核对)(?:一下)?我的(?:持仓|投资组合|账户)(?:看看|看一下)?[？?。]?"
+)
 _INSTITUTION = re.compile(
     r"(?:对冲基金|机构|13F).{0,18}(?:持有|持仓|行业|科技|配置|仓位|增持|减持|加仓|调仓)|(?:行业|科技股).{0,8}机构占比",
     re.I,
@@ -22,12 +30,17 @@ _HISTORICAL = re.compile(
     r"当时|当年|那时|那天|回到|历史时点|还原|上周|去年|上个月|20\d{2}[-年./]|\d{1,2}月\d{1,2}[日号]|此前|之前|过去的"
 )
 _PERSON = re.compile(
-    r"(?:我的?|本人|自己|手里|手上).{0,16}(?:持有|持仓|仓位|重合|重复|买了|原计划|定投|组合|加过|买过|押了|重仓)|(?:手里|手上|我的|本人|我持有)的?主动(?:型)?基|我(?:当前|目前|现有)?的(?:持仓|投资组合|账户)"
+    r"(?:我的|本人|自己|手里|手上)[^，。！？,!?]{0,16}(?:持有|持仓|仓位|原计划|组合|重仓|主动(?:型)?基)|"
+    r"我(?:当前|目前|现在|已经|是不是已经|现有)?的?(?:重复)?(?:持有|持仓|仓位|投资组合|账户|买了|买过|加过|重仓)|"
+    r"(?:我的|本人|我已登记的|我原来的|我原有的)[^，。！？,!?]{0,12}(?:原定投|定投计划|定投记录|定投扣款|已登记定投)|"
+    r"我的(?:纳指|纳斯达克(?:100)?)?定投"
 )
 _NO_PRIVATE = re.compile(
+    r"勿|免查|不必|不可以|不允许|不想|不授权|别.{0,6}(?:查|看|读|用|结合|调取)|"
+    r"不(?:要|得|能|再|去|用|应|可|必|希望)?.{0,4}(?:访问|动用|读取|查询|查看|调取|调用|参考|结合|使用|打开|分析)我的|"
     r"(?<!要)不要|不必|不用|不查|不看|不读|别查|别看|别读|无需|禁止|不含|不结合|跳过|不许|拒绝|"
     r"不准|忽略|不访问|不涉及|不使用|(?<!需)不需要|除外|排除|只谈|只看|只查|仅看|公开|假设|假如|举例|"
-    r"模拟|别人|他人|朋友|代问|第三方|原文|引用|转述|比如|如果我|[“”「」]|(?<![0-9])[0-9]{6}(?![0-9])"
+    r"模拟|别人|他人|朋友|代问|第三方|原文|引用|转述|比如|如果我|[“”「」『』\"‘’]|(?<![0-9])[0-9]{6}(?![0-9])"
 )
 _FAIL = (
     OSError,
@@ -54,6 +67,7 @@ _SERIES = {
         ("us_hy_credit_spread", "低评级企业相对美国国债多付的利息"),
         ("us_vix_term_structure", "标普500近月与三个月预期波动之比"),
         ("us_sp500_breadth_50", "标普500样本中高于50日均价的比例"),
+        ("us_aaii_retail_sentiment", "美国个人投资者调查中看涨与看跌的比例差"),
     ),
     "cn": (
         ("cn_pmi_orders_minus_inventory", "制造业新订单指数减库存指数"),
@@ -285,6 +299,21 @@ def _public(q, topic):
         "样本少，只比价格，不代表含分红和费用的账户收益或预测概率。",
         "gaps_cn": gaps,
     }
+    # The Dec 24 paper checks and local weekend replay tested different outcomes.
+    # Keep those limits with the dated observations, never as a buy/sell condition.
+    context["research_limits_cn"] = [
+        "多段历史能帮助估计波动大小，无法凭波动大小判断接下来会涨还是跌。",
+        "指数在均价之上和多数股票在各自均价之上是两个问题。"
+        "按截至2023年8月的周末回看，单凭站上均价的股票变少，误报很多。",
+    ]
+    if chip:
+        context["research_limits_cn"].append(
+            "比较半导体公司业绩与市场预期，要用公告前已有的同一季度预测。公司自己的预估另列。"
+        )
+    if "定投" in q or topic in ("nasdaq", "overview"):
+        context["research_limits_cn"].append(
+            "比较按期投入和推迟投入时，只算当时已到账的新钱。一次已有整笔资金的结果不能代用。"
+        )
     for key, getter in (
         ("conditions", lambda: _readings(scope, chip, gaps)),
         ("valuation", lambda: _valuation(scope, chip)),
@@ -344,7 +373,11 @@ def _personal_topic(request):
         return None
     topic = _topic(q)
     if topic == "overview" and not re.search(
-        r"我的持仓|我的投资组合|我的组合|我(?:目前|现在)?的?账户|我全部|本人持仓", q
+        r"(?:结合|按照|根据|看看|核对|查|读|看|分析|复盘|检查|评估|梳理|帮我看)(?:看|一下)?"
+        r"(?:我的|本人|我(?:目前|现在)的)(?:持仓|投资组合|组合|账户)|"
+        r"^(?:我的|本人)(?:持仓|投资组合|组合|账户).{0,18}"
+        r"(?:风险|重合|重复|机会|怎样|如何|怎么样|哪些|怎么看|多少|复盘)",
+        q,
     ):
         return None
     if topic == "active" and not re.search(r"主动基|主动型|主动权益", q):
@@ -362,6 +395,9 @@ def public_supplement(request, result, *, briefing=False):
         q,
     ):
         return result
+    weekly = not briefing and any(
+        _WEEKLY.fullmatch(part.strip()) for part in re.split(r"[，,；;。]", q)
+    )
     if not briefing and _personal_topic(request):
         result["status"] = "partial"
         result.setdefault("open_needs", []).append(
@@ -407,8 +443,10 @@ def public_supplement(request, result, *, briefing=False):
             result["next"] = "列出样本范围、季度、占比变化，以及剔除伯克希尔后的对照。"
         result.setdefault("evidence", []).append(item)
         result["distinct_calls"] = result.get("distinct_calls", 0) + 1
-    elif briefing or (_MARKET.search(q) and _REVIEW.search(q)):
+    elif weekly or briefing or (_MARKET.search(q) and _REVIEW.search(q)):
         result["low_frequency"] = _public(q, _topic(q))
+        if weekly:
+            _weekly_evidence(result)
         if (
             not briefing
             and result["low_frequency"]["gaps_cn"]
@@ -423,6 +461,43 @@ def public_supplement(request, result, *, briefing=False):
                 }
             )
     return result
+
+
+def _weekly_evidence(result):
+    """Resolve the market clause only. Keep all unrelated and private needs."""
+    facts = result["low_frequency"]
+    gaps = facts["gaps_cn"]
+    populated = any(facts.get(k) for k in ("conditions", "valuation", "history"))
+    pending = []
+    for need in result.get("open_needs", []):
+        text = need.get("text", "").strip()
+        if need.get("status") == "unmatched":
+            if _WEEKLY.fullmatch(text):
+                continue
+            if result.get("personal_read") and _ACCOUNT_CLAUSE.fullmatch(text):
+                continue
+        pending.append(need)
+    if gaps or not populated:
+        pending.append(
+            {
+                "text": "本周市场机会和风险",
+                "status": "partial",
+                "reason": " ".join(gaps) or "市场资料待核。",
+            }
+        )
+    result["open_needs"] = pending
+    result["status"] = "partial" if pending else "complete"
+    result.setdefault("evidence", []).append(
+        {
+            "tool": "weekly-market-review",
+            "status": "complete" if populated and not gaps else "partial",
+            "facts": {k: facts[k] for k in ("conditions", "valuation", "history") if k in facts},
+        }
+    )
+    result["distinct_calls"] = result.get("distinct_calls", 0) + 1
+    result["next"] = "按各自日期分别列出机会、风险和反例，再核对是否有依据改变原计划。"
+    if result.get("personal_read"):
+        result["next"] += "持仓部分仅在本机单独核对，区分原定投和额外投入。"
 
 
 def personal_review(request):

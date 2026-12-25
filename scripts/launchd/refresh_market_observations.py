@@ -17,6 +17,13 @@ if __name__ == "__main__":
     print(json.dumps(run(scopes=tuple(args.scope or SCOPES), force=args.force), ensure_ascii=False))
     if not args.scope:
         try:
+            from lei_signal.copilot.manager_sector_refresh import refresh_manager_sector
+
+            if refresh_manager_sector() == "pending":
+                print("美国机构季度申报仍待核对", file=sys.stderr)
+        except Exception as exc:
+            print("美国机构季度资料暂缺", type(exc).__name__, file=sys.stderr)
+        try:
             from lei_signal.market_context.forecast_archive import refresh_forecasts
 
             capture = refresh_forecasts()

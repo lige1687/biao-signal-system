@@ -250,3 +250,46 @@ def test_semiconductor_classifier_requires_matching_numeric_issuer():
     assert not review.is_disclosed_chip("2330", "香港同代码股票")
     assert not review.is_disclosed_chip("005930", "三星电子")
     assert not review.is_disclosed_chip("LITE", "朗美通")
+
+
+def test_registered_dates_not_recurring_payment_and_no_duplicate_sum(portfolio):
+    code = "008971"
+    plan = dict(
+        code=code,
+        plan_id="first",
+        frequency="weekly:mon",
+        amount_rmb=100,
+        start_date="2026-12-23",
+        status="paused",
+        paused_from="2027-02-15",
+    )
+    manual = [
+        dict(code=code, date="2027-01-20", action="buy", shares=3),
+        dict(code=code, date="2027-01-26", action="sell", shares=5),
+        dict(code=code, date="2027-02-10", action="buy", shares=8),
+        dict(code=code, date="2027-01-27", action="buy", shares=-8),
+    ]
+    path = portfolio.parent / "dca_plans.json"
+    path.write_text(json.dumps(dict(plans=[plan], manual_trades=manual)))
+    with sqlite3.connect(portfolio) as db:
+        db.execute("CREATE TABLE fund_trades(fund_code,side,amount,trade_date)")
+        db.executemany(
+            "INSERT INTO fund_trades VALUES(?,?,?,?)",
+            [
+                (code, "buy", 123, "2027-01-21"),
+                (code, "sell", 100, "2027-01-28"),
+                (code, "buy", 100, "2027-02-12"),
+                ("100055", "buy", 100, "2027-01-31"),
+            ],
+        )
+    result = review.private_review_evidence(topic="nasdaq", db_path=portfolio)
+    evidence = result["evidence"]["nasdaq"]
+    assert evidence["registered_active_plan_count"] == 1
+    assert evidence["last_registered_buy"] == "2027-01-21"
+    assert evidence["last_manual_buy"] == "2027-01-20"
+    assert evidence["payment_status"] == "unverified"
+    assert "无法区分原定投和加买" in result["summary_cn"]
+    manual.append(dict(code=code, date="2027-01-30", action="pause_dca"))
+    path.write_text(json.dumps(dict(plans=[plan], manual_trades=manual)))
+    updated = review.private_review_evidence(topic="nasdaq", db_path=portfolio)
+    assert updated["evidence"]["nasdaq"]["registered_active_plan_count"] is None

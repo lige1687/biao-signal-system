@@ -522,7 +522,26 @@ def _tracks_nasdaq(profile, name=""):
     )
 
 
-def _nasdaq(holdings, profiles, plans, total, today):
+def _last_registered_buy(path, codes, today):
+    """The trade journal has no reliable field for actual recurring debits."""
+    if not codes:
+        return None
+    try:
+        with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as conn:
+            for (stamp,) in conn.execute(
+                "SELECT trade_date FROM fund_trades WHERE side='buy' AND amount > 0 "
+                f"AND fund_code IN ({','.join('?' for _ in codes)}) AND trade_date<=? "
+                "ORDER BY trade_date DESC",
+                (*sorted(codes), today.isoformat()),
+            ):
+                if _day(stamp):
+                    return stamp
+    except sqlite3.Error:
+        return None
+    return None
+
+
+def _nasdaq(holdings, profiles, plans, total, today, path, manual):
     tracked = [
         holding
         for holding in holdings
@@ -533,8 +552,28 @@ def _nasdaq(holdings, profiles, plans, total, today):
     ]
     plan_ids = set()
     tracked_codes = {row["code"] for row in tracked}
+    pauses = set()
+    manual_buys = []
+    for item in manual:
+        if not isinstance(item, dict):
+            continue
+        stamp = _day(item.get("date"))
+        code = item.get("code")
+        if not isinstance(code, str) or not stamp or stamp > today:
+            continue
+        if item.get("action") == "pause_dca":
+            pauses.add(code)
+        elif (
+            item.get("action") == "buy"
+            and code in tracked_codes
+            and any(
+                _amount(value) and value > 0
+                for value in (item.get("amount_rmb"), item.get("shares"))
+            )
+        ):
+            manual_buys.append(stamp.isoformat())
     for plan in plans:
-        if not isinstance(plan, dict) or plan.get("status") != "active":
+        if not isinstance(plan, dict) or plan.get("status") not in ("active", "paused"):
             continue
         code, plan_id = plan.get("code"), plan.get("plan_id")
         if (
@@ -554,6 +593,8 @@ def _nasdaq(holdings, profiles, plans, total, today):
         if (
             start
             and start <= today
+            and code not in pauses
+            and (plan["status"] == "active" or pause and pause > today)
             and (not plan.get("paused_from") or pause and pause > today)
             and _amount(amount)
             and amount > 0
@@ -565,6 +606,9 @@ def _nasdaq(holdings, profiles, plans, total, today):
         "families": _family_rows(tracked, total),
         "original_plan_status": "locally_registered" if plan_ids else "unverified",
         "registered_active_plan_count": len(plan_ids) if plan_ids else None,
+        "last_registered_buy": _last_registered_buy(path, tracked_codes, today),
+        "last_manual_buy": max(manual_buys, default=None),
+        "payment_status": "unverified",
     }
 
 
@@ -655,6 +699,11 @@ def _summary(valuation_date, evidence, topic):
             )
         else:
             parts.append("现有记录无法核实原纳斯达克100定投，额外加买需要单独复核。")
+        dates = [day for day in (nasdaq["last_registered_buy"], nasdaq["last_manual_buy"]) if day]
+        if dates:
+            parts.append(f"这些在持份额最近一次买入登记为 {max(dates)}，无法区分原定投和加买。")
+        elif nasdaq["share_count"]:
+            parts.append("本机未查到这些在持份额的有效买入登记，不能据此判断是否扣款。")
     return "".join(parts)
 
 
@@ -671,6 +720,8 @@ def private_review_evidence(*, topic: str, db_path: Path | None = None) -> dict:
     plan_doc = _json(path.parent / "dca_plans.json") if topic in {"nasdaq", "overview"} else None
     plans = plan_doc.get("plans") if isinstance(plan_doc, dict) else None
     plans = plans if isinstance(plans, list) else []
+    manual = plan_doc.get("manual_trades") if isinstance(plan_doc, dict) else None
+    manual = manual if isinstance(manual, list) else []
     try:
         raw, reports = _read_portfolio(path, topic in {"semi", "overview"})
         codes = {row["code"] or "" for row in raw}
@@ -733,7 +784,7 @@ def private_review_evidence(*, topic: str, db_path: Path | None = None) -> dict:
             "年费是档案中的管理、托管与销售服务费，不含申购赎回和持有期优惠。指数基金对照包含涨跌和波动，仍缺同类主动基金排名及持续跑赢的证据。"
         )
     if topic in {"nasdaq", "overview"}:
-        evidence["nasdaq"] = _nasdaq(holdings, profiles, plans, total, today)
+        evidence["nasdaq"] = _nasdaq(holdings, profiles, plans, total, today, path, manual)
         limits.append(
             "登记的纳斯达克100基金只能说明已有持仓，实际扣款、额外买入金额和成交仍待核对。"
         )
