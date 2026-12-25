@@ -6,23 +6,43 @@
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from fastapi import APIRouter
 
+from lei_signal.copilot.experience import query_experience
 from lei_signal.market_context import market_mood
+from lei_signal.market_context.sentiment_signals import OBSERVATION_NOTE_CN, latest_completed_cn_day as _latest_completed_cn_day
 
 router = APIRouter(prefix="/api/sentiment", tags=["sentiment"])
 
 
 @router.get("/dashboard")
 def dashboard() -> dict:
+    from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout  # noqa: PLC0415
+
+    pool = ThreadPoolExecutor(max_workers=3)
+    f_breadth = pool.submit(market_mood.us_breadth)
+    f_vix = pool.submit(market_mood.vix_level)
+    f_appetite = pool.submit(market_mood.us_risk_appetite)
     cn = market_mood.cn_mood()
+
+    def _safe(fut, timeout_s: float = 4.0) -> dict:
+        try:
+            return fut.result(timeout=timeout_s)
+        except (FutureTimeout, Exception):  # noqa: BLE001
+            return {"ok": False, "note_cn": "外部行情拉取超时，暂留空"}
+
+    us_mood = {
+        "breadth": _safe(f_breadth, 4.0),
+        "vix": _safe(f_vix, 3.0),
+        "risk_appetite": _safe(f_appetite, 3.0),
+    }
+    pool.shutdown(wait=False)
     return {
         "cn_mood": cn,
-        "us_mood": {
-            "breadth": market_mood.us_breadth(),
-            "vix": market_mood.vix_level(),
-            "risk_appetite": market_mood.us_risk_appetite(),
-        },
+        "us_mood": us_mood,
         "us_survey": market_mood.us_survey_latest(),
         "sector_heat": market_mood.sector_heat_boards(),
         "sector_boards": market_mood.sector_boards_view(),
@@ -30,7 +50,7 @@ def dashboard() -> dict:
         "market_structure": market_mood.market_structure(),
         "action": market_mood.build_action(),
         "disclaimer_cn": (
-            "情绪面为叙事标注层（research_proxy）：只描述环境与状态，"
+            "情绪面仅作环境与状态参考：只描述市场氛围，"
             "不参与技术判定、不构成买卖点。阈值来源在各项内标注"
             "（本系统回测 / 外部实证引用）。"
         ),
@@ -57,20 +77,36 @@ def us_board_chart(key: str) -> dict:
 
 @router.get("/confidence")
 def confidence() -> dict:
-    """证据账本：全部信号的 条件胜率/样本量/验证状态/适用边界 + 证伪清单。
-
-    供 AI（超级入口等）引用信号时的置信度依据——按账本约定，引用任何
-    信号必须同时给出条件胜率、样本量与适用边界。
-    """
-    import json as _json
-    from pathlib import Path as _Path
-
-    from lei_signal.data.cache import DEFAULT_CACHE_DIR as _DC
-
-    p = _Path(__file__).resolve().parents[4] / "configs" / "sentiment_evidence.json"
+    """历史研究查阅。小单热度与冰点形态使用统一的有效历史结论。"""
+    p = Path(__file__).resolve().parents[4] / "configs" / "sentiment_evidence.json"
     if not p.exists():
         return {"available": False}
-    return _json.loads(p.read_text(encoding="utf-8"))
+    evidence = json.loads(p.read_text(encoding="utf-8"))
+    names = {"heat_alarm": "强势板块小单流入观察", "icepoint_pick": "低参与形态观察"}
+    for regime, name in names.items():
+        match = {"signal": "sentiment_regime", "regime": regime}
+        findings = query_experience(match).get("items") or []
+        verified = next((
+            item for item in findings if item.get("evidence_status") == "verified"
+            and all((item.get("match") or {}).get(k) == v for k, v in match.items())
+        ), None)
+        evidence["signals"][regime] = {
+            "name_cn": name,
+            "available": bool(verified),
+            "historical_only": True,
+            "action_authorized": False,
+            "validation_status": (
+                "仅供历史查阅，未获准用于买卖。" if verified else "历史资料暂未核全。"
+            ),
+            "history": {k: verified[k] for k in ("date", "report", "metrics_cn", "conclusion_cn")}
+            if verified is not None else None,
+        }
+    evidence["environment_layer"]["cn_mood"] = {
+        "usage": "逐项查看融资余额和板块价格读数，当前无全A冰点判定。",
+    }
+    evidence["data_window"] = f"早期账本范围为{evidence['data_window']}。更新后的结论以各条研究原文为准。"
+    evidence["for_ai_usage"] = "历史资料沿各研究的适用范围解释，用途以现行发布许可为准。"
+    return evidence
 
 
 @router.get("/light")
@@ -81,31 +117,25 @@ def light() -> dict:
             "n_picks": len(a.get("opportunity_cards") or []),
             "n_alarms": len(a.get("alarm_cards") or []),
             "holding_danger": sum(1 for h in a.get("holding_risk") or [] if h["state"] == "danger"),
-            "available": a.get("available", False)}
+            "data_as_of": a.get("data_as_of"),
+            "available": bool(a.get("available") and a.get("current")),
+            "note_cn": a.get("date_note_cn", "")}
+
 
 @router.get("/alerts")
 def alerts() -> dict:
-    """全局情绪信号横幅（2026-09-06 用户口径：打开系统第一眼可见）。
-
-    只在信号激活时返回条目（平时空列表，前端不渲染横幅）：
-    - 热警报（需板块热度数据）→ alert 级横幅；
-    纯叙事标注层（research_proxy），不构成买卖点；点击跳 /ops 看详情。
-    """
-    out: list[dict] = []
-    try:
-        heat = market_mood.sector_heat_boards() or {}
-        for b in (heat.get("boards") or []):
-            sig = str(b.get("signal") or "")
-            if sig in ("heat_alarm", "strong_heat_alarm"):
-                out.append({
-                    "level": "alert",
-                    "key": f"heat-{b.get('code', '')}",
-                    "title_cn": f"⚠ 散户热警报：{b.get('name', '')}",
-                    "body_cn": (
-                        "全面强势板块出现散户涌入（历史 29 例无一板块幸免、"
-                        "10 日平均 -9%）——追高风险，详情见今日操作"
-                    ),
-                })
-    except Exception:  # noqa: BLE001 — 情绪缺席横幅不出现
-        pass
-    return {"alerts": out[:4], "note_cn": "叙事标注层信号横幅（research_proxy）"}
+    """全局横幅只发最近已收盘交易日确有实测条件的普通观察。"""
+    boards = market_mood.sector_boards_view()
+    day = boards.get("data_as_of")
+    out = []
+    if boards.get("current") and day and day == _latest_completed_cn_day():
+        for b in boards.get("boards", []):
+            obs = b.get("sig_observation") or {}
+            if obs.get("data_as_of") != day or not (obs.get("hot") or obs.get("cold")):
+                continue
+            kind = "heat" if obs["hot"] else "cold"
+            title = "小单流入偏高" if obs["hot"] else "低参与形态观察"
+            out.append({"level": "info", "key": f"{kind}-{b['code']}",
+                        "title_cn": f"{b['name']} · {title}", "body_cn": obs["note_cn"],
+                        "data_as_of": day})
+    return {"alerts": out[:4], "data_as_of": day, "note_cn": OBSERVATION_NOTE_CN}

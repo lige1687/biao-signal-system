@@ -43,7 +43,7 @@ def scorecard(request: Request) -> dict[str, Any]:
         "sentiment": sentiment,
         "recommendation": recommendation,
         "disclaimerCn": (
-            "前向存证成绩（research_proxy）：情绪线为板块冰点/强热信号的 "
+            "前向存证成绩（仅作研究参考）：情绪线为板块冰点/强热信号的 "
             "10/20 日到期涨跌，推荐线为当日推荐标的的 1/5/20 日到期涨跌；"
             "均不构成买卖点。"
         ),

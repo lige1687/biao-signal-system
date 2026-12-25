@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -24,7 +25,7 @@ REPO = Path(__file__).resolve().parents[1]
 #: 仓库根层白名单（文件）。工具配置目录（.streamlit 等）单独列。
 ROOT_KEEP_FILES = {
     # ".git"（文件）= git worktree 指针（本工作区形态），与目录形态一并放行
-    ".DS_Store", ".env", ".env.example", ".git", ".gitignore", ".plan.md",
+    ".DS_Store", ".env", ".env.example", ".git", ".gitignore", ".ignore", ".rgignore", ".plan.md",
     "AGENTS.md", "CLAUDE.md", "README.md", "pyproject.toml",
     "project.config.json", "project.private.config.json",
 }
@@ -32,7 +33,7 @@ ROOT_KEEP_DIRS = {
     # 本机研究依赖缓存：.gitignore 的 data_cache/；读取依据见
     # docs/experiments/raw/external-multiple-comparison-2026-10-02/independent_core_check.py
     "data_cache",
-    ".git", ".agents", ".streamlit", ".claude", ".superpowers", ".workbuddy", ".zcode",
+    ".git", ".agents", ".streamlit",
     ".mypy_cache", ".pytest_cache", ".ruff_cache", ".biao",
     "configs", "data", "docs", "logs", "miniapp", "scripts", "src", "tests", "web",
 }
@@ -40,6 +41,7 @@ ROOT_KEEP_DIRS = {
 #: scripts/ 根层白名单：生产脚本（launchd 引用）、研究工具链（契约/测试引用）、
 #: backfill 运维工具、安装/控制脚本。2026-09-16 治理时按引用闭包核定。
 SCRIPTS_KEEP = {
+    "restore_strategy_history_display.py",
     "backfill_a_share_klines.py", "backfill_bars_history.py",
     "backfill_breadth_full.py", "backfill_csi300_breadth.py",
     "backfill_nonpositive_retry.py", "backfill_sp500_breadth.py",
@@ -50,10 +52,12 @@ SCRIPTS_KEEP = {
     "copilot_daily.py", "copilot_weekly.py", "daily_nag.py", "daily_scan.py",
     "export_flagship_data.py", "fetch_sentiment_weekly.py",
     "install_app_autostart.sh", "install_launchd.sh", "intraday_check.py",
+    "lei_coord_hook.py", "lei_coord_mcp_bridge.py",
     "paper_account.py", "precompute_a_share_ma.py", "precompute_daily_brief.py",
     "precompute_factor_panel.py", "precompute_newsfeed.py",
     "precompute_sector_trend.py", "precompute_us_sector_breadth.py",
-    "prepare_momentum_qualified_inputs.py", "refresh_market_observation_history.py",
+    "prepare_momentum_qualified_inputs.py", "refresh_fund_screener_cache.py",
+    "refresh_market_observation_history.py",
     "refresh_timing_matrix.py",
     "retail_mania_backtest.py", "run_b1_dual_ma_description.py",
     "run_breadth_overlay.py", "run_factor_evidence_reliability.py",
@@ -101,6 +105,28 @@ DOCS_KEEP_DIRS = {
     "ops", "prompts", "reports", "research", "superpowers", "timing-sweep",
 }
 
+#: docs/ops/ 根层权威手册白名单（2026-12-01 启用：一次性交接/审计杂项一律进 archive-oneoff-* 或 docs/archive/handoffs-plans/）
+DOCS_OPS_KEEP_FILES = {
+    "LIVE-ENTRY-MAP.md",
+    "acquired-data-catalog.json",
+    "acquired-data-catalog.md",
+    "agent-answer-style.md",
+    "agent-workflow.md",
+    "bar-completeness-contract.md",
+    "codex-storage-management.md",
+    "colab-compute-guide.md",
+    "decision-ledger.v1.json",
+    "gpt-system-integration.md",
+    "job-ledger-diagnosis-2026-09-19.md",
+    "macd-reading-rule.md",
+    "portfolio-chat-briefing.md",
+    "project-rules-reference.md",
+    "repository-housekeeping-2026-10-03.md",
+    "research-output-storage.md",
+    "system-notifications.md",
+    "运维手册.md",
+}
+
 TESTS_KEEP_FILES = {"__init__.py", "conftest.py"}
 TESTS_KEEP_DIRS = {
     "__pycache__", "fixtures", "golden", "integration", "no_lookahead", "unit",
@@ -122,6 +148,50 @@ MUST_TRACK = [
 
 MAX_LOCAL_BRANCHES = 5
 REQUIRED_GITIGNORE_ENTRIES = ("/.codex/",)
+#: 规矩文件体积红线（2026-12-01 收紧至 10 KB，防注意力稀释与截断）
+MAX_AGENTS_MD_BYTES = 10_240
+#: 共享热进度板红线（10 KB 硬红线，目标 ≤6 KB 一屏看完，已完结条目按月归档）
+MAX_ACTIVE_BOARD_BYTES = 10_240
+MAX_WORK_PROGRESS_ROOT_MD = 12
+MAX_PROJECT_SKILLS = 12
+#: 现役源码单文件体积红线（2026-12-01 启用：新文件超过 75 KB 强制拆分，历史大文件按冻顶红线控制不再无序膨胀）
+MAX_NEW_CODE_FILE_BYTES = 75_000
+LEGACY_LARGE_CODE_CEILINGS: dict[str, int] = {
+    "src/lei_signal/api/routes/agent.py": 215_000,
+    "src/lei_signal/research/workflow.py": 150_000,
+    "src/lei_signal/fundamentals/active_fund_doctor.py": 125_000,
+    "src/lei_signal/api/routes/symbols.py": 120_000,
+    "src/lei_signal/storage/sqlite_store.py": 120_000,
+    "src/lei_signal/market_context/verified_macro_signals.py": 125_000,
+    "web/src/pages/FundamentalsPage.tsx": 125_000,
+    "src/lei_signal/copilot/active_review.py": 125_000,
+    "web/src/components/market-style/breadthRegimeScreener.ts": 115_000,
+    "src/lei_signal/copilot/signal_conflict_audit.py": 135_000,
+    "src/lei_signal/copilot/opportunity_review.py": 115_000,
+    "web/src/types.ts": 110_000,
+    "src/lei_signal/fundamentals/sources.py": 110_000,
+    "web/src/components/HomeEnvironmentStrip.tsx": 115_000,
+    "web/src/components/KlineChart.tsx": 110_000,
+    "web/src/data/flagshipCombos.ts": 105_000,
+    "src/lei_signal/fundamentals/index_fund_selector.py": 100_000,
+    "src/lei_signal/research/data_quality.py": 95_000,
+    "src/lei_signal/research/question_contract.py": 95_000,
+    "src/lei_signal/market_context/sector_trend.py": 95_000,
+}
+RETIRED_AI_DOTDIRS = (".codex", ".claude", ".superpowers", ".workbuddy", ".zcode")
+REQUIRED_AGENTS_MD_MARKERS = ("零工程流水铁律", "清爽自然汇报", "防过拟合")
+#: 新实验报告防过拟合硬门禁生效日（仅拦截此后新建的策略/择时/选品实验报告，不误伤历史封存归档）
+ANTI_OVERFIT_REPORT_CUTOFF = "2026-11-27"
+#: 新实验报告防重复研究闭环硬门禁生效日（要求同步登记总簿、回写反例/经验库并注明开题去重核对）
+RESEARCH_DEDUP_REPORT_CUTOFF = "2026-11-30"
+#: 量化策略研究与验收规范 v1.0 硬门禁生效日（要求写清四档结论、数据时点/执行口径及对照基准）
+RESEARCH_STANDARD_V1_CUTOFF = "2026-12-01"
+_SPLIT_MARKERS = ("开发集", "开发期", "验证集", "验证期", "闭卷", "样本外", "滚动盲考", "前瞻", "前向")
+_RISK_MARKERS = ("风险", "短板", "局限", "反例", "失效", "跑输", "代价")
+_DEDUP_MARKERS = ("查重", "去重", "未重复", "不重复", "反例库", "避坑", "差异说明", "preflight")
+_VERDICT_V1_MARKERS = ("回测无效", "未达到目标", "未达标", "证据不足", "达到当前验证要求", "淘汰", "通过")
+_TIME_EXEC_V1_MARKERS = ("可得时间", "公开日", "次日", "滞后", "成交", "费率", "成本", "四时间链")
+_BENCH_INC_V1_MARKERS = ("对照", "基准", "增量", "未测")
 
 
 def _git_tracked_files() -> set[str]:
@@ -198,6 +268,203 @@ def check_workspace_governance(
         )
 
 
+def check_agent_rules_health(
+    repo: Path,
+    problems: list[str],
+    *,
+    max_bytes: int = MAX_AGENTS_MD_BYTES,
+) -> None:
+    """检查项目顶层 AI 规矩是否超长截断或遗失核心沟通铁律。"""
+    agents_path = repo / "AGENTS.md"
+    if not agents_path.is_file():
+        problems.append("[AI规矩健康] 缺少根层 AGENTS.md，请恢复项目级约束文件")
+        return
+    raw = agents_path.read_bytes()
+    if len(raw) > max_bytes:
+        problems.append(
+            f"[AI规矩健康] AGENTS.md 体积达 {len(raw)} 字节（红线 {max_bytes} 字节），"
+            "超长会被工具静默截断，请把低频细则迁入 docs/ops/project-rules-reference.md"
+        )
+    text = raw.decode("utf-8", errors="replace")
+    for marker in REQUIRED_AGENTS_MD_MARKERS:
+        if marker not in text:
+            problems.append(
+                f"[AI规矩健康] AGENTS.md 缺少核心约束标记「{marker}」，请补回顶部沟通铁律"
+            )
+
+
+def check_entropy_guardrails(
+    repo: Path,
+    problems: list[str],
+    *,
+    max_board_bytes: int = MAX_ACTIVE_BOARD_BYTES,
+    max_wp_root_md: int = MAX_WORK_PROGRESS_ROOT_MD,
+    max_project_skills: int = MAX_PROJECT_SKILLS,
+) -> None:
+    """长期防膨胀门禁（2026-12-01 启用）：防进度板膨胀、防废弃 AI 目录回流、防检索屏蔽缺失与技能失控。"""
+    for dname in RETIRED_AI_DOTDIRS:
+        if dname == ".codex":
+            continue  # 已由 check_workspace_governance 单独报错，避免重复
+        if (repo / dname).exists():
+            problems.append(
+                f"[防膨胀门禁] 项目根层出现已退出的 AI 目录 {dname}/，请移出项目避免干扰双主力"
+            )
+
+    if not (repo / ".rgignore").is_file() or not (repo / ".ignore").is_file():
+        problems.append("[防膨胀门禁] 缺少根层 .ignore / .rgignore，AI 搜代码会重新扫进海量历史归档与测试样本")
+
+    if not (repo / "docs" / "ops" / "LIVE-ENTRY-MAP.md").is_file():
+        problems.append("[防膨胀门禁] 缺少 docs/ops/LIVE-ENTRY-MAP.md（唯一活入口与冻区地图）")
+
+    ops_dir = repo / "docs" / "ops"
+    if ops_dir.is_dir():
+        for entry in sorted(ops_dir.iterdir()):
+            if entry.is_file() and entry.name != ".DS_Store" and entry.name not in DOCS_OPS_KEEP_FILES:
+                problems.append(
+                    f"[防膨胀门禁] docs/ops/ 根层多出非白名单杂项文件: {entry.name}（一次性交接/审计请放 docs/archive/handoffs-plans/ 或 docs/ops/archive-oneoff-*/）"
+                )
+
+    board = repo / "docs" / "ops" / "work-progress" / "active-board.md"
+    if board.is_file():
+        bsz = board.stat().st_size
+        if bsz > max_board_bytes:
+            problems.append(
+                f"[防膨胀门禁] active-board.md 已涨至 {bsz} 字节（红线 {max_board_bytes} 字节），请把已完结明细折进 archive-YYYY-MM/"
+            )
+
+    wp_dir = repo / "docs" / "ops" / "work-progress"
+    if wp_dir.is_dir():
+        root_mds = [p for p in wp_dir.iterdir() if p.is_file() and p.suffix == ".md"]
+        if len(root_mds) > max_wp_root_md:
+            problems.append(
+                f"[防膨胀门禁] docs/ops/work-progress/ 根层堆积 {len(root_mds)} 份文档（上限 {max_wp_root_md}），请将历史进度按月归档"
+            )
+
+    skills_dir = repo / ".agents" / "skills"
+    if skills_dir.is_dir():
+        active_skills = [p for p in skills_dir.iterdir() if p.is_dir() and not p.name.startswith(".")]
+        if len(active_skills) > max_project_skills:
+            problems.append(
+                f"[防膨胀门禁] 项目现役技能达 {len(active_skills)} 个（上限 {max_project_skills}），请将停用技能移入 ~/.agents/skills-cold-archive/"
+            )
+        for sd in active_skills:
+            sk = sd / "SKILL.md"
+            if not sk.is_file() or sk.stat().st_size == 0:
+                problems.append(f"[防膨胀门禁] 项目技能 {sd.name} 缺少有效 SKILL.md（空壳技能）")
+
+
+def check_code_file_bloat(
+    repo: Path,
+    problems: list[str],
+    *,
+    max_new_bytes: int = MAX_NEW_CODE_FILE_BYTES,
+    legacy_ceilings: dict[str, int] | None = None,
+) -> None:
+    """防源码单文件无序膨胀门禁：新文件严禁超过 75 KB，既有大文件按冻顶红线只拆不叠。"""
+    ceilings = LEGACY_LARGE_CODE_CEILINGS if legacy_ceilings is None else legacy_ceilings
+    for rel_base in ("src/lei_signal", "web/src"):
+        base = repo / rel_base
+        if not base.is_dir():
+            continue
+        for fp in base.rglob("*"):
+            if not fp.is_file() or "__pycache__" in fp.parts:
+                continue
+            if fp.suffix not in {".py", ".ts", ".tsx"}:
+                continue
+            rel = fp.relative_to(repo).as_posix()
+            if rel.startswith("src/lei_signal/ui/"):
+                continue
+            sz = fp.stat().st_size
+            cap = ceilings.get(rel, max_new_bytes)
+            if sz > cap:
+                kind = "既有大文件突破冻顶" if rel in ceilings else "新源码文件超红线"
+                problems.append(
+                    f"[代码防膨胀] {kind}: {rel} ({sz // 1024} KB > 上限 {cap // 1024} KB)，请按职责拆分独立模块再挂载"
+                )
+
+
+def check_new_experiment_anti_overfit(
+    repo: Path,
+    problems: list[str],
+    *,
+    cutoff_date: str = ANTI_OVERFIT_REPORT_CUTOFF,
+    dedup_cutoff_date: str = RESEARCH_DEDUP_REPORT_CUTOFF,
+) -> None:
+    """检查新建实验报告的防过拟合说明与防重复研究闭环（登记总簿 + 回写反例/经验库 + 去重核对）。"""
+    import json
+    import re
+
+    exp_dir = repo / "docs" / "experiments"
+    if not exp_dir.is_dir():
+        return
+
+    reg_entries: dict[str, object] = {}
+    reg_path = exp_dir / "registry.json"
+    if reg_path.is_file():
+        try:
+            reg_entries = json.loads(reg_path.read_text(encoding="utf-8")).get("entries") or {}
+        except (OSError, ValueError):
+            reg_entries = {}
+
+    kb_blob = ""
+    kb_reports: set[str] = set()
+    kb_path = repo / "docs" / "research" / "strategy-lab-knowledge.v1.json"
+    if kb_path.is_file():
+        try:
+            kb_blob = kb_path.read_text(encoding="utf-8")
+            kb_doc = json.loads(kb_blob)
+            for bucket in ("anti_patterns", "verified_edges"):
+                for item in kb_doc.get(bucket, []):
+                    rp = str(item.get("report") or "").strip()
+                    if rp:
+                        kb_reports.add(rp)
+        except (OSError, ValueError):
+            kb_blob = ""
+
+    date_re = re.compile(r"(\d{4}-\d{2}-\d{2})\.md$")
+    for md in sorted(exp_dir.glob("*.md")):
+        m = date_re.search(md.name)
+        if not m or m.group(1) < cutoff_date:
+            continue
+        r_date = m.group(1)
+        rel_path = f"docs/experiments/{md.name}"
+        text = md.read_text(encoding="utf-8", errors="replace")
+        if not any(tok in text for tok in _SPLIT_MARKERS):
+            problems.append(
+                f"[防过拟合门禁] 新报告 {md.name} 缺少开发/验证/闭卷分集或样本外隔离说明"
+            )
+        if not any(tok in text for tok in _RISK_MARKERS):
+            problems.append(
+                f"[防过拟合门禁] 新报告 {md.name} 缺少风险边界、反例或跑输短板说明"
+            )
+        if r_date >= dedup_cutoff_date:
+            if rel_path not in reg_entries:
+                problems.append(
+                    f"[防重复门禁] 新报告 {md.name} 尚未登记到 docs/experiments/registry.json，请同步登记防遗漏"
+                )
+            if rel_path not in kb_reports and md.name not in kb_blob:
+                problems.append(
+                    f"[防重复门禁] 新报告 {md.name} 尚未回写到 docs/research/strategy-lab-knowledge.v1.json（反例或已证实经验库），请结案同步回写防重复研究"
+                )
+            if not any(tok in text for tok in _DEDUP_MARKERS):
+                problems.append(
+                    f"[防重复门禁] 新报告 {md.name} 缺少开题查重/去重核对说明，请先跑开题防重安检并写明与旧研究的差异"
+                )
+        if r_date >= RESEARCH_STANDARD_V1_CUTOFF:
+            if not any(tok in text for tok in _VERDICT_V1_MARKERS):
+                problems.append(
+                    f"[研究规范v1.0] 新报告 {md.name} 缺少四档验收结论（回测无效/未达到目标/证据不足/达到当前验证要求）"
+                )
+            if not any(tok in text for tok in _TIME_EXEC_V1_MARKERS):
+                problems.append(
+                    f"[研究规范v1.0] 新报告 {md.name} 缺少数据时点（四时间链/滞后）与交易成本执行口径说明"
+                )
+            if not any(tok in text for tok in _BENCH_INC_V1_MARKERS):
+                problems.append(
+                    f"[研究规范v1.0] 新报告 {md.name} 缺少公平对照基准与组合增量说明（未测须明写「未测」）"
+                )
+
+
 def check_layer(base: Path, keep_files: set[str], keep_dirs: set[str], label: str,
                 problems: list[str]) -> None:
     if not base.is_dir():
@@ -221,6 +488,22 @@ def check_layer(base: Path, keep_files: set[str], keep_dirs: set[str], label: st
             else:
                 hint = "（新文件按目录地图进子目录，见 docs/README.md）"
             problems.append(f"[{label}] 多出文件: {name} {hint}")
+
+
+def check_experience_revisions(repo: Path, problems: list[str]) -> None:
+    """Verify the same explicit revision links and report passages used by both readers."""
+    sys.path.insert(0, str(repo / "src"))
+    try:
+        from lei_signal.research.experience_revisions import resolve_experience_entries
+
+        sources = repo / "docs/experiments"
+        entries = json.loads((sources / "experience.json").read_text(encoding="utf-8"))["entries"]
+        registry = json.loads((sources / "registry.json").read_text(encoding="utf-8"))["entries"]
+        resolve_experience_entries(entries, repo_root=repo, registry_entries=registry)
+    except (OSError, ImportError, ValueError, KeyError, TypeError) as exc:
+        problems.append(f"[研究更正] 无法核对研究版本或复核原文：{exc}")
+    finally:
+        sys.path.pop(0)
 
 
 def check_workbench_evidence(repo: Path, problems: list[str]) -> int:
@@ -268,6 +551,11 @@ def main() -> int:
             problems.append(f"[跟踪] {rel} 未被 git 跟踪但被代码按默认路径依赖")
 
     check_workspace_governance(REPO, problems)
+    check_agent_rules_health(REPO, problems)
+    check_entropy_guardrails(REPO, problems)
+    check_code_file_bloat(REPO, problems)
+    check_new_experiment_anti_overfit(REPO, problems)
+    check_experience_revisions(REPO, problems)
     if args.workbench_evidence:
         historical_changes = check_workbench_evidence(REPO, problems)
         if historical_changes and not args.quiet:

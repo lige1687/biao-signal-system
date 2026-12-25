@@ -13,6 +13,7 @@ import re
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 
@@ -271,8 +272,8 @@ def _symbol_candidates_from_message(message: str) -> list[str]:
     `20260909-174652-779593`，其数字/字母片段（174652、779593、RUN）会被
     `_SYMBOL_TOKEN_RE` 当成证券候选；先识别该身份并从其文本片段中剔除，避免
     把运行编号当成证券代码。用户同时明确指定的其他证券仍正常解析。"""
-    from lei_signal.data.symbols import resolve_symbol  # noqa: PLC0415
     from lei_signal.copilot import resolve as resolve_mod  # noqa: PLC0415
+    from lei_signal.data.symbols import resolve_symbol  # noqa: PLC0415
 
     # 只遮住编号所在的原文位置；同值的独立证券代码仍是用户明确指定的对象。
     scan = resolve_mod._RUN_ID_RE.sub(
@@ -427,7 +428,6 @@ def _resolve_symbol_by_catalog(message: str) -> str | None:
         US_ETFS,
     )
     from lei_signal.api.labels import THS_INDUSTRY_NAMES  # noqa: PLC0415
-
     from lei_signal.copilot.subjects import named_subject
 
     # 1) 板块专名（通信板块→BK1215 等，含「板块」二字的真实板块）
@@ -824,7 +824,8 @@ def _discussion_snapshot(conn, body, symbol: str | None,
     03B-R2 契约3（r4）：evidence_refs / rule_refs 用 v1.2 完整引用（含内容
     摘要），不再固定空列表/裸 ID 字符串；市场与生成时间取真实元信息——
     行情日只写 observed_at，generated_at 是本次材料生成时间，不互相冒充。"""
-    from datetime import UTC as _UTC, datetime as _dt
+    from datetime import UTC as _UTC
+    from datetime import datetime as _dt
 
     # Factor queries freeze their own read-only materials; do not fabricate an
     # analysis_service/rule reference or inherit a technical backtest window.
@@ -964,7 +965,8 @@ def _append_user_for_claim(conn, outcome, body, symbol: str | None,
     消息，直接拿赢家的原问题出口。返回 ("appended", user_msg, None) 或
     ("duplicate", None, replay_payload)。无编号请求走原路无条件落消息。"""
     import json as _json
-    from datetime import UTC as _UTC, datetime as _dt
+    from datetime import UTC as _UTC
+    from datetime import datetime as _dt
 
     from lei_signal.copilot.chat_identity import build_replay
     from lei_signal.plans.sessions import AgentMessage
@@ -1025,7 +1027,8 @@ def _append_answer(conn, *, session_id: str, question_id: int | None,
     ``incomplete`` 而非 answered，同编号重试会重新生成而非回放半截话。
     调用方须先把 ``answer_incomplete`` 写入 meta。"""
     import json as _json
-    from datetime import UTC as _UTC, datetime as _dt
+    from datetime import UTC as _UTC
+    from datetime import datetime as _dt
 
     conn.execute("BEGIN IMMEDIATE")
     try:
@@ -1040,7 +1043,8 @@ def _append_answer(conn, *, session_id: str, question_id: int | None,
         message_id = int(cur.lastrowid or 0)
         if claim_cid:
             from lei_signal.copilot.chat_identity import (
-                mark_answered, mark_incomplete,
+                mark_answered,
+                mark_incomplete,
             )
 
             if incomplete:
@@ -1067,7 +1071,8 @@ def _server_plan_artifact(conn, session_id: str, question_id: int,
     的值）+ 用户本条消息**明确给出**的合法字段 + 本问题的冻结依据生成
     结构化待补草稿；五项预案与缺失字段如实待补。字段来源逐项记录；
     **不从**用户预算或普通聊天数字猜结构失效价；模型只解释，不成为产物来源。"""
-    from datetime import UTC as _UTC, datetime as _dt
+    from datetime import UTC as _UTC
+    from datetime import datetime as _dt
 
     from lei_signal.copilot import resolve as resolve_mod
     from lei_signal.data_provenance import ruleset_ref
@@ -1706,8 +1711,8 @@ def _question_comparison_config(conn, session_id: str | None, message: str,
     """03B-R3 S2：本问题的**完整方法比较配置**——来源只有三种并逐项记录：
     用户本条消息明确选择 > 同会话可证明的继承（历史快照的明确选择）>
     明示的既有引擎默认值。缺失不能默认为相同；窗口未指定=该维度尚未核实。"""
-    from lei_signal.copilot import resolve as resolve_mod
     from lei_signal.backtest.service import _ruleset_content_hash
+    from lei_signal.copilot import resolve as resolve_mod
 
     parsed = resolve_mod.parse_request(message)
     mc = parsed.get("method_choice") or {}
@@ -2090,6 +2095,7 @@ def _topic_blocks(topic: str | None, symbol: str | None) -> dict:
                 "cn_mood_state": cn.get("state_cn") or cn.get("state"),
                 "icepoint_environment_premise": str(cn.get("state")) == "cold",
                 "sector_conditions_checked": False,
+                "heat_data_as_of": heat.get("data_as_of"),
                 "heat_boards": [b.get("name") for b in (heat.get("boards") or [])][:5],
                 "note_cn": "环境前提≠完整机会；板块四条件另核；强热环境未知不给条件统计",
             }
@@ -2097,13 +2103,24 @@ def _topic_blocks(topic: str | None, symbol: str | None) -> dict:
             blocks["sentiment"] = {"available": False, "error": str(exc)}
     elif topic == "evidence" and symbol:
         try:
-            from lei_signal.copilot import experience as exp_mod
+            from lei_signal.copilot.research_release_boundary import (
+                UNAPPROVED_RESEARCH_NOTICE_CN,
+                has_approved_legacy_copilot_release,
+            )
             from lei_signal.data_provenance import winrate_evidence_ref
 
+            if has_approved_legacy_copilot_release():
+                from lei_signal.copilot import experience as exp_mod
+
+                exp_items = exp_mod.experience_for_symbol(symbol)[:3]
+                note_cn = "按兼容性引用：本标的同方法→明确差异→其他对象参考→缺口"
+            else:
+                exp_items = []
+                note_cn = UNAPPROVED_RESEARCH_NOTICE_CN
             blocks["evidence"] = {
                 "winrate": winrate_evidence_ref(symbol).to_dict(),
-                "experience": exp_mod.experience_for_symbol(symbol)[:3],
-                "note_cn": "按兼容性引用：本标的同方法→明确差异→其他对象参考→缺口",
+                "experience": exp_items,
+                "note_cn": note_cn,
             }
         except Exception as exc:  # noqa: BLE001
             blocks["evidence"] = {"available": False, "error": str(exc)}
@@ -2132,8 +2149,8 @@ def _factor_request_message(message: str, history_rows: list) -> str | None:
     Never treat a past factor answer as permission to run an experiment. An
     explicit new technical question leaves this scope normally.
     """
-    from lei_signal.copilot.factor_readonly import is_factor_question
     from lei_signal.copilot.factor_product_context import is_product_factor_question
+    from lei_signal.copilot.factor_readonly import is_factor_question
 
     if is_factor_question(message) or is_product_factor_question(message):
         return message
@@ -2202,7 +2219,9 @@ def _prepare_discussion(
 
         if body.context_kind == "portfolio":
             from lei_signal.copilot.portfolio_context import (
-                build_portfolio_context, frozen_portfolio_context, scope_token,
+                build_portfolio_context,
+                frozen_portfolio_context,
+                scope_token,
             )
 
             if session.symbol != scope_token(body.portfolio_holding_id):
@@ -2249,7 +2268,8 @@ def _prepare_discussion(
                         {"factor_readonly": pack})
 
         from lei_signal.copilot.factor_product_context import (
-            build_product_factor_reply, is_product_factor_question,
+            build_product_factor_reply,
+            is_product_factor_question,
         )
 
         factor_message = _factor_request_message(body.message, history_rows)
@@ -2331,7 +2351,7 @@ def _prepare_discussion(
             symbol = _last_resolved_symbol(history_rows)
             if symbol is not None:
                 subject_source = "session"
-        from lei_signal.copilot.subjects import sector_context, asks_for_sector
+        from lei_signal.copilot.subjects import asks_for_sector, sector_context
 
         tm.mark("prep_resolve")
         sector_payload = sector_context(symbol) if symbol else None
@@ -2393,23 +2413,29 @@ def _prepare_discussion(
                     news_brief = None
                     major_events = None
                 tm.mark("prep_news")
-                # 回测经验（叙事层，不参与判定）：该标的池类型的历史结论，
-                # 供 AI 引用「同类信号在这个池上历史成绩如何」。
-                experience_items: list = []
-                try:
-                    from lei_signal.copilot import experience as exp_mod  # noqa: PLC0415
+                from lei_signal.copilot.research_release_boundary import (  # noqa: PLC0415
+                    UNAPPROVED_RESEARCH_NOTICE_CN,
+                    has_approved_legacy_copilot_release,
+                )
 
-                    experience_items = exp_mod.experience_for_symbol(symbol)
-                except Exception:  # noqa: BLE001
-                    experience_items = []
-                # 形态×打法适配（用户口径 2026-09-06：给一个标的要主动说
-                # 「它现在的形态适合什么打法」，不无脑等信号触发）：
-                # 近一年涨法画像（稳涨/急涨/下跌/震荡）+ 历史经验联动。
+                agent_approved = has_approved_legacy_copilot_release()
+                # 回测经验（叙事层，不参与判定）：仅在有已批准日常判断版本时提供。
+                experience_items: list = []
+                if agent_approved:
+                    try:
+                        from lei_signal.copilot import experience as exp_mod  # noqa: PLC0415
+
+                        experience_items = exp_mod.experience_for_symbol(symbol)
+                    except Exception:  # noqa: BLE001
+                        experience_items = []
+                # 形态×打法适配（未获批时仅保留客观涨跌与均线统计，隐藏历史回测话术与经验联动）。
                 fit_block = None
                 try:
                     from lei_signal.copilot import fit as fit_mod  # noqa: PLC0415
 
-                    fit_block = fit_mod.fit_advice(entry.result.frame)
+                    fit_block = fit_mod.fit_advice(
+                        entry.result.frame, approved=agent_approved
+                    )
                 except Exception:  # noqa: BLE001
                     fit_block = None
                 tm.mark("prep_extras")  # 经验叙事 + 形态适配
@@ -2449,6 +2475,11 @@ def _prepare_discussion(
                 ctx_payload["display_name"] = _static_symbol_name(
                     symbol, ctx_payload.get("display_name")) or "名称待核实"
                 tm.mark("prep_context")
+                if not agent_approved:
+                    ctx_payload["research_gate"] = {
+                        "approved": False,
+                        "notice_cn": UNAPPROVED_RESEARCH_NOTICE_CN,
+                    }
                 if experience_items:
                     ctx_payload["experience"] = {
                         "note_cn": "历史经验叙事层（回测定案报告），不参与技术判定",
@@ -2474,6 +2505,7 @@ def _prepare_discussion(
                         "icepoint_environment_premise": str(_cn.get("state")) == "cold",
                         "sector_conditions_checked": False,
                         "heat_boards_n": len(_heat.get("boards") or []),
+                        "heat_data_as_of": _heat.get("data_as_of"),
                         "note_cn": (
                             "市场恐慌只是冰点机会的环境前提；板块级四条件"
                             "（60日跌幅/散户流入强度/板块宽度）须逐项核实，"
@@ -2483,14 +2515,15 @@ def _prepare_discussion(
                     }
                 except Exception:  # noqa: BLE001
                     pass
-                try:
-                    from lei_signal.copilot import winrate as winrate_mod  # noqa: PLC0415
+                if agent_approved:
+                    try:
+                        from lei_signal.copilot import winrate as winrate_mod  # noqa: PLC0415
 
-                    _w = winrate_mod.winrate_for(symbol)
-                    if _w:
-                        ctx_payload["winrate"] = _w
-                except Exception:  # noqa: BLE001
-                    pass
+                        _w = winrate_mod.winrate_for(symbol)
+                        if _w:
+                            ctx_payload["winrate"] = _w
+                    except Exception:  # noqa: BLE001
+                        pass
                 tm.mark("prep_sentiment_winrate")  # 情绪信号 + 胜率材料
                 # 03B-R3 T1：本问题窗口选择一次生成（冻结与比较共用同一份）。
                 # 恢复已有问题：用原问题快照冻结的选择，不按当前会话最新历史
@@ -2527,8 +2560,16 @@ def _prepare_discussion(
                                         "本问题——换退出/入场/规则/费用都不借"),
                         },
                         "explanations": {
-                            "kinds": ["news", "major_events", "sentiment", "experience"],
-                            "note_cn": "解释/假设，不参与技术判定、不是统计结论",
+                            "kinds": (
+                                ["news", "major_events", "sentiment", "experience"]
+                                if agent_approved
+                                else ["news", "major_events", "sentiment"]
+                            ),
+                            "note_cn": (
+                                "解释/假设，不参与技术判定、不是统计结论"
+                                if agent_approved
+                                else f"解释/假设，不参与技术判定、不是统计结论；{UNAPPROVED_RESEARCH_NOTICE_CN}"
+                            ),
                         },
                         "pending_conditions": [
                             w.get("text_cn")
@@ -2553,6 +2594,16 @@ def _prepare_discussion(
                 window_sel = _resolve_window_for_question(
                     conn, body, None, session_id, body.message)
             ctx_payload = {"context_kind": "global"}
+            from lei_signal.copilot.research_release_boundary import (  # noqa: PLC0415
+                UNAPPROVED_RESEARCH_NOTICE_CN,
+                has_approved_legacy_copilot_release,
+            )
+
+            if not has_approved_legacy_copilot_release():
+                ctx_payload["research_gate"] = {
+                    "approved": False,
+                    "notice_cn": UNAPPROVED_RESEARCH_NOTICE_CN,
+                }
             # 全局兜底材料：宽度+融资一句话（叙事层），搜不到标的时
             # 至少能答大盘环境，而不是两手一摊说没数据。
             try:
@@ -2577,7 +2628,7 @@ def _prepare_discussion(
                     "cn_mood": mm.cn_mood(),
                     "market_structure": mm.market_structure(),
                     "sector_heat": mm.sector_heat_boards(),
-                    "note_cn": "情绪面叙事层（research_proxy）：不参与技术判定、不构成买卖点",
+                    "note_cn": "情绪面参考（仅作观察，不参与技术判定、不构成买卖点）",
                 }
             except Exception:  # noqa: BLE001 — 情绪缺席不阻断
                 ctx_payload["sentiment_dashboard"] = None
@@ -3148,7 +3199,7 @@ def _http_disconnect_poll(request: Request) -> bool:
         async def _poll() -> bool:
             try:
                 message = await _asyncio.wait_for(request.receive(), 0.001)
-            except _asyncio.TimeoutError:
+            except TimeoutError:
                 return False
             return message.get("type") == "http.disconnect"
 

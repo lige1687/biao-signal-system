@@ -31,7 +31,12 @@ from .fund_evaluator import compare_fund_strategies_detailed, evaluate_all_fund_
 from .indicator_audit import audit_market_indicators, render_market_weather
 from .live_refresh import refresh_live_pool
 from .multi_leg import MultiLegConfig, diagnose_strategy_bleeding, simulate_multi_leg_account
-from .knowledge_base import KnowledgeBase
+from .knowledge_base import (
+    KnowledgeBase,
+    audit_experiment_kb_coverage,
+    register_preflight_decision,
+    run_research_preflight,
+)
 from .lifecycle import LifecycleRegistry
 from .plain_language_guard import plain_state_label
 from .research_cycle import run_monthly_research_proposal, run_weekly_forward_review
@@ -84,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="LEI Strategy Lab 极简因子研究、真实回测与前向闭环工具")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("data-health", help="检查本地行情、PIT 财报与市场指标数据底座健康度（确认无外盘依赖）")
+    sub.add_parser("data-health", help="检查本地行情、公告日财报与市场指标数据健康度（确认无外盘依赖）")
 
     p_ind = sub.add_parser("audit-indicators", help="给系统已有市场观测指标做纯因果大顶/大底真本事体检与尾部去重")
     p_ind.add_argument("--full-history", action="store_true", help="使用全历史体检（默认仅用 <=2023 开发期）")
@@ -123,6 +128,27 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("weekly-review", help="执行周度前向漂移复盘与生命周期告警检查")
     sub.add_parser("monthly-proposal", help="执行月度失血诊断并经反例库筛重生成下月挖掘提案")
 
+    p_pre = sub.add_parser("preflight", help="开题前一键跨五大研究底账查重、核对规则指纹与闭卷锁箱状态")
+    p_pre.add_argument("--topic", required=True, help="拟研究的主题或假设（大白话描述）")
+    p_pre.add_argument(
+        "--domain",
+        default="all",
+        choices=["all", "fund_selection", "macro_timing", "sector_rotation", "stock_selection", "portfolio"],
+        help="研究领域",
+    )
+    p_pre.add_argument("--family", default="", help="对应策略家族标识（用于核对闭卷锁箱与累计试错次数）")
+    p_pre.add_argument("--universe", default="", help="拟测标的池（如 全市场3421主动基、沪深300指增）")
+    p_pre.add_argument("--rule", default="", help="拟验核心规则或实操动作描述")
+    p_pre.add_argument("--horizon", default="", help="持有或检验期限")
+    p_pre.add_argument("--rebalance", default="", help="调仓或触发频率")
+    p_pre.add_argument("--benchmark", default="", help="简单对照基准")
+    p_pre.add_argument("--register", action="store_true", help="通过后将规则指纹登记到本机留痕台账，防多窗口撞车")
+    p_pre.add_argument("--override-reason", default="", help="若命中旧坑但确有新数据/新机制，填写实质区别说明")
+    p_pre.add_argument("--json", action="store_true", dest="as_json", help="以结构化 JSON 格式输出结果")
+
+    p_kbc = sub.add_parser("kb-sync-check", help="巡检近期新建实验报告是否均已同步登记总簿与反例/经验库")
+    p_kbc.add_argument("--since", default="2026-11-30", help="巡检生效起始日期（默认 2026-11-30）")
+
     p_fn = sub.add_parser("daily-funnel", help="输出最新收盘【牛熊天气单 + 场内基金前10名 + 好生意个股前10名】并自动留痕前向快照")
     p_fn.add_argument("--top", type=int, default=10, help="每类筛选前几名尖子生（默认 10）")
     p_fn.add_argument("--refresh", action="store_true", help="先并发拉取今日最新收盘前复权行情再筛选")
@@ -136,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "data-health":
         rep = portal.data_health_report()
-        print("\n=== LEI Strategy Lab 本地数据底座体检 ===")
+        print("\n=== LEI Strategy Lab 本地数据健康体检 ===")
         for k, v in rep.items():
             print(f"  - {k}: {v}")
         return 0
@@ -417,6 +443,103 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    └─ 注意避开同类老坑：{'; '.join(p_item['related_anti_patterns'])}")
         return 0
 
+    if args.cmd == "preflight":
+        res = run_research_preflight(
+            args.topic,
+            domain=args.domain,
+            family=args.family,
+            universe=args.universe,
+            signal_or_rule=args.rule,
+            horizon=args.horizon,
+            rebalance=args.rebalance,
+            benchmark=args.benchmark,
+            repo_root=portal.repo_root,
+        )
+        reg_out = None
+        if args.register:
+            reg_out = register_preflight_decision(
+                res,
+                universe=args.universe,
+                signal_or_rule=args.rule,
+                override_reason=args.override_reason,
+                repo_root=portal.repo_root,
+            )
+            res["registration"] = reg_out
+            if "coverage" in reg_out:
+                res.update(
+                    verdict="BLOCK_INCOMPLETE",
+                    verdict_cn="🔴 登记时查重资料未核全，暂不能登记开题。",
+                    coverage=reg_out["coverage"],
+                    reasons_cn=reg_out["reasons_cn"],
+                )
+        # Show existing public evidence only after all ordinary preflight decisions.
+        # No account reads, registration changes or external submissions.
+        from lei_signal.research.deep_research import enrich, show
+
+        enrich(res, {"question": args.topic}, preflight=True)
+        if args.as_json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            show(res.get("research_context"))
+            inv = res["inventory"]
+            print(f"\n=== 研究开题防重复安检（领域：{res['domain_label_cn']}）===")
+            print(f"  拟研究题目：{res['topic']}")
+            print(
+                f"  核查底账：历史报告 {inv['registry_reports_count']} 份 · 已淘汰雷区 {inv['anti_patterns_count']} 条 "
+                f"· 已证实边界 {inv['verified_edges_count']} 条 · 闭卷锁箱 {inv['holdout_seals_count']} 项"
+            )
+            print(f"  唯一指纹：{res['spec_fingerprint']}（同家族累计记录 {inv['family_trials_count']} 次）")
+            print(f"  安检裁决：{res['verdict_cn']}")
+            for r in res["reasons_cn"]:
+                print(f"    - {r}")
+            if res["holdout_advisory_cn"]:
+                print(f"  闭卷提醒：{res['holdout_advisory_cn']}")
+            hits = res["hits"]
+            if hits["anti_patterns"]:
+                print("  命中已淘汰老坑：")
+                for item in hits["anti_patterns"][:3]:
+                    print(f"    • {item['title']}（命中：{'、'.join(item['matched_terms'])}）")
+                    print(f"      实测依据：{item['evidence']}")
+            if hits["verified_edges"]:
+                print("  可复用的已证实边界：")
+                for item in hits["verified_edges"][:3]:
+                    print(f"    • {item['title']}")
+                    print(f"      边界提醒：{item['boundary']}")
+            if hits["registry_reports"]:
+                print("  相近历史报告：")
+                for item in hits["registry_reports"][:4]:
+                    print(f"    • [{item['verdict'] or '未标'}] {item['report_name']} — {item['one_liner'][:90]}")
+            if hits["holdout_seals"]:
+                print("  关联闭卷锁箱状态：")
+                for item in hits["holdout_seals"][:3]:
+                    print(f"    • {item['family']}（已开封 {item['open_count']} 次，窗口 {item['holdout_window']}）")
+            if reg_out is not None:
+                if reg_out.get("registered"):
+                    print("  开题留痕：已写入本机试错台账，后续并行窗口可立即查见。")
+                elif reg_out.get("already_registered"):
+                    print("  同一方案已有登记，可从共享研究进度继续。")
+                else:
+                    print(f"  开题留痕被拒：{reg_out.get('error')}")
+        if res["verdict"] == "BLOCK_INCOMPLETE":
+            return 2
+        if reg_out is not None and not (reg_out.get("registered") or reg_out.get("already_registered")):
+            return 2
+        if res["verdict"] == "BLOCK_DUPLICATE" and not args.override_reason.strip():
+            return 2
+        return 0
+
+    if args.cmd == "kb-sync-check":
+        cov = audit_experiment_kb_coverage(portal.repo_root, cutoff_date=args.since)
+        print(f"\n=== 实验结案底账同步巡检（起始日 {cov['cutoff_date']}，共核查 {cov['checked']} 份新报告）===")
+        if cov["ok"]:
+            print("  🟢 全部达标：新建实验报告均已同步登记总簿并回写反例/经验库。")
+            return 0
+        for p in cov["missing_registry"]:
+            print(f"  🔴 漏登总登记簿：{p}")
+        for p in cov["missing_kb"]:
+            print(f"  🔴 漏回写反例/经验库：{p}")
+        return 1
+
     if args.cmd == "daily-funnel":
         refresh_stats = None
         if args.refresh:
@@ -433,7 +556,7 @@ def main(argv: list[str] | None = None) -> int:
         leader_picks = rank_top_candidates(portal, top_n=args.top, pool="leader", split="full")
         small_picks = rank_top_candidates(portal, top_n=args.top, pool="small_giant", split="full")
 
-        print("\n=== 第一步：牛熊极端警报与连续风险温度计（平时静音不打架，极端才响）===")
+        print("\n=== 第一步：牛熊极端警报与市场风险冷热读数（平时静音不打架，极端才响）===")
         print(
             f"  [A股大势] {weather['cn_plain_verdict']} "
             f"（风险温度={weather['cn_risk_temperature']}/100，建议权益上限={int(weather['cn_suggested_equity_cap']*100)}%）"

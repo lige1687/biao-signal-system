@@ -229,7 +229,7 @@ def audit_market_indicators(
             grade = "折叠(重复指标)"
             verdict = f"与【{dup}】高度同源重复，留一个看即可"
         else:
-            grade = "普通背景温度计"
+            grade = "普通背景观察指标"
             verdict = "仅反映当下盘面状态，极端区无明显提前预测优势，平时别拿它拦买点"
 
         rows.append(
@@ -262,7 +262,7 @@ def audit_market_indicators(
             )
         )
 
-    priority = {"★ 王牌双向警报": 0, "★ 王牌抄底警报": 1, "★ 王牌防跌警报": 2, "普通背景温度计": 3, "折叠(重复指标)": 4}
+    priority = {"★ 王牌双向警报": 0, "★ 王牌抄底警报": 1, "★ 王牌防跌警报": 2, "普通背景观察指标": 3, "折叠(重复指标)": 4}
     rows.sort(key=lambda r: (0 if r.market == "CN" else 1, priority.get(r.grade, 9), -r.bottom_edge_120d))
     return rows, high_corr_pairs
 
@@ -283,6 +283,9 @@ def render_market_weather(portal: DataPortal) -> dict[str, object]:
         "hy-oas",
         "naaim",
     ]
+    from datetime import date as _date
+
+    today = _date.today()
     for cid in core_ids:
         if cid not in indicators:
             continue
@@ -291,19 +294,23 @@ def render_market_weather(portal: DataPortal) -> dict[str, object]:
         win = min(1260, max(252, len(s)))
         pct = float(s.tail(win).rank(pct=True).iloc[-1])
         val = float(s.iloc[-1])
-        dt = str(s.index[-1].date())
+        last_dt = s.index[-1].date()
+        dt = str(last_dt)
+        is_stale = (today - last_dt).days > 10
 
-        # 判断是否处于极端 15% 警报区，平时全部归为“正常静音”
+        # 判断是否处于极端 15% 警报区，资料超 10 天陈旧时静音不发警报
         is_bottom_extreme = (pct >= 0.85) if meta.expected_bottom_side == "high" else (pct <= 0.15)
         is_top_extreme = (pct <= 0.15) if meta.expected_bottom_side == "high" else (pct >= 0.85)
 
-        if is_bottom_extreme:
-            state_cn = "🟢 极端黄金坑警报（历史底部15%区间）"
-            msg = f"{meta.name_cn} 处于近5年 {pct*100:.0f}% 分位（{val:.2f}），进入历史罕见恐慌/低估击球区"
+        if is_stale:
+            state_cn = f"⚪ 资料偏旧（截至 {dt}，暂不触发警报）"
+        elif is_bottom_extreme:
+            state_cn = "🟢 极端低位观察（历史底部15%区间，仅供参考）"
+            msg = f"{meta.name_cn}（截至 {dt}）处于近5年 {pct*100:.0f}% 分位（{val:.2f}），进入历史低位观察区"
             (cn_alarms if meta.market == "CN" else us_alarms).append(msg)
         elif is_top_extreme:
-            state_cn = "🔴 极端过热/脆弱警报（历史顶部15%区间）"
-            msg = f"{meta.name_cn} 处于近5年 {pct*100:.0f}% 分位（{val:.2f}），进入过热拥挤/脆弱区，勿追高并收紧止盈"
+            state_cn = "🔴 极端高位观察（历史顶部15%区间，仅供参考）"
+            msg = f"{meta.name_cn}（截至 {dt}）处于近5年 {pct*100:.0f}% 分位（{val:.2f}），进入历史高位观察区"
             (cn_alarms if meta.market == "CN" else us_alarms).append(msg)
         else:
             state_cn = "⚪ 正常区间（静音不干扰波段买卖）"
@@ -314,6 +321,7 @@ def render_market_weather(portal: DataPortal) -> dict[str, object]:
                 "market": meta.market,
                 "name": meta.name_cn,
                 "as_of": dt,
+                "stale": is_stale,
                 "latest_value": round(val, 3),
                 "history_percentile": f"{pct*100:.0f}%",
                 "status": state_cn,
@@ -335,7 +343,7 @@ def render_market_weather(portal: DataPortal) -> dict[str, object]:
     def _heat_and_cap(mkt: str) -> tuple[float, float]:
         heats: list[float] = []
         for snap in snapshots:
-            if snap["market"] != mkt:
+            if snap["market"] != mkt or snap.get("stale"):
                 continue
             cid = str(snap["id"])
             meta = indicators.get(cid)

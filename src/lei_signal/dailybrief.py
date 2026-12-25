@@ -39,7 +39,7 @@ BREADTH_EXTREME = 90.0     # 极端分位阈值：≥90 或 ≤(100-90) 视为�
 
 _BANNED_WORDS = ("买入", "卖出", "建议买", "该买", "加仓", "减仓", "抄底")
 
-RESEARCH_NOTE = "research_proxy 研究代理，非买卖建议"
+RESEARCH_NOTE = "仅作研究参考，非买卖建议"
 
 
 # ── 落盘 ─────────────────────────────────────────────────────────────────────
@@ -150,6 +150,11 @@ def detect_breadth_anomalies(
                 }
             )
             if pct is not None and (pct >= BREADTH_EXTREME or pct <= 100 - BREADTH_EXTREME):
+                plain_metric = {
+                    "b20": "站上20日线股票占比",
+                    "b50": "站上50日线股票占比",
+                    "b200": "站上200日线股票占比",
+                }.get(label, label)
                 anomalies.append(
                     {
                         "market": market,
@@ -158,7 +163,7 @@ def detect_breadth_anomalies(
                         "pctile_250d": pct,
                         "day_change": chg,
                         "note_cn": (
-                            f"{market}宽度 {label} 报 {last:.0f}%，处于近一年 "
+                            f"{market}{plain_metric}报 {last:.0f}%，处于近一年 "
                             f"{pct:.0f}% 分位（{'高位' if pct >= BREADTH_EXTREME else '低位'}）"
                         ),
                     }
@@ -375,7 +380,7 @@ DAILY_BRIEF_SYSTEM_PROMPT = """你是 LEI 交易系统的收盘简报表达层�
 2. 禁用词：买入、卖出、建议买、该买、加仓、减仓、抄底。
 3. 自选按 verdict 档位排序（actionable > waiting > blocked/none），不得跨档提权。
 4. 固定三段：市场环境（只讲异常，无异常一句带过）→ 自选重点变化 → 板块观察池；每段不超 6 行。
-5. 结尾固定一句「research_proxy 研究代理，非买卖建议」；slot=1445 时保留「预判（未收盘）」。
+5. 结尾固定一句「仅作研究参考，非买卖建议」；slot=1445 时保留「预判（未收盘）」。
 6. 面向普通用户写通俗中文：不出现 pct、verdict、RS、SMA 等英文缩写
    （百分比写「个百分点」，相对强度写「强弱百分位」，均线写「60日线」等）。
 """
