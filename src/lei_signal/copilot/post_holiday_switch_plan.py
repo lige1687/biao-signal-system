@@ -11,30 +11,15 @@ from typing import Any, Callable
 from zoneinfo import ZoneInfo
 
 from lei_signal.copilot.overseas_execution_radar import _describe_batch_split, build_overseas_execution_radar
-from lei_signal.portfolio.active_exit_audit import DUST_LIMIT_YUAN, build_active_exit_audit
+from lei_signal.portfolio.active_exit_audit import assemble_cleanup_and_deviation_list, build_active_exit_audit, classify_market_scope, domestic_switch_hint, plain_fund_name as _plain
 from lei_signal.portfolio.feeder_penetration import GOLD_DEVIATION_LABEL, MARKET_KEYS, analyze_portfolio_penetration
 
 _CN = ZoneInfo("Asia/Shanghai")
 DEFAULT_SLOW_DAYS_THRESHOLD = 10
 PRE_ORDER_NOTICE_CN = "下单前须核对支付宝确认页实时额度与平台实际赎回费率（含当日申购状态、折扣费率及盘中临时调额公告）。"
 NO_MANUAL_WEIGHT_CN = "仅按承接效率、费率与分散度排通道顺序，不代编目标仓位比例。"
-_SUBS = (
-    ("(QDII-FOF)", "（跨境基金中基金）"), ("（QDII-FOF）", "（跨境基金中基金）"),
-    ("(QDII-LOF)", "（跨境上市开放式基金）"), ("（QDII-LOF）", "（跨境上市开放式基金）"),
-    ("(QDII)", "（跨境投资）"), ("（QDII）", "（跨境投资）"),
-    ("ETF发起联接", "场内指数发起联接"), ("ETF联接", "场内指数联接"), ("ETF", "场内指数基金"),
-)
-
-
 def _r2(v: float) -> float:
     return round(float(v), 2)
-
-
-def _plain(s: Any) -> str:
-    t = str(s or "")
-    for a, b in _SUBS:
-        t = t.replace(a, b)
-    return t
 
 
 def _cap(pick: dict[str, Any] | None) -> float:
@@ -65,7 +50,7 @@ def _extract_channel(key: str, data: dict[str, Any], is_hol: bool) -> dict[str, 
     return {"track": key, "label_cn": str(data.get("label_cn") or key), "capacity_mode": mode, "mode_label_cn": mlbl, "is_today_buyable": buy, "primary": p, "backup": b, "p_cap": pc, "b_cap": bc, "pair_unlimited": unlim, "pair_daily_capacity_yuan": None if unlim else (_r2(pc + bc) if pc + bc > 0 else None)}
 
 
-def _schedule_one(amt: float, ch: dict[str, Any], is_hol: bool, thr: int) -> dict[str, Any]:
+def _schedule_one(amt: float, ch: dict[str, Any], is_hol: bool, thr: int, ref_only: bool = False) -> dict[str, Any]:
     lbl, buy, cap = ch["label_cn"], ch["is_today_buyable"], ch["pair_daily_capacity_yuan"]
     if amt <= 0:
         days, plan = 0, "待换金额为 0 元。"
@@ -76,10 +61,12 @@ def _schedule_one(amt: float, ch: dict[str, Any], is_hol: bool, thr: int) -> dic
         plan = plan if buy else f"{plan}（{ch['mode_label_cn']}）"
     else:
         days, plan = None, f"暂缺{lbl}单日限额，重查实测后重算。"
+    if ref_only:
+        plan = f"{plan}｜境内基金不适用美股休市排程，仅对照"
     slow = bool(days is not None and days > thr)
     return {
         **{k: ch[k] for k in ("track", "label_cn", "capacity_mode", "mode_label_cn", "is_today_buyable", "pair_unlimited", "pair_daily_capacity_yuan")},
-        "days_needed": days, "batches_needed": days, "is_slow_channel": slow,
+        "reference_only": ref_only, "days_needed": days, "batches_needed": days, "is_slow_channel": slow,
         "slow_warning_cn": f"慢通道提醒：换入{lbl}需 {days} 天（超 {thr} 天）" if slow else None, "batch_plan_cn": plan,
     }
 
@@ -149,7 +136,10 @@ def _build_active_schedule(audit: dict[str, Any], radar: dict[str, Any], thr: in
             hint = f"已持有 {held} 天（满 1 年）：C 类通常免销售服务费，勿为降费机械换 A 类。"
         else:
             hint = f"赎回档位：{t_st}；若有单笔满 1 年份额已免销售服务费，勿机械换 A 类。"
-        items.append({"rank": idx, "code": code, "name": name, "plain_name": _plain(name), "amount_yuan": amt, "weight_pct": wt, "missing_purchase_date": missing, "held_days": held, "redemption_status_cn": t_st, "one_year_fee_reminder_cn": hint, "track_schedules": {k: _schedule_one(amt, ch, is_hol, thr) for k, ch in chs.items()}})
+        scope = str(it.get("market_scope") or classify_market_scope(code, name, str(it.get("group_key") or ""), str(it.get("group_name") or "")))
+        app = bool(it["schedule_applicable"]) if "schedule_applicable" in it else (scope == "overseas")
+        dhint = it["domestic_switch_hint_cn"] if "domestic_switch_hint_cn" in it else domestic_switch_hint(code, scope)
+        items.append({"rank": idx, "code": code, "name": name, "plain_name": _plain(name), "market_scope": scope, "schedule_applicable": app, "domestic_switch_hint_cn": dhint, "amount_yuan": amt, "weight_pct": wt, "missing_purchase_date": missing, "held_days": held, "redemption_status_cn": t_st, "one_year_fee_reminder_cn": hint, "track_schedules": {k: _schedule_one(amt, ch, is_hol, thr, ref_only=not app) for k, ch in chs.items()}})
 
     entries = []
     for k, ch in chs.items():
@@ -172,37 +162,8 @@ def _build_active_schedule(audit: dict[str, Any], radar: dict[str, Any], thr: in
     return {"count": len(items), "total_mv_yuan": tot_mv, "total_weight_pct": tot_wt, "missing_purchase_date_count": miss_cnt, "one_year_fee_policy_note_cn": str(s2.get("policy_note_cn") or "注意：C类满一年免销售服务费，勿把满一年C类机械换A类。"), "slow_days_threshold": thr, "no_manual_weight_note_cn": NO_MANUAL_WEIGHT_CN, "tracks_summary": {e["track"]: e for e in prio}, "channel_priority": prio, "items": items}
 
 
-def _c_item(code: str, name: str, amt: float, ckey: str, clbl: str, also_d: bool, hint: str, **extra: Any) -> dict[str, Any]:
-    return {"code": code, "name": name, "plain_name": _plain(name), "amount_yuan": _r2(amt), "category_key": ckey, "category_label_cn": clbl, "also_dust": also_d, "decision_hint_cn": hint, **extra}
-
-
 def _build_cleanup_list(audit: dict[str, Any], pen: dict[str, Any]) -> dict[str, Any]:
-    s1 = list(((audit.get("disposition_plan") or {}).get("step1_cleanup_dust_and_off_charter") or {}).get("items") or [])
-    s1_keys, seen, overlap, gold, bond, dust = {str(x.get("code") or x.get("name") or "").strip() for x in s1}, set(), 0, [], [], []
-
-    for g in sorted(list(pen.get("gold_deviation_alerts") or []), key=lambda x: (-float(x.get("market_value") or 0.0), str(x.get("code") or ""))):
-        code, name = str(g.get("code") or "").strip(), str(g.get("name") or "").strip()
-        key = code or name
-        if not key or key in seen:
-            continue
-        seen.add(key)
-        mv = float(g.get("market_value") or 0.0)
-        also_d = key in s1_keys and mv < DUST_LIMIT_YUAN
-        overlap += int(key in s1_keys)
-        gold.append(_c_item(code, name, mv, "gold_deviation", str(g.get("asset_category") or GOLD_DEVIATION_LABEL), also_d, f"商品/黄金，偏离不碰黄金约定{'（兼不足 500 元零头）' if also_d else ''}，建议优先清退。"))
-    for it in sorted(s1, key=lambda x: (-float(x.get("cur_val") or 0.0), str(x.get("code") or ""))):
-        code, name = str(it.get("code") or "").strip(), str(it.get("name") or "").strip()
-        key = code or name
-        if not key or key in seen:
-            continue
-        seen.add(key)
-        kind, amt = str(it.get("kind") or ""), float(it.get("cur_val") or 0.0)
-        is_b = kind == "债混或现金"
-        (bond if is_b else dust).append(_c_item(code, name, amt, "bond_mixed" if is_b else "dust_lot", "债混或现金" if is_b else f"小额零头（不足 {DUST_LIMIT_YUAN:g} 元）", amt < DUST_LIMIT_YUAN, "偏离纯股目标，供拍板。" if is_b else "确认免赎回费后可清退。", kind=kind))
-    dust.sort(key=lambda x: (float(x["amount_yuan"]), str(x["code"])))
-    groups = [{"group_key": k, "label_cn": lbl, "count": len(arr), "total_amount_yuan": _r2(sum(x["amount_yuan"] for x in arr)), "items": arr} for k, lbl, arr in (("gold_deviation", "偏离约定：商品/黄金", gold), ("bond_mixed", "偏离约定：债混或现金", bond), ("dust_lot", f"小额零头基金（不足 {DUST_LIMIT_YUAN:g} 元）", dust))]
-    all_u = gold + bond + dust
-    return {"total_unique_count": len(all_u), "total_amount_yuan": _r2(sum(x["amount_yuan"] for x in all_u)), "deduplicated_overlap_count": overlap, "gold_deviations": gold, "bond_mixed": bond, "dust_lots": dust, "groups": groups}
+    return assemble_cleanup_and_deviation_list(audit, pen, gold_deviation_label=GOLD_DEVIATION_LABEL)
 
 
 def _build_risk_summary(pen: dict[str, Any], include_partial: bool) -> dict[str, Any]:
@@ -221,7 +182,7 @@ def _build_risk_summary(pen: dict[str, Any], include_partial: bool) -> dict[str,
 
 
 def _build_boundaries(audit: dict[str, Any], radar: dict[str, Any], pen: dict[str, Any], sched: dict[str, Any]) -> dict[str, Any]:
-    rb, asum = radar.get("boundaries") or {}, audit.get("summary") or {}
+    rb, asum, sp = radar.get("boundaries") or {}, audit.get("summary") or {}, audit.get("special_disclosures") or {}
     unf, q_dates, fof, failed = list(rb.get("unfetched_sales_pages") or []), set(), [], []
     for it in pen.get("missing_feeders") or []:
         q_dates.update(str(it[k]) for k in ("layer1_report_date", "layer2_report_date") if it.get(k))
@@ -241,6 +202,8 @@ def _build_boundaries(audit: dict[str, Any], radar: dict[str, Any], pen: dict[st
         "unfetched_sales_pages": unf, "unfetched_sales_pages_count": len(unf), "premium_errors": list(rb.get("premium_errors") or []),
         "missing_purchase_date_count": int(asum.get("missing_purchase_date_count") or 0), "total_holdings_count": int(asum.get("holding_count") or 0),
         "active_c_missing_purchase_date_count": int(sched["missing_purchase_date_count"]), "active_c_count": int(sched["count"]),
+        "direct_top10_coverage_pct": asum.get("disclosed_top10_coverage_pct"), "direct_coverage_label_cn": str(asum.get("coverage_scope_label_cn") or "直接重仓披露覆盖（仅统计基金直报前十股票，未做两层联接穿透）"),
+        "currency_mismatch_warnings": list(sp.get("currency_mismatch_warnings") or []), "q3_derivatives_disclosures": list(sp.get("q3_derivatives_disclosures") or []),
         "quarterly_report_dates": sq, "quarterly_report_lag_cn": f"底层持仓取法定季报日（{'、'.join(sq) if sq else '最近一期'}），市值取最新净值；季报后调仓与前十外保留未披露。",
         "overseas_fof_unsplit_boundaries": fof, "unfinished_feeder_gaps_cn": failed, "pre_order_confirmation_notice_cn": PRE_ORDER_NOTICE_CN,
     }
@@ -282,11 +245,11 @@ def build_post_holiday_switch_plan(
 
 
 def _fmt_days(s: dict[str, Any], thr: int) -> str:
-    d = s.get("days_needed")
+    d, ref = s.get("days_needed"), ("【境内对照参考，不适用美股排程】" if s.get("reference_only") else "")
     if d is None:
-        return f"耗时待核（{s['mode_label_cn']}）"
+        return f"耗时待核（{s['mode_label_cn']}）{ref}"
     cap = "不限额" if s.get("pair_unlimited") else (f"日限 {s['pair_daily_capacity_yuan']:,.0f} 元" if s.get("pair_daily_capacity_yuan") else "限额待核")
-    return f"{d} 个交易日 / {d} 批（{cap}，{s['mode_label_cn']}）" + (f"【慢通道提醒：超 {thr} 天】" if s.get("is_slow_channel") else "")
+    return f"{d} 个交易日 / {d} 批（{cap}，{s['mode_label_cn']}）" + (f"【慢通道提醒：超 {thr} 天】" if s.get("is_slow_channel") else "") + ref
 
 
 def render_post_holiday_switch_plan_text(payload: dict[str, Any]) -> str:
@@ -315,16 +278,17 @@ def render_post_holiday_switch_plan_text(payload: dict[str, Any]) -> str:
         "· 逐笔待换主动 C 类（按金额降序）：" if sc["items"] else "· 无达到清退门槛的主动 C 类基金。",
     ]
     for it in sc["items"]:
-        out.extend([f"  {it['rank']}. {it['code']} {it['plain_name']}｜{it['amount_yuan']:,.2f} 元（占 {it['weight_pct']:.2f}%）｜{'缺买入日期' if it['missing_purchase_date'] else it['redemption_status_cn']}", f"     费率：{it['one_year_fee_reminder_cn']}", *(f"     换入{ts['label_cn']}：{_fmt_days(ts, thr)}" for ts in it["track_schedules"].values())])
+        out.extend([f"  {it['rank']}. {it['code']} {it['plain_name']}｜{it['amount_yuan']:,.2f} 元（占 {it['weight_pct']:.2f}%）｜{'缺买入日期' if it['missing_purchase_date'] else it['redemption_status_cn']}", f"     费率：{it['one_year_fee_reminder_cn']}", *([f"     境内赛道（不适用美股排程）：{it['domestic_switch_hint_cn']}"] if not it.get("schedule_applicable", True) and it.get("domestic_switch_hint_cn") else []), *(f"     换入{ts['label_cn']}：{_fmt_days(ts, thr)}" for ts in it["track_schedules"].values())])
     ov = f"，去重 {cl['deduplicated_overlap_count']} 只" if cl["deduplicated_overlap_count"] else ""
-    out.extend(["", f"三、偏离约定与零头清退单（共 {cl['total_unique_count']} 只，{cl['total_amount_yuan']:,.2f} 元{ov}）"])
+    out.extend(["", f"三、偏离约定、零头清退与保护留守单（共 {cl['total_unique_count']} 只，{cl['total_amount_yuan']:,.2f} 元{ov}）"])
     for g in cl["groups"]:
         out.extend([f"· {g['label_cn']}（{g['count']} 只，{g['total_amount_yuan']:,.2f} 元）：", *([f"  - {x['code']} {x['plain_name']}｜{x['amount_yuan']:,.2f} 元｜{x['category_label_cn']}｜{x['decision_hint_cn']}" for x in g["items"]] or ["  无。"])])
     scope = f"补全 {rk['missing_feeder_count']} 只无直持并同步穿透 {rk['partial_feeder_count']} 只旧期联接" if rk["include_partial_feeders"] else f"补全 {rk['missing_feeder_count']} 只无直持联接"
     regs = [f"{r['label']} {r['after_pct']:.2f}%（{r['after_yuan']:,.2f} 元）" for k in MARKET_KEYS for r in (rk["regions"][k],)]
+    dcov = f"（另有直接重仓披露覆盖 {float(bn['direct_top10_coverage_pct']):.2f}%，仅直报前十股票，不同于两层联接穿透）" if bn.get("direct_top10_coverage_pct") is not None else ""
     out.extend([
         "", f"四、买前全组合风险提醒（{scope}）",
-        f"· 有效穿透：覆盖 {cv['covered_fund_count_before']}->{cv['covered_fund_count_after']}/{rk['total_holdings_count']} 只；穿透 {cv['effective_penetrated_pct_before']:.2f}%->{cv['effective_penetrated_pct_after']:.2f}%（{cv['effective_penetrated_mv_after']:,.2f} 元，{cv['effective_penetrated_delta_yuan']:+,.2f} 元），股票 {cv['stock_top10_penetrated_pct']:.2f}% + 黄金 {cv['gold_penetrated_pct']:.2f}% + 基金层 {cv['overseas_etf_layer_pct']:.2f}%，未披露 {cv['undisclosed_pct']:.2f}%。",
+        f"· 有效两层联接穿透：覆盖 {cv['covered_fund_count_before']}->{cv['covered_fund_count_after']}/{rk['total_holdings_count']} 只；穿透 {cv['effective_penetrated_pct_before']:.2f}%->{cv['effective_penetrated_pct_after']:.2f}%（{cv['effective_penetrated_mv_after']:,.2f} 元，{cv['effective_penetrated_delta_yuan']:+,.2f} 元），股票 {cv['stock_top10_penetrated_pct']:.2f}% + 黄金 {cv['gold_penetrated_pct']:.2f}% + 基金层 {cv['overseas_etf_layer_pct']:.2f}%，未披露 {cv['undisclosed_pct']:.2f}%。{dcov}",
         f"· 地域与黄金：{'｜'.join(regs[:3])}；{'｜'.join(regs[3:])}",
         f"· 硬件集中度：{rk['semi_hardware']['concentration_warning_cn']}",
         *(["· 前五大重仓：" + "、".join(f"{s['issuer_name']} {s['portfolio_pct']:.2f}%" for s in rk["top_core_stocks"])] if rk["top_core_stocks"] else []),
@@ -342,6 +306,8 @@ def render_post_holiday_switch_plan_text(payload: dict[str, Any]) -> str:
         f"· 季报时滞：{bn['quarterly_report_lag_cn']}",
         *([f"· 海外基金中基金未拆单股边界：{fb['note_cn']}" for fb in bn["overseas_fof_unsplit_boundaries"]] or ["· 海外基金中基金未拆单股边界：无。"]),
         *[f"· 穿透未完成缺口：{gap}" for gap in (bn.get("unfinished_feeder_gaps_cn") or [])],
+        *[f"· 币种份额核对提醒：{w['warning_cn']}" for w in (bn.get("currency_mismatch_warnings") or [])],
+        *[f"· 三季报衍生品/杠杆补充披露：{d['summary_cn']}" for d in (bn.get("q3_derivatives_disclosures") or [])],
         f"· 实盘硬提醒：{bn['pre_order_confirmation_notice_cn']}",
     ])
     return "\n".join(out)

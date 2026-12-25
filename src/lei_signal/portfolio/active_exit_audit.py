@@ -32,6 +32,266 @@ SEMI_HARDWARE_KEYWORDS = (
 
 DUST_LIMIT_YUAN = 500.0
 DEFAULT_SINGLE_FAMILY_CAP_PCT: float | None = None
+SCARCE_US_CHANNEL_CODES = frozenset({"161125", "008971"})
+CONDITIONAL_SCARCE_US_CODES = frozenset({"539001"})
+DOMESTIC_ACTIVE_CODES = frozenset({"006503", "017811", "001513"})
+DOMESTIC_GROUP_KEYS = frozenset({"cn_info", "cn_semi", "cn_broad", "cn_metal", "cn_green_other"})
+DIRECT_COVERAGE_LABEL_CN = "直接重仓披露覆盖（仅统计基金直报前十股票，未做两层联接穿透）"
+USD_SHARE_MISMATCH_FUNDS: dict[str, dict[str, str]] = {
+    "018231": {
+        "code": "018231",
+        "rmb_counterpart_code": "018229",
+        "warning_cn": "018231 为美元现汇 A 份额，人民币 A 类为 018229；未核实前不按人民币净值推算份额或直接卖出。",
+    },
+}
+Q3_DERIVATIVES_LEVERAGED_DISCLOSURES: dict[str, dict[str, str]] = {
+    "539002": {
+        "code": "539002",
+        "report_quarter": "2026Q3",
+        "section_ref": "三季报第 5.8、5.9 节",
+        "summary_cn": "539002 三季报第 5.8、5.9 节披露持有费城半导体指数期货（约占净资产 7.24%）与大型科技股指数期货（约 3.30%），均为 12 月到期合约，可能不反映 12 月 24 日实时仓位，待四季报核实。",
+    },
+    "016664": {
+        "code": "016664",
+        "report_quarter": "2026Q3",
+        "section_ref": "三季报第 5.9 节",
+        "summary_cn": "016664 三季报第 5.9 节披露持有两只针对三星电子与海力士的单日两倍杠杆指数基金（合计约 6.89%），多日涨跌不能简单乘二；三季报旧仓可能不反映 12 月 24 日实时仓位，待四季报核实。",
+    },
+    "270023": {
+        "code": "270023",
+        "report_quarter": "2026Q3",
+        "section_ref": "三季报第 5.8、5.9 节",
+        "summary_cn": "270023 三季报第 5.8、5.9 节披露另持有纳斯达克 100 与标普 500 股指期货，不能仅看直接前十股票而以为避开美股科技；12 月合约可能不反映 12 月 24 日实时仓位，待四季报核实。",
+    },
+}
+DOMESTIC_SWITCH_HINTS: dict[str, str] = {
+    "006503": "境内 A 股基金，按内地交易日排程，不适用美股休市日历；财通 006503 综合年费约 2.20%（含 0.80% 销售服务费）且公告 12 月 31 日暂停申赎，换入对照 110020 沪深 300 联接 A。",
+    "017811": "境内 A 股基金，按内地交易日排程，不适用美股休市日历；后续降费或降集中须按内地开市日核对，宽基对照 110020 沪深 300 联接 A。",
+}
+
+
+def is_new_open_7d_locked(held_days: int | None, note: str = "") -> bool:
+    """Return True when holding is confirmed <7d or marked as newly opened/confirming."""
+    if held_days is not None and held_days < 7:
+        return True
+    note_s = str(note or "")
+    return any(tok in note_s for tok in ("新开仓", "确认中", "未满7天", "未满 7 天"))
+
+
+def classify_dust_guard(code: str, held_days: int | None, note: str = "", kind: str = "") -> str | None:
+    """Classify small/newly-opened lots that must be protected from blind dust cleanup."""
+    if kind == "债混或现金":
+        return None
+    c = str(code or "").strip()
+    if is_new_open_7d_locked(held_days, note):
+        return "new_open_7d_locked"
+    if c in SCARCE_US_CHANNEL_CODES:
+        return "scarce_us_channel_hold"
+    return None
+
+
+def dust_guard_hint(guard_bucket: str, code: str) -> str:
+    """Return plain-Chinese warning text for protected <7d or scarce US channel lots."""
+    c = str(code or "").strip()
+    if guard_bucket == "new_open_7d_locked":
+        extra = "且属稀缺美股指数限购通道，" if c in (SCARCE_US_CHANNEL_CODES | CONDITIONAL_SCARCE_US_CODES) else ""
+        return f"新开仓/未满7天锁定：{extra}未满7天强行赎回通常收 1.5% 惩罚性赎回费，严禁当零头清退。"
+    if guard_bucket == "scarce_us_channel_hold":
+        return "稀缺美股指数限购通道：严禁因金额不足 500 元盲目清退，先核支付宝是否保留稀缺额度入口。"
+    return "确认免赎回费后可清退。"
+
+
+def classify_market_scope(code: str, name: str, group_key: str = "", group_name: str = "") -> str:
+    """Distinguish domestic CN equity funds from overseas/QDII funds for holiday scheduling."""
+    c = str(code or "").strip()
+    gk = str(group_key or "").strip()
+    if c in DOMESTIC_ACTIVE_CODES or gk in DOMESTIC_GROUP_KEYS:
+        return "cn_domestic"
+    combined = f"{name or ''} {group_name or ''}"
+    if "QDII" in combined.upper() or gk.startswith(("us_", "hk_")) or any(
+        k in combined for k in ("海外", "美股", "标普", "纳斯达克", "纳指", "全球", "美国", "新兴市场", "恒生", "港股", "亚洲")
+    ):
+        return "overseas"
+    return "cn_domestic"
+
+
+def domestic_switch_hint(code: str, scope: str) -> str | None:
+    """Return domestic CN schedule/fee hint when a fund does not follow US holiday pauses."""
+    if scope != "cn_domestic":
+        return None
+    return DOMESTIC_SWITCH_HINTS.get(
+        str(code or "").strip(),
+        "境内 A 股基金，按内地交易日排程，不适用美股休市日历，宽基对照 110020 沪深 300 联接 A。",
+    )
+
+
+def collect_special_disclosures(holdings: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Collect verified 018231 USD-share warnings and Q3 §5.8/§5.9 derivative/leveraged disclosures."""
+    usd_warnings: list[dict[str, Any]] = []
+    q3_disclosures: list[dict[str, Any]] = []
+    seen_usd: set[str] = set()
+    seen_q3: set[str] = set()
+    for h in holdings:
+        code = str(h.get("code") or "").strip()
+        if code in USD_SHARE_MISMATCH_FUNDS and code not in seen_usd:
+            seen_usd.add(code)
+            usd_warnings.append(
+                {
+                    **USD_SHARE_MISMATCH_FUNDS[code],
+                    "name": str(h.get("name") or ""),
+                    "cur_val": h.get("cur_val"),
+                }
+            )
+        if code in Q3_DERIVATIVES_LEVERAGED_DISCLOSURES and code not in seen_q3:
+            seen_q3.add(code)
+            q3_disclosures.append(
+                {
+                    **Q3_DERIVATIVES_LEVERAGED_DISCLOSURES[code],
+                    "name": str(h.get("name") or ""),
+                    "cur_val": h.get("cur_val"),
+                }
+            )
+    return {
+        "currency_mismatch_warnings": usd_warnings,
+        "q3_derivatives_disclosures": q3_disclosures,
+    }
+
+
+_PLAIN_SUBS = (
+    ("(QDII-FOF)", "（跨境基金中基金）"), ("（QDII-FOF）", "（跨境基金中基金）"),
+    ("(QDII-LOF)", "（跨境上市开放式基金）"), ("（QDII-LOF）", "（跨境上市开放式基金）"),
+    ("(QDII)", "（跨境投资）"), ("（QDII）", "（跨境投资）"),
+    ("ETF发起联接", "场内指数发起联接"), ("ETF联接", "场内指数联接"), ("ETF", "场内指数基金"),
+)
+
+
+def plain_fund_name(text: Any) -> str:
+    """Translate fund-name abbreviations into plain Chinese."""
+    out = str(text or "")
+    for a, b in _PLAIN_SUBS:
+        out = out.replace(a, b)
+    return out
+
+
+def _cleanup_item(
+    code: str, name: str, amt: float, ckey: str, clbl: str, also_d: bool, hint: str, **extra: Any
+) -> dict[str, Any]:
+    return {
+        "code": code,
+        "name": name,
+        "plain_name": plain_fund_name(name),
+        "amount_yuan": round(float(amt), 2),
+        "category_key": ckey,
+        "category_label_cn": clbl,
+        "also_dust": also_d,
+        "decision_hint_cn": hint,
+        **extra,
+    }
+
+
+def assemble_cleanup_and_deviation_list(
+    audit: dict[str, Any],
+    pen: dict[str, Any],
+    *,
+    gold_deviation_label: str = "商品/黄金（偏离不碰黄金约定）",
+    dust_limit_yuan: float = DUST_LIMIT_YUAN,
+) -> dict[str, Any]:
+    """Assemble deduplicated cleanup, gold/bond deviation, and protected <7d/scarce-channel holds."""
+    s1_d = (audit.get("disposition_plan") or {}).get("step1_cleanup_dust_and_off_charter") or {}
+    s1 = list(s1_d.get("items") or [])
+    s1_7d = list(s1_d.get("new_open_7d_locked") or [])
+    s1_sc = list(s1_d.get("scarce_us_channel_hold") or [])
+    s1_keys = {str(x.get("code") or x.get("name") or "").strip() for x in s1 + s1_7d + s1_sc}
+    seen: set[str] = set()
+    overlap = 0
+    gold: list[dict[str, Any]] = []
+    bond: list[dict[str, Any]] = []
+    dust: list[dict[str, Any]] = []
+    locked: list[dict[str, Any]] = []
+    scarce: list[dict[str, Any]] = []
+
+    for g in sorted(list(pen.get("gold_deviation_alerts") or []), key=lambda x: (-float(x.get("market_value") or 0.0), str(x.get("code") or ""))):
+        code, name = str(g.get("code") or "").strip(), str(g.get("name") or "").strip()
+        key = code or name
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        mv = float(g.get("market_value") or 0.0)
+        also_d = key in s1_keys and mv < dust_limit_yuan
+        overlap += int(key in s1_keys)
+        gold.append(
+            _cleanup_item(
+                code,
+                name,
+                mv,
+                "gold_deviation",
+                str(g.get("asset_category") or gold_deviation_label),
+                also_d,
+                f"商品/黄金，偏离不碰黄金约定{'（兼不足 500 元零头）' if also_d else ''}，建议优先清退。",
+            )
+        )
+    for bucket, arr, ckey, clbl in (
+        (s1_7d, locked, "new_open_7d_locked", "新开仓/未满7天锁定"),
+        (s1_sc, scarce, "scarce_us_channel_hold", "稀缺美股通道留守"),
+    ):
+        for it in bucket:
+            code, name = str(it.get("code") or "").strip(), str(it.get("name") or "").strip()
+            key = code or name
+            if key and key not in seen:
+                seen.add(key)
+                arr.append(
+                    _cleanup_item(
+                        code,
+                        name,
+                        float(it.get("cur_val") or 0.0),
+                        ckey,
+                        clbl,
+                        False,
+                        str(it.get("guard_hint_cn") or dust_guard_hint(ckey, code)),
+                        kind=str(it.get("kind") or ""),
+                    )
+                )
+    for it in sorted(s1, key=lambda x: (-float(x.get("cur_val") or 0.0), str(x.get("code") or ""))):
+        code, name = str(it.get("code") or "").strip(), str(it.get("name") or "").strip()
+        key = code or name
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        kind, amt = str(it.get("kind") or ""), float(it.get("cur_val") or 0.0)
+        if kind == "债混或现金":
+            bond.append(_cleanup_item(code, name, amt, "bond_mixed", "债混或现金", amt < dust_limit_yuan, "偏离纯股目标，供拍板。", kind=kind))
+            continue
+        gb = classify_dust_guard(code, it.get("held_days"), str(it.get("note") or ""), kind)
+        if gb == "new_open_7d_locked":
+            locked.append(_cleanup_item(code, name, amt, gb, "新开仓/未满7天锁定", False, dust_guard_hint(gb, code), kind=kind))
+        elif gb == "scarce_us_channel_hold":
+            scarce.append(_cleanup_item(code, name, amt, gb, "稀缺美股通道留守", False, dust_guard_hint(gb, code), kind=kind))
+        else:
+            dust.append(_cleanup_item(code, name, amt, "dust_lot", f"小额零头（不足 {dust_limit_yuan:g} 元）", amt < dust_limit_yuan, "确认免赎回费后可清退。", kind=kind))
+    for arr in (dust, locked, scarce):
+        arr.sort(key=lambda x: (float(x["amount_yuan"]), str(x["code"])))
+    groups = [
+        {"group_key": k, "label_cn": lbl, "count": len(arr), "total_amount_yuan": round(sum(x["amount_yuan"] for x in arr), 2), "items": arr}
+        for k, lbl, arr in (
+            ("gold_deviation", "偏离约定：商品/黄金", gold),
+            ("bond_mixed", "偏离约定：债混或现金", bond),
+            ("dust_lot", f"小额零头基金（不足 {dust_limit_yuan:g} 元）", dust),
+            ("new_open_7d_locked", "新开仓/未满7天锁定（严禁清退）", locked),
+            ("scarce_us_channel_hold", "稀缺美股通道留守（勿盲目清退）", scarce),
+        )
+    ]
+    all_u = gold + bond + dust + locked + scarce
+    return {
+        "total_unique_count": len(all_u),
+        "total_amount_yuan": round(sum(x["amount_yuan"] for x in all_u), 2),
+        "deduplicated_overlap_count": overlap,
+        "gold_deviations": gold,
+        "bond_mixed": bond,
+        "dust_lots": dust,
+        "new_open_7d_locked": locked,
+        "scarce_us_channel_hold": scarce,
+        "groups": groups,
+    }
 
 
 def base_fund_family(name: str) -> str:
@@ -119,21 +379,33 @@ def build_active_exit_audit(
     con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     try:
+        tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         holding_cols = {row["name"] for row in con.execute("PRAGMA table_info(portfolio_holdings)")}
         as_of_expr = "COALESCE(h.as_of, '')" if "as_of" in holding_cols else "''"
+        note_expr = "COALESCE(h.note, '')" if "note" in holding_cols else "''"
+        has_group_key = "group_key" in holding_cols
+        group_key_expr = "COALESCE(h.group_key, '')" if has_group_key else "''"
+        if has_group_key and "portfolio_groups" in tables:
+            group_name_expr = "COALESCE(g.name, '')"
+            groups_join = "LEFT JOIN portfolio_groups g ON h.group_key = g.group_key"
+        else:
+            group_name_expr = "''"
+            groups_join = ""
         nav_cols = {row["name"] for row in con.execute("PRAGMA table_info(portfolio_holdings_nav)")}
         shares_expr = "n.implied_shares" if "implied_shares" in nav_cols else "NULL"
         latest_dt_expr = "n.latest_nav_date" if "latest_nav_date" in nav_cols else "NULL"
         rows = con.execute(
             f"""
-            SELECT h.holding_id, COALESCE(g.name, '') AS group_name,
+            SELECT h.holding_id, {group_key_expr} AS group_key,
+                   {group_name_expr} AS group_name,
                    COALESCE(h.code, '') AS code, h.name, h.market_value, h.return_pct,
                    {as_of_expr} AS as_of,
+                   {note_expr} AS note,
                    n.latest_nav, n.snapshot_nav, n.cost_value,
                    {shares_expr} AS implied_shares,
                    {latest_dt_expr} AS latest_nav_date
             FROM portfolio_holdings h
-            LEFT JOIN portfolio_groups g ON h.group_key = g.group_key
+            {groups_join}
             LEFT JOIN portfolio_holdings_nav n ON h.holding_id = n.holding_id
             """
         ).fetchall()
@@ -192,7 +464,9 @@ def build_active_exit_audit(
             )
         code = str(r["code"] or "").strip()
         name = str(r["name"] or "").strip()
+        group_key = str(r["group_key"] or "").strip()
         group_name = str(r["group_name"] or "").strip()
+        note_val = str(r["note"] or "").strip()
         share_cls = detect_share_class(name)
         idx_flag = is_index_fund(name, group_name)
         bond_flag = is_bond_or_cash(name, group_name)
@@ -210,6 +484,9 @@ def build_active_exit_audit(
             except ValueError:
                 held_days = None
 
+        scope = classify_market_scope(code, name, group_key, group_name)
+        dust_guard = classify_dust_guard(code, held_days, note_val, kind)
+
         total_mv += max(cur_val, 0.0)
         total_cost += max(cost_val, 0.0)
         holdings.append(
@@ -218,9 +495,17 @@ def build_active_exit_audit(
                 "code": code,
                 "name": name,
                 "family": base_fund_family(name),
+                "group_key": group_key,
                 "group_name": group_name,
                 "share_class": share_cls,
                 "kind": kind,
+                "market_scope": scope,
+                "schedule_applicable": scope == "overseas",
+                "domestic_switch_hint_cn": domestic_switch_hint(code, scope),
+                "note": note_val,
+                "dust_guard": dust_guard,
+                "currency_warning_cn": USD_SHARE_MISMATCH_FUNDS[code]["warning_cn"] if code in USD_SHARE_MISMATCH_FUNDS else None,
+                "q3_derivatives_disclosure": Q3_DERIVATIVES_LEVERAGED_DISCLOSURES.get(code),
                 "cur_val": round(cur_val, 2),
                 "cost_val": round(cost_val, 2),
                 "return_pct": round(ret_pct, 2) if ret_pct is not None else None,
@@ -308,11 +593,15 @@ def build_active_exit_audit(
     # Categorize 4-step disposition buckets
     active_mv = sum(h["cur_val"] for h in holdings if h["kind"] == "主动基金")
     c_class_mv = sum(h["cur_val"] for h in holdings if h["share_class"] == "C")
-    dust_lots = [h for h in holdings if h["cur_val"] < dust_limit_yuan]
+    small_lots = [h for h in holdings if h["cur_val"] < dust_limit_yuan]
+    guarded_7d_lots = [h for h in small_lots if h["dust_guard"] == "new_open_7d_locked"]
+    guarded_scarce_lots = [h for h in small_lots if h["dust_guard"] == "scarce_us_channel_hold"]
+    dust_lots = [h for h in small_lots if h["dust_guard"] is None]
     off_charter_bond = [h for h in holdings if h["kind"] == "债混或现金"]
     c_class_active = [h for h in holdings if h["kind"] == "主动基金" and h["share_class"] == "C" and h["cur_val"] >= dust_limit_yuan]
     over_cap_families = [f for f in family_list if f["over_cap"] is True and f["kind"] == "主动基金"]
     missing_buy_dates = sum(1 for h in holdings if h["held_days"] is None)
+    special_disclosures = collect_special_disclosures(holdings)
 
     return {
         "ok": True,
@@ -327,6 +616,7 @@ def build_active_exit_audit(
             "c_class_pct": round(c_class_mv / total_mv * 100.0, 2) if total_mv > 0 else 0.0,
             "disclosed_top10_coverage_pct": round(disclosed_mv / total_mv * 100.0, 2) if total_mv > 0 else 0.0,
             "disclosed_semi_hardware_pct": round(semi_hw_mv / total_mv * 100.0, 2) if total_mv > 0 else 0.0,
+            "coverage_scope_label_cn": DIRECT_COVERAGE_LABEL_CN,
             "missing_purchase_date_count": missing_buy_dates,
         },
         "disposition_plan": {
@@ -334,9 +624,45 @@ def build_active_exit_audit(
             "step1_cleanup_dust_and_off_charter": {
                 "dust_count": len(dust_lots),
                 "bond_mixed_count": len(off_charter_bond),
+                "new_open_7d_locked_count": len(guarded_7d_lots),
+                "scarce_us_channel_hold_count": len(guarded_scarce_lots),
                 "items": [
-                    {"code": h["code"], "name": h["name"], "cur_val": h["cur_val"], "kind": h["kind"]}
+                    {
+                        "code": h["code"],
+                        "name": h["name"],
+                        "cur_val": h["cur_val"],
+                        "kind": h["kind"],
+                        "group_key": h["group_key"],
+                        "note": h["note"],
+                        "held_days": h["held_days"],
+                    }
                     for h in sorted(dust_lots + [b for b in off_charter_bond if b not in dust_lots], key=lambda x: x["cur_val"])
+                ],
+                "new_open_7d_locked": [
+                    {
+                        "code": h["code"],
+                        "name": h["name"],
+                        "cur_val": h["cur_val"],
+                        "kind": h["kind"],
+                        "group_key": h["group_key"],
+                        "note": h["note"],
+                        "held_days": h["held_days"],
+                        "guard_hint_cn": dust_guard_hint("new_open_7d_locked", h["code"]),
+                    }
+                    for h in sorted(guarded_7d_lots, key=lambda x: x["cur_val"])
+                ],
+                "scarce_us_channel_hold": [
+                    {
+                        "code": h["code"],
+                        "name": h["name"],
+                        "cur_val": h["cur_val"],
+                        "kind": h["kind"],
+                        "group_key": h["group_key"],
+                        "note": h["note"],
+                        "held_days": h["held_days"],
+                        "guard_hint_cn": dust_guard_hint("scarce_us_channel_hold", h["code"]),
+                    }
+                    for h in sorted(guarded_scarce_lots, key=lambda x: x["cur_val"])
                 ],
             },
             "step2_beta_neutral_c_class_fee_drop": {
@@ -347,6 +673,11 @@ def build_active_exit_audit(
                     {
                         "code": h["code"],
                         "name": h["name"],
+                        "group_key": h["group_key"],
+                        "group_name": h["group_name"],
+                        "market_scope": h["market_scope"],
+                        "schedule_applicable": h["schedule_applicable"],
+                        "domestic_switch_hint_cn": h["domestic_switch_hint_cn"],
                         "cur_val": h["cur_val"],
                         "weight_pct": h["weight_pct"],
                         "redemption_tier": h["redemption_tier"],
@@ -370,6 +701,7 @@ def build_active_exit_audit(
                 "禁止仅因短期价格跌破均线就对场外主动基金机械清仓",
             ],
         },
+        "special_disclosures": special_disclosures,
         "families": family_list,
         "top_disclosed_stocks": top_stocks,
     }
@@ -396,7 +728,7 @@ def main(argv: list[str] | None = None) -> int:
         f"快照日期={','.join(res['snapshot_dates'])}｜最新净值日={','.join(res['latest_nav_dates'][-2:])}\n"
         f"总市值={s['total_mv_yuan']:.2f}元（估算盈亏 {s['total_return_pct']}%）｜"
         f"主动基金占比={s['active_fund_pct']}%｜C类占比={s['c_class_pct']}%｜"
-        f"已披露重仓覆盖={s['disclosed_top10_coverage_pct']}%｜半导体硬件穿透={s['disclosed_semi_hardware_pct']}%"
+        f"直接重仓披露覆盖={s['disclosed_top10_coverage_pct']}%（非两层联接穿透）｜直接半导体硬件占比={s['disclosed_semi_hardware_pct']}%"
     )
     return 0
 

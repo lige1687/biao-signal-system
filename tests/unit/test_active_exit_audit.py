@@ -291,3 +291,148 @@ def test_plain_chinese_compliance_for_active_exit_audit_and_dr_lowcost(tmp_path:
         *[v["executor"] + " " + v["lifecycle"] for v in dr_lowcost.HOST_RUNNER_PROFILES.values()],
     ]
     assert check_plain_chinese("\n".join(dr_texts)) == []
+
+
+def test_m2_guardrails_note_scarce_channels_domestic_scope_usd_and_q3_disclosures(tmp_path: Path) -> None:
+    db = tmp_path / "m2.db"
+    con = sqlite3.connect(db)
+    con.executescript(
+        """
+        CREATE TABLE portfolio_groups (group_key TEXT PRIMARY KEY, name TEXT);
+        CREATE TABLE portfolio_holdings (
+            holding_id TEXT PRIMARY KEY,
+            group_key TEXT,
+            code TEXT,
+            name TEXT,
+            market_value REAL,
+            return_pct REAL,
+            note TEXT,
+            as_of TEXT
+        );
+        CREATE TABLE portfolio_holdings_nav (
+            holding_id TEXT PRIMARY KEY,
+            latest_nav REAL,
+            snapshot_nav REAL,
+            cost_value REAL,
+            implied_shares REAL,
+            latest_nav_date TEXT
+        );
+        CREATE TABLE portfolio_fund_top10 (
+            holding_id TEXT,
+            report_quarter TEXT,
+            stock_code TEXT,
+            stock_name TEXT,
+            weight_pct REAL
+        );
+        INSERT INTO portfolio_groups VALUES
+            ('cn_info', '国内科技信息'),
+            ('us_index', '海外标普纳指'),
+            ('us_growth_em', '海外全球与新兴');
+        INSERT INTO portfolio_holdings VALUES
+            ('a1', 'cn_info', '006503', '财通集成电路产业股票C', 2637.99, 10.0, '', '2026-12-24'),
+            ('a2', 'cn_info', '017811', '东方人工智能主题混合C', 3306.62, 4.0, '', '2026-12-24'),
+            ('a3', 'us_growth_em', '018231', '易方达全球优质企业混合(QDII)A', 2086.14, -20.0, '', '2026-12-24'),
+            ('a4', 'us_growth_em', '016664', '天弘全球高端制造混合(QDII)A', 2075.31, -40.0, '', '2026-12-24'),
+            ('a5', 'us_growth_em', '270023', '广发全球精选股票(QDII)A', 403.17, 0.8, '新开仓/确认中金额400.00', '2026-12-24'),
+            ('a6', 'us_growth_em', '539002', '建信新兴市场优选混合(QDII)A', 202.51, 1.2, '新开仓/确认中金额200.00', '2026-12-24'),
+            ('a7', 'us_index', '539001', '建信纳斯达克100指数(QDII)A', 20.17, 0.8, '新开仓/确认中金额20.00', '2026-12-24'),
+            ('a8', 'us_index', '161125', '易方达标普500指数(QDII-LOF)A', 268.08, 7.0, '', '2026-12-24'),
+            ('a9', 'us_index', '008971', '大成纳斯达克100ETF联接(QDII)C', 445.91, 8.0, '', '2026-12-24'),
+            ('a10', 'cn_info', '016441', '华夏中证红利质量ETF联接C', 4.18, 1.0, '零碎尾仓', '2026-12-24');
+        """
+    )
+    con.commit()
+    con.close()
+
+    res = active_exit_audit.build_active_exit_audit(db_path=db, today=date(2026, 12, 24))
+    assert res["ok"] is True
+    assert "直接重仓披露覆盖" in res["summary"]["coverage_scope_label_cn"]
+    assert "未做两层联接穿透" in res["summary"]["coverage_scope_label_cn"]
+
+    step1 = res["disposition_plan"]["step1_cleanup_dust_and_off_charter"]
+    assert [x["code"] for x in step1["items"]] == ["016441"]
+    assert [x["code"] for x in step1["new_open_7d_locked"]] == ["539001", "539002", "270023"]
+    assert all("1.5%" in x["guard_hint_cn"] for x in step1["new_open_7d_locked"])
+    assert [x["code"] for x in step1["scarce_us_channel_hold"]] == ["161125", "008971"]
+
+    step2_by_code = {x["code"]: x for x in res["disposition_plan"]["step2_beta_neutral_c_class_fee_drop"]["items"]}
+    for code in ("006503", "017811"):
+        assert step2_by_code[code]["market_scope"] == "cn_domestic"
+        assert step2_by_code[code]["schedule_applicable"] is False
+        assert "110020" in step2_by_code[code]["domestic_switch_hint_cn"]
+    assert "2.20%" in step2_by_code["006503"]["domestic_switch_hint_cn"]
+    assert "12 月 31 日" in step2_by_code["006503"]["domestic_switch_hint_cn"]
+
+    disc = res["special_disclosures"]
+    assert [w["code"] for w in disc["currency_mismatch_warnings"]] == ["018231"]
+    assert "018229" in disc["currency_mismatch_warnings"][0]["warning_cn"]
+    assert {d["code"] for d in disc["q3_derivatives_disclosures"]} == {"539002", "016664", "270023"}
+
+    all_texts = [
+        res["summary"]["coverage_scope_label_cn"],
+        *[x["guard_hint_cn"] for x in step1["new_open_7d_locked"] + step1["scarce_us_channel_hold"]],
+        *[x["domestic_switch_hint_cn"] for x in step2_by_code.values() if x["domestic_switch_hint_cn"]],
+        *[w["warning_cn"] for w in disc["currency_mismatch_warnings"]],
+        *[d["summary_cn"] for d in disc["q3_derivatives_disclosures"]],
+    ]
+    assert check_plain_chinese("\n".join(all_texts)) == []
+
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        rc = active_exit_audit.main(["--db", str(db)])
+    assert rc == 0
+    assert "直接重仓披露覆盖" in buf.getvalue()
+    assert check_plain_chinese(buf.getvalue()) == []
+
+
+def test_legacy_fixture_db_without_note_and_group_key_columns(tmp_path: Path) -> None:
+    """缺少 note 与 group_key 列的旧版持仓库不应在 LEFT JOIN 时崩溃。"""
+    db = tmp_path / "legacy_no_group_key.db"
+    con = sqlite3.connect(db)
+    con.executescript(
+        """
+        CREATE TABLE portfolio_groups (group_key TEXT PRIMARY KEY, name TEXT);
+        CREATE TABLE portfolio_holdings (
+            holding_id TEXT PRIMARY KEY,
+            name TEXT,
+            code TEXT,
+            market_value REAL,
+            return_pct REAL
+        );
+        CREATE TABLE portfolio_holdings_nav (
+            holding_id TEXT PRIMARY KEY,
+            code TEXT,
+            snapshot_nav REAL,
+            cost_value REAL,
+            latest_nav REAL
+        );
+        CREATE TABLE portfolio_fund_top10 (
+            holding_id TEXT,
+            report_quarter TEXT,
+            stock_code TEXT,
+            stock_name TEXT,
+            weight_pct REAL
+        );
+        INSERT INTO portfolio_holdings VALUES ('h1', '财通集成电路产业股票C', '006503', 2600.0, -50.0);
+        INSERT INTO portfolio_holdings VALUES ('h2', '易方达标普500指数(QDII-LOF)A', '161125', 260.0, 10.0);
+        INSERT INTO portfolio_holdings VALUES ('h3', '易方达全球优质企业混合(QDII)A', '018231', 2086.0, -21.0);
+        INSERT INTO portfolio_holdings VALUES ('h4', '广发全球精选股票(QDII)A', '270023', 400.0, 1.0);
+        """
+    )
+    con.commit()
+    con.close()
+
+    res = active_exit_audit.build_active_exit_audit(
+        db_path=db,
+        today=date(2026, 12, 25),
+        lot_purchase_dates={"270023": "2026-12-23"},
+    )
+    assert res["ok"] is True
+    s1 = res["disposition_plan"]["step1_cleanup_dust_and_off_charter"]
+    assert [x["code"] for x in s1["new_open_7d_locked"]] == ["270023"]
+    assert [x["code"] for x in s1["scarce_us_channel_hold"]] == ["161125"]
+    s2 = {x["code"]: x for x in res["disposition_plan"]["step2_beta_neutral_c_class_fee_drop"]["items"]}
+    assert s2["006503"]["market_scope"] == "cn_domestic"
+    assert s2["006503"]["schedule_applicable"] is False
+
+

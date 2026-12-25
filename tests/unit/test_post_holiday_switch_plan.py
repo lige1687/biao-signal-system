@@ -386,7 +386,11 @@ def test_holiday_pause_blocks_switch_flags_slow_channel_and_deduplicates_gold(tm
 
     top_item = sched["items"][0]
     assert top_item["code"] == "022184"
+    assert top_item["market_scope"] == "overseas"
+    assert top_item["schedule_applicable"] is True
+    assert top_item["domestic_switch_hint_cn"] is None
     assert top_item["missing_purchase_date"] is True
+    assert top_item["track_schedules"]["sp500"]["reference_only"] is False
     assert top_item["track_schedules"]["sp500"]["days_needed"] == 2
     assert top_item["track_schedules"]["sp500"]["is_slow_channel"] is False
     assert top_item["track_schedules"]["sp500"]["is_today_buyable"] is False
@@ -394,6 +398,15 @@ def test_holiday_pause_blocks_switch_flags_slow_channel_and_deduplicates_gold(tm
     assert top_item["track_schedules"]["ndx100"]["days_needed"] == 65
     assert top_item["track_schedules"]["ndx100"]["is_slow_channel"] is True
     assert "慢通道提醒" in top_item["track_schedules"]["ndx100"]["slow_warning_cn"]
+
+    by_code = {it["code"]: it for it in sched["items"]}
+    for dcode in ("006503", "017811"):
+        assert by_code[dcode]["market_scope"] == "cn_domestic"
+        assert by_code[dcode]["schedule_applicable"] is False
+        assert "110020" in by_code[dcode]["domestic_switch_hint_cn"]
+        assert all(ts["reference_only"] is True for ts in by_code[dcode]["track_schedules"].values())
+    assert "2.20%" in by_code["006503"]["domestic_switch_hint_cn"]
+    assert "12 月 31 日" in by_code["006503"]["domestic_switch_hint_cn"]
 
     priority = sched["channel_priority"]
     assert [p["track"] for p in priority] == ["sp500", "ndx100"]
@@ -404,17 +417,24 @@ def test_holiday_pause_blocks_switch_flags_slow_channel_and_deduplicates_gold(tm
     gold_codes = [x["code"] for x in cleanup["gold_deviations"]]
     bond_codes = [x["code"] for x in cleanup["bond_mixed"]]
     dust_codes = [x["code"] for x in cleanup["dust_lots"]]
+    scarce_codes = [x["code"] for x in cleanup["scarce_us_channel_hold"]]
     assert gold_codes == ["004253"]
     assert cleanup["gold_deviations"][0]["also_dust"] is True
     assert "偏离不碰黄金约定" in cleanup["gold_deviations"][0]["category_label_cn"]
     assert "004253" not in dust_codes
     assert bond_codes == ["000171"]
     assert "000171" not in dust_codes
+    assert dust_codes == ["016441"]
+    assert scarce_codes == ["161125", "008971"]
+    assert "008971" not in dust_codes and "161125" not in dust_codes
+    assert all("稀缺" in x["decision_hint_cn"] for x in cleanup["scarce_us_channel_hold"])
     assert cleanup["deduplicated_overlap_count"] == 1
 
     bounds = res["boundaries"]
     assert bounds["missing_purchase_date_count"] == 13
     assert bounds["active_c_missing_purchase_date_count"] == 5
+    assert bounds["direct_top10_coverage_pct"] is not None
+    assert "直接重仓披露覆盖" in bounds["direct_coverage_label_cn"]
     assert len(bounds["overseas_fof_unsplit_boundaries"]) == 1
     assert bounds["overseas_fof_unsplit_boundaries"][0]["code"] == "007721"
     assert "支付宝确认页实时额度" in bounds["pre_order_confirmation_notice_cn"]
@@ -427,6 +447,9 @@ def test_holiday_pause_blocks_switch_flags_slow_channel_and_deduplicates_gold(tm
     assert "004253" in rendered
     assert "偏离不碰黄金约定" in rendered
     assert "007721" in rendered
+    assert "境内对照参考" in rendered
+    assert "直接重仓披露覆盖" in rendered
+    assert "两层联接穿透" in rendered
 
 
 def test_normal_trading_day_open_channels_buy_dates_and_custom_threshold(tmp_path: Path) -> None:
@@ -599,6 +622,67 @@ def test_cli_json_track_filter_and_error_handling(tmp_path: Path, monkeypatch: p
         rc_miss = switch_mod.main(["--db", str(tmp_path / "missing.db")])
     assert rc_miss == 1
     assert "失败" in missing_out.getvalue()
+
+
+def test_new_open_7d_usd_mismatch_and_q3_disclosures(tmp_path: Path) -> None:
+    """新开仓未满7天与稀缺通道不得当作零头清退，且018231美元份额与Q3衍生品披露须完整呈现。"""
+    db = _create_fixture_db(tmp_path / "lab_notes.db")
+    conn = sqlite3.connect(db)
+    conn.execute("ALTER TABLE portfolio_holdings ADD COLUMN note TEXT DEFAULT ''")
+    extras = [
+        ("h14", "us_tech", "270023", "广发全球精选股票(QDII)A", 403.17, 0.8, "2026-12-24", "新开仓/确认中金额400.00"),
+        ("h15", "us_tech", "539002", "建信新兴市场优选混合(QDII)A", 202.51, 1.2, "2026-12-24", "新开仓/确认中金额200.00"),
+        ("h16", "us_index", "539001", "建信纳斯达克100指数(QDII)A", 20.17, 0.8, "2026-12-24", "新开仓/确认中金额20.00"),
+        ("h17", "us_tech", "018231", "易方达全球优质企业混合(QDII)A", 2086.14, -21.0, "2026-12-24", ""),
+        ("h18", "us_tech", "016664", "天弘全球高端制造混合(QDII)A", 2075.31, -40.0, "2026-12-24", ""),
+    ]
+    for hid, gk, code, name, mv, ret_pct, as_of, note in extras:
+        conn.execute(
+            "INSERT INTO portfolio_holdings (holding_id, group_key, code, name, market_value, return_pct, as_of, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (hid, gk, code, name, mv, ret_pct, as_of, note),
+        )
+        conn.execute(
+            "INSERT INTO portfolio_holdings_nav (holding_id, code, snapshot_nav, snapshot_nav_date, implied_shares, cost_value, latest_nav, latest_nav_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (hid, code, 1.0, as_of, mv, mv, 1.0, "2026-12-24"),
+        )
+    conn.commit()
+    conn.close()
+
+    tt_map = _mock_tiantian_map(state="suspended")
+    prem_doc = _mock_premium_doc(high_all=True, quote_date="2026-12-24")
+    res = switch_mod.build_post_holiday_switch_plan(
+        db_path=db,
+        today=date(2026, 12, 24),
+        now=datetime(2026, 12, 24, 15, 0, 0, tzinfo=_CN),
+        live_fetch=False,
+        radar_loader=lambda **kw: radar_mod.build_overseas_execution_radar(
+            target_amount=kw["target_amount"],
+            track=kw["track"],
+            now=kw["now"],
+            today=kw["today"],
+            live_fetch=False,
+            tiantian_loader=lambda code: tt_map.get(code),
+            fee_profile_loader=lambda _c, _d: None,
+            premium_loader=lambda _specs: prem_doc,
+        ),
+        penetration_loader=_offline_penetration_loader,
+    )
+    cl = res["cleanup_and_deviation_list"]
+    assert [x["code"] for x in cl["new_open_7d_locked"]] == ["539001", "539002", "270023"]
+    assert all("1.5%" in x["decision_hint_cn"] for x in cl["new_open_7d_locked"])
+    assert [x["code"] for x in cl["dust_lots"]] == ["016441"]
+    assert [x["code"] for x in cl["scarce_us_channel_hold"]] == ["161125", "008971"]
+
+    bn = res["boundaries"]
+    assert [w["code"] for w in bn["currency_mismatch_warnings"]] == ["018231"]
+    assert "018229" in bn["currency_mismatch_warnings"][0]["warning_cn"]
+    assert {d["code"] for d in bn["q3_derivatives_disclosures"]} == {"539002", "016664", "270023"}
+
+    rendered = switch_mod.render_post_holiday_switch_plan_text(res)
+    assert check_plain_chinese(rendered) == []
+    assert check_no_engineering_chatter(rendered) == []
+    assert "018231 为美元现汇 A 份额" in rendered
+    assert "539002" in rendered and "016664" in rendered and "270023" in rendered
 
 
 def test_module_and_tests_have_zero_inline_comments_and_compact_size() -> None:
