@@ -1,91 +1,66 @@
 ---
 name: lei-system-chat
-description: 纳指定投、半导体买第一笔或加仓是否合适时，分开核对公开事实、独立反例和场外购买条件。问美国经济、美联储政策或中美市场机会和风险时，按公告日期解读，列出可比历史、反例和可能改变判断的条件。直接查询本机 LeiSignal 的今日买卖机会、持仓、自选、K线信号、行业基本面、消息及研究证据；按产品名称和资料日期给出简报。用户说“接入系统信息”“看今天机会”或调用本 Skill 时使用，无需旧对话上下文。
+description: 雷系统投研主入口：核中美市场与宏观政策、纳指定投、半导体买卖与场外条件；读已获批规则、买前/换基护栏、多宽基入场、市场读数、持仓自选、历史报告、指定日因子值与境内行业/基金选比换；做日报周报、入围退出与复盘；用于“看今天机会”“现在国内美股怎么看”或“接着研究《标题》版本…”及进度链接接续（仅引获准用途）。单问报价、净值或概念直接处理。
 ---
 
-# LeiSignal 系统信息
+# LeiSignal 系统直连与新对话决策简报（Codex / Antigravity 主入口）
 
-让新对话直接取得真实系统资料，先给简短结论，再按需展开。系统是规则型主观趋势交易的辅助工具；技术判定来自 Python，基本面与新闻解释背景。
+LeiSignal 提供经核验的数据、量化计算、研究记录与观察界面；新对话按需直连取数，产出**有依据的判断和清楚的下一步选择**。
 
-**投研回复前**，先核雷系统证据。点名旧研究时优先查报告目录和原文，即使工具只推荐最新读数。单条行情、指定原件、已有充分证据和本地计算直接处理。需要外查的公开专题按[公开投研专题](../../../docs/ops/agent-workflow.md#公开投研专题)使用 Gemini 深度研究，单点补查仅适用于单一事实。交付前再看有无足以改变结论或把握程度的缺口，同题优先取回，不重复提交。
+**投研回复前**先核雷系统证据；点名旧研究优先查报告目录与原文。单条行情、指定原件、已有充分证据和本地计算直接处理；需外查公开专题按[公开投研专题](../../../docs/ops/agent-workflow.md#公开投研专题)走 Gemini 深度研究，查过的题先看 `research_context` 接续，不重投拒答项、不外发本地测算，并把收稿/归本/原表核验/本地复算分开说明。
 
-**查过的题先接着做**。研究问答和开题查重先看 research_context 的同题日期、成稿、笔记与原件。无结果再按笔记本技能查本机记录。公开提问只补一个能核实的缺口，写明用途、范围、已知来源、对照、最强反例与查不到时保留什么。跨市场计算和个人决定留在本地。同题拒答不重投，繁忙和额度另记，未收到报告前只引用独立核过的材料。只收到报告、已归本、原表已核、对本机判断有帮助分别说明。
+## 一、高频核心快捷入口（优先直达）
 
-## 直接调用
+1. **通用公开只读汇总（默认首选）**：问公开市场、多宽基入场、基金、日报周报、复盘或买卖前核查，传 `{"question":"用户原话"}` 给统一收集器（追问加 `previous_question`，查历史时点加 `known_at`，禁删矛盾条件改题），先读 `evidence` 与 `open_needs` 缺哪补哪：
+   ```bash
+   python3 /Users/yongbiaoli/Desktop/lei-signal-lab/.agents/skills/lei-system-chat/scripts/use_tools.py collect
+   ```
+2. **核对研究获准用途与实时状态（`approved_rules` · 失败关闭）**：日常问美股/A股宽基、港股南向、半导体卫星或主动权益怎么应对，直读本机许可库 `surface=agent` 已批准版本并拼最新读数；许可库为 0 条时绝不伪造规则、只报公开读数，已获批规则也仅作参考，**绝不代客下单或编造仓位百分比**：
+   ```bash
+   PYTHONPATH=/Users/yongbiaoli/Desktop/lei-signal-lab/src python3 -m lei_signal.copilot.approved_rules --track all
+   # 单赛道：--track us|cn|hk|semi|active；结构化加 --json
+   ```
+3. **买前与换基一站式护栏（`prebuy_guardrail` + `overseas_otc_audit`）**：拟买入或换基前一次核清跨境溢价（>2% 警示、>3% 高风险）、场外限额与费率、换基回本天数、季报前十大持仓重合，以及海外基金含分红折人民币双窗口基准对照与重仓去伪：
+   ```bash
+   PYTHONPATH=/Users/yongbiaoli/Desktop/lei-signal-lab/src python3 -m lei_signal.copilot.prebuy_guardrail \
+     --buy <基金代码或名称> --amount <人民币元> [--sell <拟卖老基金>] [--held-days <已持自然日>] [--future-days 365] [--dca] [--json]
+   PYTHONPATH=/Users/yongbiaoli/Desktop/lei-signal-lab/src python3 -m lei_signal.copilot.overseas_otc_audit radar [--min-cap 100] [--json]
+   PYTHONPATH=/Users/yongbiaoli/Desktop/lei-signal-lab/src python3 -m lei_signal.copilot.overseas_otc_audit audit --code <六位代码> [--json]
+   ```
+4. **多只国内宽基合问入场**：同时问 2 只及以上国内宽基（沪深 300/创业板/科创 50/中证 500/中证 1000/红利低波）优先走 `use_tools.py collect`（命中 `broad-entry-check`），必要时直调 `lei_signal.copilot.broad_entry_questions.collect_broad_entry({"question":"用户原话"})`。
+5. **不熟的问题找工具目录**：按返回的 `discover_argv`/`read_argv` 传 JSON 串联前置字段：
+   ```bash
+   python3 /Users/yongbiaoli/Desktop/lei-signal-lab/.agents/skills/lei-system-chat/scripts/query.py assistant-tools --question "用户的原问题"
+   ```
 
-问现在能否定投、买第一笔、加买、暂停或减持时，公开入口若返回 `decision`，按[一次判断与独立复核](references/decision-review.md)使用同一批材料。行情、经济数据、行业、新闻、渠道条件分开核对，只讲能解释选择的事实。要图时优先用系统原图合成一张。未经独立复核须明说。只询价不派人，择时只读获准版本，不重复开题。
+## 二、全局取数、低频验收与个人持仓硬纪律
 
-本人问低频判断进度，先读 `docs/ops/work-progress/low-frequency-weekly-review.md` 顶部现行口径。问“这周四项验收怎么样？”查事实、风险首报、行业相对机会、是否改计划。看宽度问“这周宽度怎么样？”。先用当前证据说三到六个月风险、机会和程度，分别写清来源、反例、代价和改判条件。给出的把握要对照后来实际发生比例。先独立验证，合用要比简单对照有改进。已备好的钱一次投比六次投只作操作例子。本人原定投另行只读核对，公开问答不读取账户。旧四周密集打分停用，真实送达和十分钟内能否决定只认本人反馈。中美大盘中期问题未匹配时，按原限制分查“中美大盘复盘简版”和本周公开资料。资料不足列缺，照常回答。
+- **先读长期约定**：研究、投资复盘或决策讨论前先读[共享长期约定](../../../docs/research/shared-memory/CURRENT_HANDOFF.md)第一页版本与第一节；单问报价/净值/概念直接答。双入口协作见[共同协作约定与真实案例](../../../docs/research/collaboration-charter.v1.md)。
+- **严禁满仓扫库**：第一步直接走上节或下节索引命令，严禁并行全文搜仓库或逐个翻旧实验/缓存目录；关键公开事实缺失/过期/冲突才向官方单点补查并标「本次补查」、出处与日期。
+- **四类时间与对象严格分开**：原始公告日 / 数据可得日 / 本机入库日 / 核对时刻分开；收盘价与含分红回报分开；A/C 份额、场内 ETF、联接基金与指数分开；本机有稿 / 会话正文 / 手机收到 / 本人已读分开；`known_at` 严禁用事后修订或当前周报回填。
+- **宏观与情绪严禁充当买卖开关**：宏观、流动性、相似历史和情绪读数**只作背景解释与主动研究**，绝不直接改买卖或仓位；负面结论只约束已核版本/对象/用途，不重复已证伪研究。
+- **决策与低频四项验收**：公开入口返回 `decision` 时按[一次判断与独立复核](references/decision-review.md)用同批材料核对并明说是否经独立复核。问低频进度先读 `docs/ops/work-progress/low-frequency-weekly-review.md` 顶部现行口径（默认半年与一年核对机会/风险、三至五年看长期环境，剔除重叠并给最差经历，分开回答原定投和额外买入；问“这周四项验收/宽度怎么样”按现行四项核对）。
+- **个人持仓仅按明确要求本机只读**：**只有本人明确要求核对现有持仓、同公司重复持有、主动基费用或已登记定投时**，才用同份单项原话 JSON 跑 `scripts/use_tools.py personal-review`（只在本机结合公开资料，严禁传给外部检索或周报；未披露部分保留未知、不代设集中上限、持仓不证明定投已扣款）。
 
-问人民币场外基金哪里限额高、能否定投或哪个平台费率低时，先用公开问答查原话。上一句明确标的时带上 `previous_question`。未返回 `otc-terms` 时，在项目根目录用 `PYTHONPATH=src python3 -m lei_signal.copilot.otc_questions` 读取相同的标准输入，例如 `{"question":"000834每天定投50元，直销、天天基金和好买限额及申购费多少？"}`。只报查询时间、具体份额、渠道、适用金额和未核项。明确区分申购和定投起点、标准费率和平台优惠，额度不跨平台相加。只有明示无限额才能这样答。最新公告有变化先查原文，未确认前停用旧额度。用户说“刷新”时保留原话，触发重新查询。
+## 三、按问题直达取数路由索引（完整 27 项命令见参考）
 
-主动问“美国经济怎么样”“美联储在做什么”“现在美股有什么机会和风险”“中国经济怎么样”“中美宏观综合解读”时，直接交给同一公开入口。读研究结果里的判断、市场含义、历史、这次区别和下一次观察。追问“这次哪里不同”“只看反例”“下次重点看什么”“逐段看”“来源”时带最近一次明确的完整原话。若通用查询不可用，从项目根以 `PYTHONPATH=src python3 -m lei_signal.market_context.market_review "美国宏观综合解读"` 读取，替换为所问主题。回答先给明确判断及最值得核实的机会和风险，配一条反证和会改变判断的条件。政策决定看美国当地公布日。区分会后新数据、官员预测和期货月均值。历史给出分母、实际跨几轮、期间最深跌幅，严禁把同轮重复当成下次概率。问“宏观复盘”仍保留原来只看股价的60个交易日统计，和要等满90天查政策的样本标清区别。过期或冲突按当期实际缺项答，不能拿旧值充新。只供主动研究。新增一期或官方数字到期时，按[核对公开发布](references/economic-outlook.md)查原件和复核日期，分清只读查询与保存新资料。
+> 完整 27 项命令参数、口径细则及研究/复盘/机会审查完整 CLI，按需读 **[按问题直达取数路由与完整命令手册](references/routing-and-cli.md)**；接口字段见 [接口与输出](references/api-usage.md)。
 
-主动问“中国经济和央行政策”“A股行业全景”“A股大盘与行业分歧”“组合判断准确率”“指标打架时听谁”“组合判断能提高交易收益吗”时，同样走公开入口。点名行业可问“银行的情绪和基本面怎么样”，再问“只看反例”“组合判断准不准”“数据更新到哪天”时带上最近一次明确行业的原话。先交代资料日期、直接结论和下一条会改变判断的证据。行业先核同一家公司同时上涨、增收与利润改善的家数。央行直接决定的操作利率、银行贷款报价和实际放款分开说。若问大盘和行业谁对，分清指数权重、行业家数与历史检验的范围。问准确率先列组合、单项和同月全看涨，再列分歧改对几次、改错几次及样本期限。问收益比较一直持有、只看价格、平均投入相同与合用后的扣费结果。分歧时不凑票给方向。没有证据不能声称改善交易，过期不沿用。已有采集和公告核对不代表已做交易或推送。遇到“我们是要验证组合……判断的准确率”这类完整的公开研究问题，通用入口可能误认为在问个人组合。明确只问指标组合时，将完整原话交给下列公开研究入口，保持原意。涉及我们的持仓、账户或实际盈亏时不能用公开研究代替。通用入口不可用时，从项目根执行 `PYTHONPATH=src python3 -m lei_signal.market_context.market_review "中国经济和央行政策"`，按原意替换主题。
+- **赛道审批 / 机会雷达 / 换仓与溢价**：`approved_rules`、`opportunity_radar`、`prebuy_guardrail`、`post_holiday_switch_plan`、`overseas_execution_radar`。
+- **个人持仓穿透 / 主动基退出 / 快照与定投对账**：`feeder_penetration`、`active_exit_audit`、`snapshot_sync`（默认 `--dry-run`，仅本人确认传 `--apply`）、`dca_rollup`、`light_decision_log`。
+- **场外限额与费率 / 宽基 / 指数与单品核查**：`use_tools.py collect`、`overseas_otc_audit`、`otc_questions`（海外基金必先核含分红折人民币同区间基准与前十大重仓去伪）、`query.py product-facts`、`market-facts`、`industry-facts`、`semiconductor-brief`（加 `render_sector_brief.py` 出图）。
+- **宏观 / 情绪 / 日报周报 / 指标印证**：`use_tools.py collect`、`query.py news --digest daily|weekly`、`market_review`、`macro-sentiment-context`、`macro-historical-analogs`（新增官方期数按 [核对公开发布](references/economic-outlook.md) 查原件）。
+- **主动基体检 / 跟踪误差 / 换基与对比**：`query.py fund-checkup`、`fund-benchmark`、`buy-commission`、`fund-business`、`fund-issuer`、`company-exposure`、`fund-compare`、`fund-switch`、`fund-forward`、`portfolio`。
+- **历史因子值与系统能力**：`scripts/read_research.py factor-value|strategy-pair|asof-input|condition-cost|strategy-benchmark`；`query.py overview-source|capabilities|assistant-tools`。
 
-主动查“中美大盘复盘”“宏观复盘”“半导体复盘”或“中美经济周期”时，若通用查询不可用，在项目根目录用 `PYTHONPATH=src python3 -m lei_signal.market_context.market_review "中美大盘复盘"`，替换成实际题目。只读公开研究材料。保留日期、条件、遗漏样本、反例和下一次需核对的变化，不能用相似次数推断买卖。缺少依赖或本地原件时标明暂缺，不猜读数。
+## 四、研究查重、整盘复盘与机会审查核心硬规
 
-用户可直接说：
+- **开题占位与审批边界**：正式开研究/回测/外查前先调 `research_claim` 查重占位，结案调 `research_close` 回写释放；查旧结论/许可/原文用 `query.py research-search|research-releases|research-report`；换窗盯题用 `watch-research`/`watched-research`；追加证据用 `lei_signal.research.release_workflow`（`lock_plan → record_test → record_review → record_forward → request_approval`），**最终审批仅由用户在 `/factors?wb=progress` 经本机身份核验完成**。详令见 [routing-and-cli.md](references/routing-and-cli.md#二研究查重关注接回与审批发布完整命令)。
+- **整盘复盘四问与留痕**：汇总全局判断先跑 `query.py decision-brief`（必要时补 `conflicts --full` / `handoff --full`），开头最多 1～2 句真实接续后直答四问：①现在到底怎么看 ②哪个最重要 ③对我意味着什么 ④接下来怎么处理（选继续观察必写等什么/为何值得等/等待代价/何时重聊）。有效进展用 `save-decision`/`update-focus`/`update-preferences` 即时留痕（**必带 `--expected-version` 并写后读回核对**，区分 `confirmed`/`understood`/`rejected`/`open_question`）。详令见 [routing-and-cli.md](references/routing-and-cli.md#三整盘复盘即时留痕与主动复盘命令)。
+- **今日机会审查只读优先**：查现有审查只跑 `query.py opportunities --saved-review`；**仅用户明确要求新做整批审查时**才跑 `--generate`（只 POST 一次，后续用 `--preparation-id` / `--run-id` GET 续查，严禁盲目重复 POST）。详令见 [routing-and-cli.md](references/routing-and-cli.md#四今日机会审查只读优先--严禁重复生成)。
 
-- `$lei-system-chat 看今天的买入和卖出机会`
-- `$lei-system-chat 分析易方达信息产业混合A，结合持仓行业和反对依据`
-- `$lei-system-chat 看美国宏观，说明对我关注方向的影响`
-- `$lei-system-chat 查通信ETF最近触发的信号和解除条件`
+## 五、输出质量与运行边界
 
-只查所问内容，无需读旧聊天、历史交接或整批研究报告。没有指定问题时，给出“今日机会 / 持仓 / 市场基本面 / 消息 / 单只产品 / 计划与成交记录”菜单。
-
-## 找到系统
-
-- 本机服务：`http://127.0.0.1:8000`。日常网页从[今日总览](http://127.0.0.1:5173/onepage)进入。
-- 仓库默认位置：`/Users/yongbiaoli/Desktop/lei-signal-lab`。本 Skill 随仓库维护；其他目录执行可用脚本绝对路径，搬机后使用实际仓库路径。
-- 普通查询优先用已注册的 `lei_system` MCP 对应工具；完整路由和脚本参数见 [接口与输出](references/api-usage.md)。没有该 MCP 时直接用随 Skill 附带的脚本，不安装新平台。
-- `health` 只能证明服务在线。资料是否足够、新鲜，必须看各响应中的原始日期、范围和错误。
-
-```sh
-python3 /Users/yongbiaoli/Desktop/lei-signal-lab/.agents/skills/lei-system-chat/scripts/query.py health
-python3 /Users/yongbiaoli/Desktop/lei-signal-lab/.agents/skills/lei-system-chat/scripts/query.py portfolio --code 001513
-python3 /Users/yongbiaoli/Desktop/lei-signal-lab/.agents/skills/lei-system-chat/scripts/query.py technical --symbol 515880.SS
-```
-
-脚本只读现有数据；唯一生成操作是明确的 `opportunities --generate`，它通过已有流程整理资料并可能调用当前配置模型。普通信息查询不授权改代码、模型、计划、成交或定时任务。
-
-## 今日机会的完整调用
-
-用户要求生成或查看今天审查时，执行一次：
-
-```sh
-python3 /Users/yongbiaoli/Desktop/lei-signal-lab/.agents/skills/lei-system-chat/scripts/query.py opportunities --generate
-```
-
-1. 脚本检查 health，仅 POST 一次 `/api/opportunity-reviews/ensure`，正文 `{}`。资料未变由服务复用，保留准备ID和run ID。
-2. 有 `preparation_id` 就用 `opportunities --preparation-id <返回ID> --wait-seconds 30` 续查。准备 `complete` 后读取它返回的 `run_id`；不要拿准备前的旧run冒充最终结果。
-3. 用 `opportunities --run-id <返回ID> --wait-seconds 30` 读审查，直到 `complete` 或 `partial`。只做GET；单轮等待不超过45秒。若达到服务600秒准备上限、状态失败或同一故障不进展，保留实际状态与恢复条件，不反复ensure/重试模型。
-4. `partial` 要说明未完成哪些环节；准备失败时完整审查未生成。仍可用 `technical` 和已核公开资料回答可核部分，标明这是本次人工整理的摘要。`pending`、`not_needed` 都不代表审核成功。
-5. 默认输出6张卡及全部状态计数，查看其余对象用 `--symbol`、`--code`、`--intent buy|sell` 和 `--limit`。这些只筛选输出，不缩小服务原有生成范围。只想读取已知产品时用 `technical`，无需重新生成整批。
-
-取得run ID后，选中产品优先读取网页共用的产品简报：`brief --run-id <返回ID> --symbol 515880.SS`；基金用 `--holding-id <原持仓ID>`。该入口仅GET，返回一句话结论、双向近期事件、关键反方、背景与各自日期，同时绑定图表的技术快照。`summary.kind=facts`明确是系统事实整理，不能称作Agent已完成；背景/反方来自原审查，不能把它们称作刚重新审过当前图。读回失败时保留原因，不重新生成整批。
-
-只读 `opportunities` 返回旧扫描候选，响应标 `saved_scan_only`；它与上述今日Agent审查分别说明。脚本没有强制重试失败项的开关。HTTP写入超时后不得盲目重复POST，应先核已返回ID或现有页面状态；拿不到回执就说明结果未知。
-
-## 从材料到简报
-
-- **先准确对象**：用持仓/自选中的中文名称及身份；A/C份额、ETF、指数分别处理。自选不等于持有。名称不唯一再问一次，不猜代码。
-- **近期技术信号**：读 `technical` 的原事件日期、`is_recent`、状态、条件和解除条件，并看 `meta.bar_status/freshness`。已解除、失效或旧事件保留历史，不当今天新机会。盘中明确待收盘。MACD只说明均线强度，灰色表示分歧；它们单独不产生买卖结论。
-- **基本面与反对依据**：行业产品匹配具体业务（通信设备关注光模块/AI硬件，不混同电信运营统计）；宽基用对应市场宏观。基金先看最新可得披露及成分日期，前十持仓覆盖有限，当前调仓未知；行业ETF只作行业参考，不替代基金自身技术条件。
-- **日期与来源**：行情日、报告期、发布时间、核对时间分别保留。查询今天返回的旧资料仍是旧资料。`available=true` 不等于当日更新；无新闻不等于无风险。模型通过引用检查也不等于买卖有效。
-- **需要最新信息时补证**：只搜索公开产品名和具体缺口，优先基金公司、交易所、官方公告；不要上传私人金额、账户或聊天。明确哪些来自系统，哪些是本次额外查到的；后者不会自动写回系统模型材料。
-- **避免整包阅读**：先精简输出，再查具体产品/环节。保留 `output_omissions`、`sources`、`errors`、`limitations`；被截短不能当作“没有”。`--full` 仅在需要原件时使用，保存到本机小文件后筛选，不整包塞入对话。
-
-## 用户看到的结果
-
-第一句回答“今天关注什么”。必要时列产品卡或简表：**结论 / 支持与反对依据 / 买入与卖出关注条件 / 资料日期**。条件只用系统或用户已确认的原条件，未知直接写无法判断。偏利好/偏利空/影响不明用于有来源的背景解释，与技术触发分开。
-
-默认产品中文名称，最多突出3—5个实际重点；不要展示旧信号总数、内部错误栈、未解释术语或令人迷惑的金融黑话（如「信贷免疫、走阔、传染、出清、高赔率、钝化、弱势底座、期限倒挂、Contango、Vol Crush、单因子、因果计算」等，一律用普通人听得懂的大白话，说不出人话就不说）。避免“不是A而是B”。原计划未记录时，先解释现有事实，保留未知，不要求用户补造历史。真实查询结果、完整Agent审查、策略有效与用户成交分别说明。
-
-用户若明确要记交易、启用计划或更改份额，才读 [原确认流程](references/confirmed-records.md)，准确确认卡经人类确认后用原工具写入并读回。此查询Skill不提供下单功能。
-
-## 运行边界
-
-不因为调用Skill新增通知或日程；既有14:30机会生成是单独已授权流程，Skill不保证电脑离线时执行。其他暂停通知不恢复。服务不可用就给出所缺信息，不自动重启、装依赖、换模型、充值或修改配置。
-
-存储查询使用现有 `storage`：只从 `available=true` 的资源 `read_path` 读取登记材料，使用前按仓库存储说明核身份；不自动迁移/删除、补下载或改链接。跨机需要本机服务和私有资料可用，仅有Skill不代表数据已移交。
+- **大白话直答与证据串联**：遵守全局与仓库 `AGENTS.md` 零黑话、零抽象比喻、留白排版与默认中文产品名规则（不露 `research_proxy`/`rule_id` 等内部标签）；谈超预期对事前共识、谈估值给日期参照、谈持换按「需求/订单 → 盈利预期 → 价格估值 → 倾向」并附最强反证与下次验证条件。
+- **技术面与数据完整性**：读 `technical` 看原事件日、`is_recent`、解除条件与 `meta.bar_status/freshness`（旧事件不当今日新机会，盘中待收盘）；保留 `output_omissions`、`sources`、`errors`、`limitations`。
+- **服务与写操作边界**：本机服务 `http://127.0.0.1:8000`（`health` 不证数据新鲜），日常网页 `http://127.0.0.1:5173/onepage`，无 `lei_system` MCP 时直接用随 Skill 脚本；默认只读，不新增通知/日程、不自动重启/装依赖/换模型/改配置；存储仅读 `available=true` 的 `read_path`。明确记交易/启用计划/改份额时才读 [原确认流程](references/confirmed-records.md) 经人类确认后写入；本 Skill 无下单功能。
