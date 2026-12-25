@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from lei_signal.portfolio.funddata import fetch_top10_holdings
+from lei_signal.portfolio.same_quarter import korean_listing, same_quarter_rows
 from lei_signal.portfolio.store import list_holdings
 
 MARKET_CN = {"cn": "A股", "hk": "港股", "us": "美股", "other": "其他"}
@@ -63,17 +64,13 @@ class FundExposure:
 
 def load_exposures(conn: sqlite3.Connection) -> dict[str, FundExposure]:
     """holding_id -> 前十大市场暴露。无数据的基金不在返回里。"""
-    rows = conn.execute(
-        """
-        SELECT holding_id, report_quarter, market, weight_pct
-        FROM portfolio_fund_top10
-        """
-    ).fetchall()
+    _, rows = same_quarter_rows(conn)
     agg: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     quarters: dict[str, str] = {}
     for r in rows:
         quarters[r["holding_id"]] = r["report_quarter"]
-        agg[r["holding_id"]][r["market"]] += r["weight_pct"]
+        market = "other" if korean_listing(r["stock_code"], r["stock_name"]) else r["market"]
+        agg[r["holding_id"]][market] += float(r["weight_pct"])
     out: dict[str, FundExposure] = {}
     for hid, by_market in agg.items():
         total = sum(by_market.values())

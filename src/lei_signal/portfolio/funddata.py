@@ -23,6 +23,8 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 
+from lei_signal.portfolio.same_quarter import korean_listing
+
 _UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"
@@ -144,8 +146,10 @@ class FundStockHolding:
     weight_pct: float    # 占基金净值 %
 
 
-def classify_market(stock_code: str) -> str:
-    """按代码形态分类市场：6 位数字=A股，5 位数字=港股，含字母=美股。"""
+def classify_market(stock_code: str, stock_name: str = "") -> str:
+    """先核实同为六位数的海外公司，再按市场代码分类。"""
+    if korean_listing(stock_code, stock_name):
+        return "other"
     code = stock_code.strip()
     if code.isdigit():
         if len(code) == 6:
@@ -205,7 +209,7 @@ def fetch_top10_holdings(
         rows.append(FundStockHolding(
             stock_code=stock_code,
             stock_name=cells[2],
-            market=classify_market(stock_code),
+            market=classify_market(stock_code, cells[2]),
             weight_pct=weight,
         ))
     if not rows:

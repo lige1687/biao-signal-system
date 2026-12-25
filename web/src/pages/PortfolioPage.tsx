@@ -213,11 +213,11 @@ export default function PortfolioPage() {
           <strong>{rows.length ? money(data.total_value) : "—"}</strong>
         </div>
         <div>
-          <span>基金只数</span>
+          <span>基金数量（不同份额分开计）</span>
           <strong>{data.holdings_count}</strong>
         </div>
         <div>
-          <span>最大单只占比</span>
+          <span>单类份额最高占比</span>
           <strong>{rows.length && data.total_value > 0 ? pct((max / data.total_value) * 100) : "—"}</strong>
         </div>
         <div>
