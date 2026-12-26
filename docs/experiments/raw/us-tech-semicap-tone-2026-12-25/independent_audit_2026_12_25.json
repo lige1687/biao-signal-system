@@ -1,0 +1,3978 @@
+{
+  "schema_version": "us-tech-semicap-tone-independent-audit/1",
+  "audited_at": "2026-12-25T10:01:32.371895+00:00",
+  "check1_data_integrity": {
+    "raw_counts": {
+      "tx_total_rows": 1460,
+      "tx_us_rows": 1457,
+      "tx_hk_rows": 3,
+      "tx_unique_us_tickers": 18,
+      "tx_hk_tickers_present": [
+        "0700.HK",
+        "0981.HK",
+        "9988.HK"
+      ],
+      "tx_hk_in_scored_calls": 0,
+      "tx_hk_in_sec": 0,
+      "sec_total_rows": 772,
+      "sec_unique_tickers": 18,
+      "lm_dict_words": 86486,
+      "lm_pos_words": 354,
+      "lm_neg_words": 2355,
+      "lm_unc_words": 297
+    },
+    "coverage_2018_2025": {
+      "transcript": {
+        "total_expected": 576,
+        "total_present": 564,
+        "missing_ratio": 0.020833,
+        "max_consecutive_missing": 3,
+        "tickers_with_missing": {
+          "AAPL": {
+            "present": 31,
+            "missing": [
+              "2023Q1"
+            ],
+            "max_consec_missing": 1
+          },
+          "ORCL": {
+            "present": 28,
+            "missing": [
+              "2021Q4",
+              "2023Q1",
+              "2024Q4",
+              "2025Q3"
+            ],
+            "max_consec_missing": 1
+          },
+          "AMD": {
+            "present": 28,
+            "missing": [
+              "2020Q4",
+              "2021Q1",
+              "2021Q2",
+              "2023Q1"
+            ],
+            "max_consec_missing": 3
+          },
+          "INTC": {
+            "present": 30,
+            "missing": [
+              "2022Q1",
+              "2023Q1"
+            ],
+            "max_consec_missing": 1
+          },
+          "KLAC": {
+            "present": 31,
+            "missing": [
+              "2022Q3"
+            ],
+            "max_consec_missing": 1
+          }
+        }
+      },
+      "sec": {
+        "total_expected": 576,
+        "total_present": 569,
+        "missing_ratio": 0.012153,
+        "max_consecutive_missing": 1,
+        "tickers_with_missing": {
+          "AAPL": {
+            "present": 31,
+            "missing": [
+              "2023Q1"
+            ],
+            "max_consec_missing": 1
+          },
+          "ASML": {
+            "present": 29,
+            "missing": [
+              "2021Q1",
+              "2022Q1",
+              "2023Q1"
+            ],
+            "max_consec_missing": 1
+          },
+          "AMD": {
+            "present": 31,
+            "missing": [
+              "2023Q1"
+            ],
+            "max_consec_missing": 1
+          },
+          "INTC": {
+            "present": 30,
+            "missing": [
+              "2022Q1",
+              "2023Q1"
+            ],
+            "max_consec_missing": 1
+          }
+        }
+      },
+      "matches_gate1_json": true
+    },
+    "sanity_checks": {
+      "sec_acceptance_before_period_end": 0,
+      "sec_acceptance_over_180d": 0,
+      "sec_text_lt_500_chars": 0,
+      "us_tx_text_lt_500_chars_all_years": 6,
+      "us_tx_text_lt_500_chars_2018_2025": 0,
+      "us_tx_short_pre2018_rows": [
+        {
+          "ticker": "AAPL",
+          "public_timestamp": "2007-04-25",
+          "text_len": 10
+        },
+        {
+          "ticker": "AMAT",
+          "public_timestamp": "2007-05-15",
+          "text_len": 10
+        },
+        {
+          "ticker": "ASML",
+          "public_timestamp": "2007-07-18",
+          "text_len": 10
+        },
+        {
+          "ticker": "AVGO",
+          "public_timestamp": "2007-04-26",
+          "text_len": 10
+        },
+        {
+          "ticker": "NVDA",
+          "public_timestamp": "2007-05-10",
+          "text_len": 10
+        },
+        {
+          "ticker": "QCOM",
+          "public_timestamp": "2007-04-25",
+          "text_len": 10
+        }
+      ]
+    },
+    "price_crosscheck_vs_local_cache": {
+      "SOXX": {
+        "overlap_days": 502,
+        "range": [
+          "2024-09-03",
+          "2026-09-02"
+        ],
+        "daily_ret_corr": 0.999969,
+        "max_abs_ret_diff": 0.002446,
+        "median_abs_ret_diff": 0.0
+      },
+      "XLK": {
+        "overlap_days": 501,
+        "range": [
+          "2024-09-03",
+          "2026-09-02"
+        ],
+        "daily_ret_corr": 0.999935,
+        "max_abs_ret_diff": 0.001793,
+        "median_abs_ret_diff": 0.0
+      }
+    },
+    "xbrl_coverage_defect_discovery": {
+      "nvda_xbrl_obs_in_study": 12,
+      "nvda_actual_capex_tags_in_edgar_xbrl": {
+        "BusinessAcquisitionPurchasePriceAllocationPropertyPlantAndEquipment": 12,
+        "PaymentsToAcquireProductiveAssets": 37,
+        "PaymentsToAcquirePropertyPlantAndEquipment": 55
+      },
+      "tsm_xbrl_obs_in_study": 8,
+      "tsm_nonzero_z_obs": 0,
+      "asml_xbrl_obs_in_study": 17,
+      "duplicate_ticker_eff_date_rows_in_scored_xbrl": 38,
+      "nvda_blackout_root_cause": "NVDA has a 10-year blackout (2012-01-29 to 2022-01-30) in scored_semicap_xbrl.parquet (n=12 total). In 2013-2020 EDGAR us-gaap XBRL, NVDA tagged 10-Q CapEx (90/181/272d) under PaymentsToAcquirePropertyPlantAndEquipment but lacked matching annual 10-K rows under standard us-gaap tags, leaving Q4 missing each year so TTM 4-quarter sum failed."
+    }
+  },
+  "check2_zero_lookahead_and_alignment": {
+    "all_calls_checked": 1457,
+    "call_eff_date_mismatches": 0,
+    "call_lookahead_violations": 0,
+    "all_sec_checked": 772,
+    "sec_eff_date_mismatches": 0,
+    "sec_lookahead_violations": 0,
+    "xbrl_lookahead_violations": 0,
+    "concrete_event_verifications": [
+      {
+        "ticker": "AAPL",
+        "query_date": "2020-04-30",
+        "calls": [
+          {
+            "public_timestamp": "2020-04-30",
+            "period_end_date": "2020-03-28",
+            "scored_effective_close_date": "2020-05-01",
+            "independent_expected_eff_date": "2020-05-01",
+            "aligned_ok": true,
+            "net_tone_jiang": 0.003927,
+            "net_tone_jiang_z": -1.3603
+          }
+        ],
+        "sec_filings": [
+          {
+            "form_type": "10-Q",
+            "filing_date": "2020-05-01",
+            "period_end_date": "2020-03-28",
+            "public_timestamp_utc": "2020-04-30T22:03:10.000Z",
+            "public_timestamp_et": "2020-04-30 18:03:10-04:00",
+            "scored_effective_close_date": "2020-05-01",
+            "independent_expected_eff_date": "2020-05-01",
+            "aligned_ok": true,
+            "mda_net_tone_jiang": -0.007163
+          }
+        ]
+      },
+      {
+        "ticker": "NVDA",
+        "query_date": "2020-02-13",
+        "calls": [
+          {
+            "public_timestamp": "2020-02-13",
+            "period_end_date": "2020-01-26",
+            "scored_effective_close_date": "2020-02-14",
+            "independent_expected_eff_date": "2020-02-14",
+            "aligned_ok": true,
+            "net_tone_jiang": 0.011886,
+            "net_tone_jiang_z": 1.7504
+          }
+        ],
+        "sec_filings": [
+          {
+            "form_type": "10-K",
+            "filing_date": "2020-02-20",
+            "period_end_date": "2020-01-26",
+            "public_timestamp_utc": "2020-02-20T21:38:18.000Z",
+            "public_timestamp_et": "2020-02-20 16:38:18-05:00",
+            "scored_effective_close_date": "2020-02-21",
+            "independent_expected_eff_date": "2020-02-21",
+            "aligned_ok": true,
+            "mda_net_tone_jiang": -0.00375
+          }
+        ]
+      },
+      {
+        "ticker": "NVDA",
+        "query_date": "2021-11-17",
+        "calls": [
+          {
+            "public_timestamp": "2021-11-18",
+            "period_end_date": "2021-10-31",
+            "scored_effective_close_date": "2021-11-19",
+            "independent_expected_eff_date": "2021-11-19",
+            "aligned_ok": true,
+            "net_tone_jiang": 0.004798,
+            "net_tone_jiang_z": -0.81
+          }
+        ],
+        "sec_filings": [
+          {
+            "form_type": "10-Q",
+            "filing_date": "2021-11-22",
+            "period_end_date": "2021-10-31",
+            "public_timestamp_utc": "2021-11-20T02:16:20.000Z",
+            "public_timestamp_et": "2021-11-19 21:16:20-05:00",
+            "scored_effective_close_date": "2021-11-22",
+            "independent_expected_eff_date": "2021-11-22",
+            "aligned_ok": true,
+            "mda_net_tone_jiang": -0.00319
+          }
+        ],
+        "note": "NVDA Q3 FY22 call occurred after close on 2021-11-17; defeatbeta records report_date='2021-11-18' (next calendar day), which run_tone_study shifts +1 trading day to effective_close_date='2021-11-19' (extra-conservative, zero lookahead). Accompanying 10-Q accepted 2021-11-19 21:16:20 EST (Fri night) -> effective_close_date='2021-11-22' (Mon)."
+      },
+      {
+        "ticker": "NVDA",
+        "query_date": "2022-02-16",
+        "calls": [
+          {
+            "public_timestamp": "2022-02-16",
+            "period_end_date": "2022-01-30",
+            "scored_effective_close_date": "2022-02-17",
+            "independent_expected_eff_date": "2022-02-17",
+            "aligned_ok": true,
+            "net_tone_jiang": 0.011267,
+            "net_tone_jiang_z": 1.4027
+          }
+        ],
+        "sec_filings": []
+      },
+      {
+        "ticker": "MSFT",
+        "query_date": "2020-01-29",
+        "calls": [
+          {
+            "public_timestamp": "2020-01-29",
+            "period_end_date": "2019-12-31",
+            "scored_effective_close_date": "2020-01-30",
+            "independent_expected_eff_date": "2020-01-30",
+            "aligned_ok": true,
+            "net_tone_jiang": 0.012121,
+            "net_tone_jiang_z": 0.9319
+          }
+        ],
+        "sec_filings": [
+          {
+            "form_type": "10-Q",
+            "filing_date": "2020-01-29",
+            "period_end_date": "2019-12-31",
+            "public_timestamp_utc": "2020-01-29T21:08:43.000Z",
+            "public_timestamp_et": "2020-01-29 16:08:43-05:00",
+            "scored_effective_close_date": "2020-01-30",
+            "independent_expected_eff_date": "2020-01-30",
+            "aligned_ok": true,
+            "mda_net_tone_jiang": -0.001487
+          }
+        ]
+      },
+      {
+        "ticker": "ASML",
+        "query_date": "2022-02-09",
+        "calls": [],
+        "sec_filings": [
+          {
+            "form_type": "20-F",
+            "filing_date": "2022-02-09",
+            "period_end_date": "2021-12-31",
+            "public_timestamp_utc": "2022-02-09T11:24:50.000Z",
+            "public_timestamp_et": "2022-02-09 06:24:50-05:00",
+            "scored_effective_close_date": "2022-02-09",
+            "independent_expected_eff_date": "2022-02-09",
+            "aligned_ok": true,
+            "mda_net_tone_jiang": -0.000321
+          },
+          {
+            "form_type": "6-K",
+            "filing_date": "2022-02-09",
+            "period_end_date": "2021-12-31",
+            "public_timestamp_utc": "2022-02-09T11:08:18.000Z",
+            "public_timestamp_et": "2022-02-09 06:08:18-05:00",
+            "scored_effective_close_date": "2022-02-09",
+            "independent_expected_eff_date": "2022-02-09",
+            "aligned_ok": true,
+            "mda_net_tone_jiang": 0.014914
+          }
+        ]
+      }
+    ],
+    "subtle_bugs_and_biases_found": [
+      {
+        "severity": "HIGH",
+        "component": "fetch_real_corpora._split_transcript_sections -> run_tone_study (Prepared Remarks vs Q&A)",
+        "detail": "qa_triggers matched 'question-and-answer'/'q&a session' in IR opening housekeeping remarks at idx>=2 BEFORE CEO prepared remarks began, mis-segmenting 422/1457 (29.0%) of calls (79.7% ASML, 58.3% QCOM, 50.6% NVDA, 41.4% META, 32.9% AAPL). Truncated prepared_remarks to attendee roll-call/safe-harbor boilerplate and dumped CEO prepared remarks into qa."
+      },
+      {
+        "severity": "HIGH",
+        "component": "run_tone_study.build_semicap_xbrl_cycle (Baseline 1 XBRL coverage)",
+        "detail": "Missing NVDA XBRL CapEx tag (`PaymentsToAcquirePropertyPlantAndEquipmentAndIntangibleAssets`, 50+ obs in EDGAR) reduced NVDA to n=12 observations; TSM (annual 20-F only, n=8) gets ZERO expanding z-scores with min_prior=8 and drops out >50% of quarters under max_stale_days=220; 38 comparative prior-year rows share duplicate effective_close_date with later 10-Ks and get sequentially appended to expanding history on the same day."
+      },
+      {
+        "severity": "MEDIUM",
+        "component": "run_robustness_diagnostics Control C (semicap_capex_yoy vs semicap_cycle_z selection)",
+        "detail": "Original pre-registered Baseline 1 (`semicap_cycle_z` = CapEx/Rev + Inv/Rev z) underperformed because revenue denominator lags at peaks and rises in booms; Control C swapped in `semicap_capex_yoy` & fixed >25% threshold post-hoc as a stronger competitor. While economically grounded (Marathon Capital Cycle) and helpful as an adversarial stress test against Tone, evaluating Tone against post-hoc stronger Baseline 1 must note that Baseline 1 itself was upgraded post-hoc, AND Tone still fails even against pre-registered Baseline 2 (Month-End MA200) and Baseline 3 (Buy & Hold)."
+      },
+      {
+        "severity": "MEDIUM",
+        "component": "run_tone_study.add_within_firm_expanding_z & aggregate_pit_index (same-day ASML 20-F/6-K)",
+        "detail": "ASML files both 20-F and 6-K before 16:00 ET on the exact same date (7 pairs); sorting only by effective_close_date without public_timestamp occasionally puts the later filing before the earlier one in hist and lets iloc[-1] arbitrarily pick 6-K vs 20-F; also inflates ASML/TSM filing count to 5/yr making hist[-4] misaligned with 1-year YoY."
+      },
+      {
+        "severity": "LOW",
+        "component": "run_tone_study.newey_west_ols & run_robustness_diagnostics jackknife",
+        "detail": "Uses asymptotic normal erfc() p-values rather than finite-sample Student-t (n=28..70) on overlapping 4Q returns; jackknife slices out 2021-2022 rows directly before running Newey-West lags across the resulting 2-year calendar gap, and 2020Q1-Q4 4Q forward returns still span into 2021."
+      },
+      {
+        "severity": "LOW",
+        "component": "run_tone_study.compute_forward_etf_metrics",
+        "detail": "path = closes[pos : pos + h + 1] spans h+1 trading days (64/127/253 days) from T+1 open to T+1+h close and uses close-only path (ignoring intraday lows) for fwd_mdd; zero lookahead, internally consistent."
+      }
+    ],
+    "asml_sameday_sec_pairs_count": 7
+  },
+  "check3_optimism_bias": {
+    "recomputed_from_raw_parquet": {
+      "calls_full_raw": {
+        "n_docs": 1451,
+        "pct_positive": 0.816,
+        "mean_tone": 0.005597,
+        "median_tone": 0.005699,
+        "mean_pos_rate": 0.015648,
+        "mean_neg_rate": 0.010051,
+        "pos_to_neg_ratio": 1.557,
+        "secular_trend_per_year": 0.000286
+      },
+      "calls_prep_raw_study_seg": {
+        "n_docs": 1439,
+        "pct_positive": 0.6838,
+        "mean_tone": 0.008305,
+        "median_tone": 0.007344,
+        "mean_pos_rate": 0.01427,
+        "mean_neg_rate": 0.005964,
+        "pos_to_neg_ratio": 2.392,
+        "secular_trend_per_year": 0.000621
+      },
+      "calls_qa_raw_study_seg": {
+        "n_docs": 1420,
+        "pct_positive": 0.8211,
+        "mean_tone": 0.00566,
+        "median_tone": 0.005842,
+        "mean_pos_rate": 0.014968,
+        "mean_neg_rate": 0.009308,
+        "pos_to_neg_ratio": 1.608,
+        "secular_trend_per_year": 0.000199
+      },
+      "sec_full_raw": {
+        "n_docs": 772,
+        "pct_positive": 0.0622,
+        "mean_tone": -0.013905,
+        "median_tone": -0.014623,
+        "mean_pos_rate": 0.006998,
+        "mean_neg_rate": 0.020903,
+        "pos_to_neg_ratio": 0.335,
+        "secular_trend_per_year": -0.000441
+      },
+      "sec_mda_raw": {
+        "n_docs": 772,
+        "pct_positive": 0.1865,
+        "mean_tone": -0.006725,
+        "median_tone": -0.005134,
+        "mean_pos_rate": 0.006651,
+        "mean_neg_rate": 0.013376,
+        "pos_to_neg_ratio": 0.497,
+        "secular_trend_per_year": 0.000544
+      },
+      "calls_expanding_z": {
+        "n": 1307,
+        "mean": 0.3368,
+        "median": 0.3812,
+        "pct_gt_0": 0.635,
+        "pct_gt_1": 0.2762
+      },
+      "sec_expanding_z": {
+        "n": 664,
+        "mean": -0.4205,
+        "median": -0.6307,
+        "pct_gt_0": 0.3298,
+        "pct_gt_1": 0.1386
+      }
+    },
+    "matches_study_results_exact": {
+      "calls_full_mean_diff": 0.0,
+      "calls_full_pct_pos_diff": 0.0,
+      "sec_full_mean_diff": 0.0,
+      "calls_z_mean_diff": 4.9e-05
+    },
+    "segmentation_bug_repaired_comparison": {
+      "study_pct_prep_lt_10pct_share": 0.2896,
+      "repaired_pct_prep_lt_10pct_share": 0.0192,
+      "repaired_calls_prep_raw": {
+        "n_docs": 1449,
+        "pct_positive": 0.9068,
+        "mean_tone": 0.011076,
+        "median_tone": 0.011392,
+        "mean_pos_rate": 0.018734,
+        "mean_neg_rate": 0.007658,
+        "pos_to_neg_ratio": 2.446,
+        "secular_trend_per_year": 0.000416
+      },
+      "repaired_calls_qa_raw": {
+        "n_docs": 1343,
+        "pct_positive": 0.7848,
+        "mean_tone": 0.005101,
+        "median_tone": 0.005187,
+        "mean_pos_rate": 0.014495,
+        "mean_neg_rate": 0.009393,
+        "pos_to_neg_ratio": 1.543,
+        "secular_trend_per_year": 0.000227
+      },
+      "true_prep_minus_qa_mean_tone_gap": 0.005975,
+      "true_prep_minus_qa_pct_pos_gap": 0.122,
+      "corr_study_qa_z_vs_clean_qa_z": 0.9185,
+      "corr_study_prep_z_vs_clean_prep_z": 0.7404
+    },
+    "qa_predictability_and_non_overlapping_check": {
+      "study_call_qa_z_buggy_seg": {
+        "soxx": {
+          "overlapping_2q_nw3": {
+            "n": 70,
+            "beta": -0.1046,
+            "t_nw": -2.0895,
+            "p_nw": 0.0367,
+            "r2": 0.0402
+          },
+          "overlapping_4q_nw6": {
+            "n": 69,
+            "beta": -0.2401,
+            "t_nw": -4.1797,
+            "p_nw": 0.0,
+            "r2": 0.0911
+          },
+          "non_overlapping_4q_by_quarter": {
+            "Q1_Mar": {
+              "n": 17,
+              "beta": -0.2644,
+              "t_nw": -4.0134,
+              "p_nw": 0.0001,
+              "r2": 0.1332
+            },
+            "Q2_Jun": {
+              "n": 18,
+              "beta": -0.5289,
+              "t_nw": -3.6136,
+              "p_nw": 0.0003,
+              "r2": 0.2519
+            },
+            "Q3_Sep": {
+              "n": 18,
+              "beta": 0.0195,
+              "t_nw": 0.1169,
+              "p_nw": 0.9069,
+              "r2": 0.0005
+            },
+            "Q4_Dec": {
+              "n": 16,
+              "beta": -0.1964,
+              "t_nw": -1.7884,
+              "p_nw": 0.0737,
+              "r2": 0.0981
+            }
+          }
+        },
+        "xlk": {
+          "overlapping_2q_nw3": {
+            "n": 70,
+            "beta": -0.0713,
+            "t_nw": -2.1101,
+            "p_nw": 0.0349,
+            "r2": 0.0415
+          },
+          "overlapping_4q_nw6": {
+            "n": 69,
+            "beta": -0.1632,
+            "t_nw": -3.8142,
+            "p_nw": 0.0001,
+            "r2": 0.1344
+          },
+          "non_overlapping_4q_by_quarter": {
+            "Q1_Mar": {
+              "n": 17,
+              "beta": -0.1778,
+              "t_nw": -5.6269,
+              "p_nw": 0.0,
+              "r2": 0.2056
+            },
+            "Q2_Jun": {
+              "n": 18,
+              "beta": -0.24,
+              "t_nw": -2.9948,
+              "p_nw": 0.0027,
+              "r2": 0.2536
+            },
+            "Q3_Sep": {
+              "n": 18,
+              "beta": -0.0519,
+              "t_nw": -0.5034,
+              "p_nw": 0.6147,
+              "r2": 0.0119
+            },
+            "Q4_Dec": {
+              "n": 16,
+              "beta": -0.1692,
+              "t_nw": -2.7626,
+              "p_nw": 0.0057,
+              "r2": 0.1362
+            }
+          }
+        }
+      },
+      "audit_clean_qa_z_fixed_seg": {
+        "soxx": {
+          "overlapping_2q_nw3": {
+            "n": 66,
+            "beta": -0.1077,
+            "t_nw": -1.9878,
+            "p_nw": 0.0468,
+            "r2": 0.0399
+          },
+          "overlapping_4q_nw6": {
+            "n": 65,
+            "beta": -0.2601,
+            "t_nw": -4.1637,
+            "p_nw": 0.0,
+            "r2": 0.0939
+          },
+          "non_overlapping_4q_by_quarter": {
+            "Q1_Mar": {
+              "n": 17,
+              "beta": -0.2272,
+              "t_nw": -3.3625,
+              "p_nw": 0.0008,
+              "r2": 0.1063
+            },
+            "Q2_Jun": {
+              "n": 17,
+              "beta": -0.6301,
+              "t_nw": -4.0812,
+              "p_nw": 0.0,
+              "r2": 0.3773
+            },
+            "Q3_Sep": {
+              "n": 16,
+              "beta": -0.0992,
+              "t_nw": -0.6572,
+              "p_nw": 0.5111,
+              "r2": 0.0114
+            },
+            "Q4_Dec": {
+              "n": 15,
+              "beta": -0.0336,
+              "t_nw": -0.1676,
+              "p_nw": 0.8669,
+              "r2": 0.0013
+            }
+          }
+        },
+        "xlk": {
+          "overlapping_2q_nw3": {
+            "n": 66,
+            "beta": -0.0817,
+            "t_nw": -2.4429,
+            "p_nw": 0.0146,
+            "r2": 0.0527
+          },
+          "overlapping_4q_nw6": {
+            "n": 65,
+            "beta": -0.1769,
+            "t_nw": -4.4578,
+            "p_nw": 0.0,
+            "r2": 0.1452
+          },
+          "non_overlapping_4q_by_quarter": {
+            "Q1_Mar": {
+              "n": 17,
+              "beta": -0.1683,
+              "t_nw": -6.7263,
+              "p_nw": 0.0,
+              "r2": 0.199
+            },
+            "Q2_Jun": {
+              "n": 17,
+              "beta": -0.2956,
+              "t_nw": -4.1566,
+              "p_nw": 0.0,
+              "r2": 0.507
+            },
+            "Q3_Sep": {
+              "n": 16,
+              "beta": -0.1564,
+              "t_nw": -2.0183,
+              "p_nw": 0.0436,
+              "r2": 0.0942
+            },
+            "Q4_Dec": {
+              "n": 15,
+              "beta": -0.0669,
+              "t_nw": -0.4276,
+              "p_nw": 0.6689,
+              "r2": 0.0094
+            }
+          }
+        }
+      },
+      "study_call_prep_z_buggy_seg": {
+        "soxx": {
+          "overlapping_2q_nw3": {
+            "n": 70,
+            "beta": -0.0172,
+            "t_nw": -0.239,
+            "p_nw": 0.8111,
+            "r2": 0.0016
+          },
+          "overlapping_4q_nw6": {
+            "n": 69,
+            "beta": 0.0493,
+            "t_nw": 0.4511,
+            "p_nw": 0.6519,
+            "r2": 0.0056
+          },
+          "non_overlapping_4q_by_quarter": {
+            "Q1_Mar": {
+              "n": 17,
+              "beta": -0.0861,
+              "t_nw": -0.7625,
+              "p_nw": 0.4458,
+              "r2": 0.0227
+            },
+            "Q2_Jun": {
+              "n": 18,
+              "beta": 0.1483,
+              "t_nw": 0.7125,
+              "p_nw": 0.4762,
+              "r2": 0.0401
+            },
+            "Q3_Sep": {
+              "n": 18,
+              "beta": 0.2504,
+              "t_nw": 1.4872,
+              "p_nw": 0.137,
+              "r2": 0.1485
+            },
+            "Q4_Dec": {
+              "n": 16,
+              "beta": -0.1238,
+              "t_nw": -0.7604,
+              "p_nw": 0.447,
+              "r2": 0.0242
+            }
+          }
+        },
+        "xlk": {
+          "overlapping_2q_nw3": {
+            "n": 70,
+            "beta": -0.03,
+            "t_nw": -0.757,
+            "p_nw": 0.4491,
+            "r2": 0.0109
+          },
+          "overlapping_4q_nw6": {
+            "n": 69,
+            "beta": 0.0117,
+            "t_nw": 0.221,
+            "p_nw": 0.8251,
+            "r2": 0.001
+          },
+          "non_overlapping_4q_by_quarter": {
+            "Q1_Mar": {
+              "n": 17,
+              "beta": -0.0791,
+              "t_nw": -1.1688,
+              "p_nw": 0.2425,
+              "r2": 0.0655
+            },
+            "Q2_Jun": {
+              "n": 18,
+              "beta": 0.0499,
+              "t_nw": 0.6112,
+              "p_nw": 0.5411,
+              "r2": 0.0222
+            },
+            "Q3_Sep": {
+              "n": 18,
+              "beta": 0.138,
+              "t_nw": 1.847,
+              "p_nw": 0.0648,
+              "r2": 0.1452
+            },
+            "Q4_Dec": {
+              "n": 16,
+              "beta": -0.043,
+              "t_nw": -0.4008,
+              "p_nw": 0.6886,
+              "r2": 0.0055
+            }
+          }
+        }
+      },
+      "audit_clean_prep_z_fixed_seg": {
+        "soxx": {
+          "overlapping_2q_nw3": {
+            "n": 70,
+            "beta": -0.0778,
+            "t_nw": -1.2359,
+            "p_nw": 0.2165,
+            "r2": 0.0273
+          },
+          "overlapping_4q_nw6": {
+            "n": 69,
+            "beta": -0.079,
+            "t_nw": -0.9329,
+            "p_nw": 0.3508,
+            "r2": 0.0119
+          },
+          "non_overlapping_4q_by_quarter": {
+            "Q1_Mar": {
+              "n": 17,
+              "beta": -0.1253,
+              "t_nw": -1.4734,
+              "p_nw": 0.1406,
+              "r2": 0.0443
+            },
+            "Q2_Jun": {
+              "n": 18,
+              "beta": -0.0209,
+              "t_nw": -0.1138,
+              "p_nw": 0.9094,
+              "r2": 0.0006
+            },
+            "Q3_Sep": {
+              "n": 18,
+              "beta": 0.2032,
+              "t_nw": 1.1367,
+              "p_nw": 0.2556,
+              "r2": 0.0552
+            },
+            "Q4_Dec": {
+              "n": 16,
+              "beta": -0.3037,
+              "t_nw": -2.6641,
+              "p_nw": 0.0077,
+              "r2": 0.1749
+            }
+          }
+        },
+        "xlk": {
+          "overlapping_2q_nw3": {
+            "n": 70,
+            "beta": -0.0702,
+            "t_nw": -2.1126,
+            "p_nw": 0.0346,
+            "r2": 0.0492
+          },
+          "overlapping_4q_nw6": {
+            "n": 69,
+            "beta": -0.0779,
+            "t_nw": -2.0158,
+            "p_nw": 0.0438,
+            "r2": 0.0369
+          },
+          "non_overlapping_4q_by_quarter": {
+            "Q1_Mar": {
+              "n": 17,
+              "beta": -0.1124,
+              "t_nw": -2.5664,
+              "p_nw": 0.0103,
+              "r2": 0.1214
+            },
+            "Q2_Jun": {
+              "n": 18,
+              "beta": -0.0253,
+              "t_nw": -0.285,
+              "p_nw": 0.7756,
+              "r2": 0.0045
+            },
+            "Q3_Sep": {
+              "n": 18,
+              "beta": 0.0901,
+              "t_nw": 1.1147,
+              "p_nw": 0.265,
+              "r2": 0.0349
+            },
+            "Q4_Dec": {
+              "n": 16,
+              "beta": -0.2277,
+              "t_nw": -3.2626,
+              "p_nw": 0.0011,
+              "r2": 0.184
+            }
+          }
+        }
+      },
+      "study_call_composite_z": {
+        "soxx": {
+          "overlapping_2q_nw3": {
+            "n": 71,
+            "beta": -0.067,
+            "t_nw": -0.782,
+            "p_nw": 0.4342,
+            "r2": 0.02
+          },
+          "overlapping_4q_nw6": {
+            "n": 70,
+            "beta": -0.1238,
+            "t_nw": -0.9252,
+            "p_nw": 0.3548,
+            "r2": 0.0275
+          },
+          "non_overlapping_4q_by_quarter": {
+            "Q1_Mar": {
+              "n": 18,
+              "beta": -0.1881,
+              "t_nw": -2.075,
+              "p_nw": 0.038,
+              "r2": 0.0845
+            },
+            "Q2_Jun": {
+              "n": 18,
+              "beta": -0.1327,
+              "t_nw": -0.5336,
+              "p_nw": 0.5936,
+              "r2": 0.016
+            },
+            "Q3_Sep": {
+              "n": 18,
+              "beta": 0.2539,
+              "t_nw": 0.9035,
+              "p_nw": 0.3663,
+              "r2": 0.1066
+            },
+            "Q4_Dec": {
+              "n": 16,
+              "beta": -0.3172,
+              "t_nw": -2.4731,
+              "p_nw": 0.0134,
+              "r2": 0.2425
+            }
+          }
+        },
+        "xlk": {
+          "overlapping_2q_nw3": {
+            "n": 71,
+            "beta": -0.0725,
+            "t_nw": -1.7519,
+            "p_nw": 0.0798,
+            "r2": 0.0515
+          },
+          "overlapping_4q_nw6": {
+            "n": 70,
+            "beta": -0.1214,
+            "t_nw": -1.8648,
+            "p_nw": 0.0622,
+            "r2": 0.0801
+          },
+          "non_overlapping_4q_by_quarter": {
+            "Q1_Mar": {
+              "n": 18,
+              "beta": -0.1478,
+              "t_nw": -3.407,
+              "p_nw": 0.0007,
+              "r2": 0.1497
+            },
+            "Q2_Jun": {
+              "n": 18,
+              "beta": -0.045,
+              "t_nw": -0.2894,
+              "p_nw": 0.7723,
+              "r2": 0.009
+            },
+            "Q3_Sep": {
+              "n": 18,
+              "beta": 0.0106,
+              "t_nw": 0.0884,
+              "p_nw": 0.9296,
+              "r2": 0.0006
+            },
+            "Q4_Dec": {
+              "n": 16,
+              "beta": -0.2395,
+              "t_nw": -2.685,
+              "p_nw": 0.0073,
+              "r2": 0.2587
+            }
+          }
+        }
+      }
+    },
+    "expanding_z_eliminates_bias_verdict": "NO: within-firm expanding z-score leaves a large positive drift (calls mean=+0.3368, pct>0=63.5%) because raw call tone drifts up +0.000286/yr over 20 years; consequently expanding top-20% triggers on call_composite_z fire 28/63 (~44%) of quarters in 2010-2025.",
+    "chronological_split_and_non_overlapping_instability": {
+      "call_qa_z_split1_2008_2016": {
+        "soxx_4q": {
+          "beta": -0.1313,
+          "t_nw": -1.2855,
+          "oos_r2": -0.41
+        },
+        "xlk_4q": {
+          "beta": -0.0811,
+          "t_nw": -0.9678,
+          "oos_r2": -0.4703
+        }
+      },
+      "call_qa_z_split2_2017_2025": {
+        "soxx_4q": {
+          "beta": -0.3762,
+          "t_nw": -4.1888,
+          "oos_r2": 0.0676
+        },
+        "xlk_4q": {
+          "beta": -0.2652,
+          "t_nw": -7.4991,
+          "oos_r2": 0.1999
+        }
+      },
+      "call_qa_z_non_overlapping_4q_soxx_corrs_excl_2008_09": {
+        "Q1_Mar": -0.29,
+        "Q2_Jun": -0.613,
+        "Q3_Sep": -0.056,
+        "Q4_Dec": -0.049
+      },
+      "repaired_clean_qa_z_tradable_backtest_2014_2025": {
+        "SOXX": {
+          "start": "2014-03-31",
+          "end": "2025-12-31",
+          "years": 11.75,
+          "total_ret": 6.8942,
+          "cagr": 0.1922,
+          "ann_vol": 0.267,
+          "sharpe": 0.7935,
+          "max_dd": -0.4552,
+          "calmar": 0.4222,
+          "avg_weight": 0.8205,
+          "n_trades": 16,
+          "ann_turnover": 0.6806,
+          "total_fee": 0.002453
+        },
+        "XLK": {
+          "start": "2014-03-31",
+          "end": "2025-12-31",
+          "years": 11.75,
+          "total_ret": 5.3043,
+          "cagr": 0.1696,
+          "ann_vol": 0.2009,
+          "sharpe": 0.882,
+          "max_dd": -0.3315,
+          "calmar": 0.5116,
+          "avg_weight": 0.8205,
+          "n_trades": 16,
+          "ann_turnover": 0.6806,
+          "total_fee": 0.002131
+        },
+        "SMH": {
+          "start": "2014-03-31",
+          "end": "2025-12-31",
+          "years": 11.75,
+          "total_ret": 9.3127,
+          "cagr": 0.2196,
+          "ann_vol": 0.2604,
+          "sharpe": 0.8944,
+          "max_dd": -0.4514,
+          "calmar": 0.4865,
+          "avg_weight": 0.8205,
+          "n_trades": 16,
+          "ann_turnover": 0.6806,
+          "total_fee": 0.002726
+        }
+      }
+    }
+  },
+  "check4_exogenous_shocks_and_false_alarms": {
+    "march_2020_covid": {
+      "soxx_peak_date": "2020-02-19",
+      "soxx_trough_date": "2020-03-20",
+      "soxx_peak_to_trough_dd": -0.3425,
+      "xlk_peak_date": "2020-02-19",
+      "xlk_trough_date": "2020-03-23",
+      "xlk_peak_to_trough_dd": -0.3115,
+      "pre_crash_calls_2020_01_01_to_02_21": {
+        "n_calls": 15,
+        "pct_raw_tone_positive": 0.9333,
+        "mean_raw_tone": 0.007206,
+        "mean_tone_z": 0.5449,
+        "pct_z_gt_1": 0.2,
+        "n_triggered_q4_2019_top20": {
+          "call_composite_z": 0.0,
+          "call_qa_z": 0.0,
+          "dual_composite_z": 0.0,
+          "semicap_capex_yoy": 0.0
+        }
+      },
+      "post_bottom_calls_2020_04_01_to_05_31": {
+        "n_calls": 15,
+        "pct_raw_tone_positive": 0.6,
+        "mean_raw_tone": 0.001861,
+        "mean_tone_z": -0.8407,
+        "pct_z_lt_neg1": 0.3333,
+        "soxx_rebound_from_trough_to_2020_04_30": 0.335,
+        "soxx_rebound_from_trough_to_2020_06_30": 0.5419
+      },
+      "matches_study_covid_forensics": true
+    },
+    "bear_2022_episode": {
+      "soxx_peak": "2021-12-27",
+      "soxx_trough": "2022-10-14",
+      "soxx_dd": -0.4575,
+      "xlk_peak": "2021-12-27",
+      "xlk_trough": "2022-10-12",
+      "xlk_dd": -0.3356,
+      "triggers_2021_2022": {
+        "call_composite_z": [
+          "2021-03-31",
+          "2021-06-30",
+          "2021-09-30",
+          "2021-12-31",
+          "2022-03-31"
+        ],
+        "call_qa_z": [
+          "2021-03-31",
+          "2021-06-30"
+        ],
+        "clean_qa_z": [
+          "2021-03-31",
+          "2021-06-30",
+          "2021-09-30"
+        ],
+        "dual_composite_z": [
+          "2021-03-31",
+          "2021-06-30",
+          "2021-09-30",
+          "2021-12-31",
+          "2022-03-31"
+        ],
+        "semicap_capex_yoy": [
+          "2021-12-31",
+          "2022-03-31",
+          "2022-06-30",
+          "2022-09-30",
+          "2022-12-30"
+        ]
+      }
+    },
+    "ai_capex_rally_2023q3_2025q4_false_alarms": {
+      "soxx_ret_2023_09_29_to_2025_12_31": 0.9368,
+      "xlk_ret_2023_09_29_to_2025_12_31": 0.7835,
+      "soxx_ret_2024_2025": 0.5893,
+      "xlk_ret_2024_2025": 0.5156,
+      "triggers_2023q3_2025q4_out_of_10_quarters": {
+        "call_composite_z": [
+          "2023-09-29",
+          "2023-12-29",
+          "2024-03-28",
+          "2024-06-28",
+          "2024-09-30",
+          "2024-12-31",
+          "2025-03-31",
+          "2025-09-30",
+          "2025-12-31"
+        ],
+        "call_qa_z": [
+          "2024-03-28",
+          "2025-12-31"
+        ],
+        "clean_qa_z": [
+          "2023-12-29",
+          "2024-03-28",
+          "2024-06-28",
+          "2024-12-31",
+          "2025-03-31",
+          "2025-12-31"
+        ],
+        "dual_composite_z": [
+          "2024-03-28",
+          "2024-06-28",
+          "2025-03-31",
+          "2025-09-30",
+          "2025-12-31"
+        ],
+        "semicap_capex_yoy": []
+      }
+    }
+  },
+  "check5_independent_backtest_and_incremental_value": {
+    "reproducibility_verification": {
+      "n_strategy_window_symbol_pairs_checked": 39,
+      "max_abs_cagr_diff": 0.0,
+      "max_abs_sharpe_diff": 0.0,
+      "all_within_tolerance_0.002_cagr_0.005_sharpe": true,
+      "details": [
+        {
+          "window": "2014_2025",
+          "symbol": "SOXX",
+          "strategy": "buy_and_hold",
+          "our_cagr": 0.2426,
+          "study_cagr": 0.2426,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.8522,
+          "study_sharpe": 0.8522,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.4575,
+          "study_mdd": -0.4575,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "SOXX",
+          "strategy": "month_end_ma200",
+          "our_cagr": 0.1753,
+          "study_cagr": 0.1753,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.7642,
+          "study_sharpe": 0.7642,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3425,
+          "study_mdd": -0.3425,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "SOXX",
+          "strategy": "b1_semicap_capex_yoy_top20_w50",
+          "our_cagr": 0.2486,
+          "study_cagr": 0.2486,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9332,
+          "study_sharpe": 0.9332,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.4136,
+          "study_mdd": -0.4136,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "SOXX",
+          "strategy": "b1_semicap_capex_yoy_top20_w0",
+          "our_cagr": 0.2535,
+          "study_cagr": 0.2535,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9674,
+          "study_sharpe": 0.9674,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.4136,
+          "study_mdd": -0.4136,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "SOXX",
+          "strategy": "tone_call_composite_z_top20_w50",
+          "our_cagr": 0.2146,
+          "study_cagr": 0.2146,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9059,
+          "study_sharpe": 0.9059,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3425,
+          "study_mdd": -0.3425,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "SOXX",
+          "strategy": "tone_call_qa_z_top20_w50",
+          "our_cagr": 0.2298,
+          "study_cagr": 0.2298,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.8415,
+          "study_sharpe": 0.8415,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.4575,
+          "study_mdd": -0.4575,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "XLK",
+          "strategy": "buy_and_hold",
+          "our_cagr": 0.2071,
+          "study_cagr": 0.2071,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9301,
+          "study_sharpe": 0.9301,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3356,
+          "study_mdd": -0.3356,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "XLK",
+          "strategy": "month_end_ma200",
+          "our_cagr": 0.1682,
+          "study_cagr": 0.1682,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9036,
+          "study_sharpe": 0.9036,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3115,
+          "study_mdd": -0.3115,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "XLK",
+          "strategy": "b1_semicap_capex_yoy_top20_w50",
+          "our_cagr": 0.2097,
+          "study_cagr": 0.2097,
+          "diff_cagr": 0.0,
+          "our_sharpe": 1.0269,
+          "study_sharpe": 1.0269,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3115,
+          "study_mdd": -0.3115,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "XLK",
+          "strategy": "b1_semicap_capex_yoy_top20_w0",
+          "our_cagr": 0.2116,
+          "study_cagr": 0.2116,
+          "diff_cagr": 0.0,
+          "our_sharpe": 1.0642,
+          "study_sharpe": 1.0642,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3115,
+          "study_mdd": -0.3115,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "XLK",
+          "strategy": "tone_call_composite_z_top20_w50",
+          "our_cagr": 0.1798,
+          "study_cagr": 0.1798,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.97,
+          "study_sharpe": 0.97,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3115,
+          "study_mdd": -0.3115,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "XLK",
+          "strategy": "tone_call_qa_z_top20_w50",
+          "our_cagr": 0.199,
+          "study_cagr": 0.199,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9326,
+          "study_sharpe": 0.9326,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3356,
+          "study_mdd": -0.3356,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "SMH",
+          "strategy": "buy_and_hold",
+          "our_cagr": 0.2783,
+          "study_cagr": 0.2783,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9567,
+          "study_sharpe": 0.9567,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.453,
+          "study_mdd": -0.453,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "SMH",
+          "strategy": "month_end_ma200",
+          "our_cagr": 0.2073,
+          "study_cagr": 0.2073,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.8668,
+          "study_sharpe": 0.8668,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3651,
+          "study_mdd": -0.3651,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "SMH",
+          "strategy": "b1_semicap_capex_yoy_top20_w50",
+          "our_cagr": 0.283,
+          "study_cagr": 0.283,
+          "diff_cagr": 0.0,
+          "our_sharpe": 1.0477,
+          "study_sharpe": 1.0477,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3574,
+          "study_mdd": -0.3574,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "SMH",
+          "strategy": "b1_semicap_capex_yoy_top20_w0",
+          "our_cagr": 0.2869,
+          "study_cagr": 0.2869,
+          "diff_cagr": 0.0,
+          "our_sharpe": 1.0834,
+          "study_sharpe": 1.0834,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3574,
+          "study_mdd": -0.3574,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "SMH",
+          "strategy": "tone_call_composite_z_top20_w50",
+          "our_cagr": 0.2442,
+          "study_cagr": 0.2442,
+          "diff_cagr": 0.0,
+          "our_sharpe": 1.0161,
+          "study_sharpe": 1.0161,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3362,
+          "study_mdd": -0.3362,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2014_2025",
+          "symbol": "SMH",
+          "strategy": "tone_call_qa_z_top20_w50",
+          "our_cagr": 0.265,
+          "study_cagr": 0.265,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9508,
+          "study_sharpe": 0.9508,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.453,
+          "study_mdd": -0.453,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SOXX",
+          "strategy": "buy_and_hold",
+          "our_cagr": 0.2449,
+          "study_cagr": 0.2449,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.7988,
+          "study_sharpe": 0.7988,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.4575,
+          "study_mdd": -0.4575,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SOXX",
+          "strategy": "month_end_ma200",
+          "our_cagr": 0.1681,
+          "study_cagr": 0.1681,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.696,
+          "study_sharpe": 0.696,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3425,
+          "study_mdd": -0.3425,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SOXX",
+          "strategy": "b1_semicap_capex_yoy_top20_w50",
+          "our_cagr": 0.2541,
+          "study_cagr": 0.2541,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.8886,
+          "study_sharpe": 0.8886,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.4136,
+          "study_mdd": -0.4136,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SOXX",
+          "strategy": "b1_semicap_capex_yoy_top20_w0",
+          "our_cagr": 0.2614,
+          "study_cagr": 0.2614,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9308,
+          "study_sharpe": 0.9308,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.4136,
+          "study_mdd": -0.4136,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SOXX",
+          "strategy": "tone_call_composite_z_top20_w50",
+          "our_cagr": 0.2256,
+          "study_cagr": 0.2256,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.8768,
+          "study_sharpe": 0.8768,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3425,
+          "study_mdd": -0.3425,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SOXX",
+          "strategy": "tone_call_qa_z_top20_w50",
+          "our_cagr": 0.2506,
+          "study_cagr": 0.2506,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.8273,
+          "study_sharpe": 0.8273,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.4575,
+          "study_mdd": -0.4575,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SOXX",
+          "strategy": "tone_dual_composite_z_top20_w50",
+          "our_cagr": 0.2242,
+          "study_cagr": 0.2242,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.8326,
+          "study_sharpe": 0.8326,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3425,
+          "study_mdd": -0.3425,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "XLK",
+          "strategy": "buy_and_hold",
+          "our_cagr": 0.223,
+          "study_cagr": 0.223,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.8981,
+          "study_sharpe": 0.8981,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3356,
+          "study_mdd": -0.3356,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "XLK",
+          "strategy": "month_end_ma200",
+          "our_cagr": 0.1919,
+          "study_cagr": 0.1919,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9282,
+          "study_sharpe": 0.9282,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3115,
+          "study_mdd": -0.3115,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "XLK",
+          "strategy": "b1_semicap_capex_yoy_top20_w50",
+          "our_cagr": 0.2269,
+          "study_cagr": 0.2269,
+          "diff_cagr": 0.0,
+          "our_sharpe": 1.0083,
+          "study_sharpe": 1.0083,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3115,
+          "study_mdd": -0.3115,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "XLK",
+          "strategy": "b1_semicap_capex_yoy_top20_w0",
+          "our_cagr": 0.2298,
+          "study_cagr": 0.2298,
+          "diff_cagr": 0.0,
+          "our_sharpe": 1.0539,
+          "study_sharpe": 1.0539,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3115,
+          "study_mdd": -0.3115,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "XLK",
+          "strategy": "tone_call_composite_z_top20_w50",
+          "our_cagr": 0.1964,
+          "study_cagr": 0.1964,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9495,
+          "study_sharpe": 0.9495,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3115,
+          "study_mdd": -0.3115,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "XLK",
+          "strategy": "tone_call_qa_z_top20_w50",
+          "our_cagr": 0.2259,
+          "study_cagr": 0.2259,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9313,
+          "study_sharpe": 0.9313,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3356,
+          "study_mdd": -0.3356,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "XLK",
+          "strategy": "tone_dual_composite_z_top20_w50",
+          "our_cagr": 0.2011,
+          "study_cagr": 0.2011,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9185,
+          "study_sharpe": 0.9185,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3115,
+          "study_mdd": -0.3115,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SMH",
+          "strategy": "buy_and_hold",
+          "our_cagr": 0.296,
+          "study_cagr": 0.296,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9235,
+          "study_sharpe": 0.9235,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.453,
+          "study_mdd": -0.453,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SMH",
+          "strategy": "month_end_ma200",
+          "our_cagr": 0.2112,
+          "study_cagr": 0.2112,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.8194,
+          "study_sharpe": 0.8194,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3362,
+          "study_mdd": -0.3362,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SMH",
+          "strategy": "b1_semicap_capex_yoy_top20_w50",
+          "our_cagr": 0.3033,
+          "study_cagr": 0.3033,
+          "diff_cagr": 0.0,
+          "our_sharpe": 1.027,
+          "study_sharpe": 1.027,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3574,
+          "study_mdd": -0.3574,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SMH",
+          "strategy": "b1_semicap_capex_yoy_top20_w0",
+          "our_cagr": 0.3093,
+          "study_cagr": 0.3093,
+          "diff_cagr": 0.0,
+          "our_sharpe": 1.0713,
+          "study_sharpe": 1.0713,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3574,
+          "study_mdd": -0.3574,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SMH",
+          "strategy": "tone_call_composite_z_top20_w50",
+          "our_cagr": 0.2644,
+          "study_cagr": 0.2644,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9984,
+          "study_sharpe": 0.9984,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3362,
+          "study_mdd": -0.3362,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SMH",
+          "strategy": "tone_call_qa_z_top20_w50",
+          "our_cagr": 0.2989,
+          "study_cagr": 0.2989,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9512,
+          "study_sharpe": 0.9512,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.453,
+          "study_mdd": -0.453,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        },
+        {
+          "window": "2018_2025",
+          "symbol": "SMH",
+          "strategy": "tone_dual_composite_z_top20_w50",
+          "our_cagr": 0.2672,
+          "study_cagr": 0.2672,
+          "diff_cagr": 0.0,
+          "our_sharpe": 0.9584,
+          "study_sharpe": 0.9584,
+          "diff_sharpe": 0.0,
+          "our_mdd": -0.3362,
+          "study_mdd": -0.3362,
+          "diff_mdd": 0.0,
+          "within_tolerance": true
+        }
+      ]
+    },
+    "backtest_results": {
+      "2014_2025": {
+        "SOXX": {
+          "buy_and_hold": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 11.8402,
+            "cagr": 0.2426,
+            "ann_vol": 0.3128,
+            "sharpe": 0.8522,
+            "max_dd": -0.4575,
+            "calmar": 0.5301,
+            "avg_weight": 0.9997,
+            "n_trades": 1,
+            "ann_turnover": 0.0851,
+            "total_fee": 0.0001
+          },
+          "month_end_ma200": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 5.6788,
+            "cagr": 0.1753,
+            "ann_vol": 0.2544,
+            "sharpe": 0.7642,
+            "max_dd": -0.3425,
+            "calmar": 0.5119,
+            "avg_weight": 0.7833,
+            "n_trades": 17,
+            "ann_turnover": 1.4464,
+            "total_fee": 0.004181
+          },
+          "b1_semicap_capex_yoy_top20_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 12.5966,
+            "cagr": 0.2486,
+            "ann_vol": 0.2807,
+            "sharpe": 0.9332,
+            "max_dd": -0.4136,
+            "calmar": 0.6011,
+            "avg_weight": 0.9151,
+            "n_trades": 5,
+            "ann_turnover": 0.2552,
+            "total_fee": 0.001023
+          },
+          "b1_semicap_capex_yoy_top20_w0": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 13.2273,
+            "cagr": 0.2535,
+            "ann_vol": 0.2724,
+            "sharpe": 0.9674,
+            "max_dd": -0.4136,
+            "calmar": 0.6128,
+            "avg_weight": 0.8306,
+            "n_trades": 5,
+            "ann_turnover": 0.4254,
+            "total_fee": 0.001931
+          },
+          "tone_call_composite_z_top20_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 8.8249,
+            "cagr": 0.2146,
+            "ann_vol": 0.2494,
+            "sharpe": 0.9059,
+            "max_dd": -0.3425,
+            "calmar": 0.6265,
+            "avg_weight": 0.7666,
+            "n_trades": 14,
+            "ann_turnover": 0.6381,
+            "total_fee": 0.002324
+          },
+          "tone_call_qa_z_top20_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 10.3772,
+            "cagr": 0.2298,
+            "ann_vol": 0.2997,
+            "sharpe": 0.8415,
+            "max_dd": -0.4575,
+            "calmar": 0.5023,
+            "avg_weight": 0.9148,
+            "n_trades": 12,
+            "ann_turnover": 0.5105,
+            "total_fee": 0.002114
+          },
+          "tone_clean_qa_z_top20_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 6.8942,
+            "cagr": 0.1922,
+            "ann_vol": 0.267,
+            "sharpe": 0.7935,
+            "max_dd": -0.4552,
+            "calmar": 0.4222,
+            "avg_weight": 0.8205,
+            "n_trades": 16,
+            "ann_turnover": 0.6806,
+            "total_fee": 0.002453
+          },
+          "b1_w50_min_overlay_call_composite_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 6.7525,
+            "cagr": 0.1903,
+            "ann_vol": 0.2318,
+            "sharpe": 0.8694,
+            "max_dd": -0.3425,
+            "calmar": 0.5557,
+            "avg_weight": 0.7243,
+            "n_trades": 14,
+            "ann_turnover": 0.6381,
+            "total_fee": 0.002065
+          },
+          "b1_w50_min_overlay_call_qa_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 9.9156,
+            "cagr": 0.2255,
+            "ann_vol": 0.2703,
+            "sharpe": 0.8892,
+            "max_dd": -0.4136,
+            "calmar": 0.5452,
+            "avg_weight": 0.8409,
+            "n_trades": 14,
+            "ann_turnover": 0.5956,
+            "total_fee": 0.002577
+          },
+          "b1_w50_min_overlay_clean_qa_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 7.3698,
+            "cagr": 0.1981,
+            "ann_vol": 0.2397,
+            "sharpe": 0.8758,
+            "max_dd": -0.3425,
+            "calmar": 0.5784,
+            "avg_weight": 0.7569,
+            "n_trades": 16,
+            "ann_turnover": 0.6806,
+            "total_fee": 0.002477
+          },
+          "b1_w50_tiered_0pct_both_call_composite_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 9.6781,
+            "cagr": 0.2232,
+            "ann_vol": 0.2247,
+            "sharpe": 1.0114,
+            "max_dd": -0.3425,
+            "calmar": 0.6517,
+            "avg_weight": 0.682,
+            "n_trades": 18,
+            "ann_turnover": 0.8083,
+            "total_fee": 0.003303
+          },
+          "b1_w50_tiered_0pct_both_call_qa_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 11.0627,
+            "cagr": 0.236,
+            "ann_vol": 0.2691,
+            "sharpe": 0.9234,
+            "max_dd": -0.4136,
+            "calmar": 0.5705,
+            "avg_weight": 0.8303,
+            "n_trades": 16,
+            "ann_turnover": 0.6806,
+            "total_fee": 0.002995
+          },
+          "b1_w0_min_overlay_call_composite_z_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 7.2372,
+            "cagr": 0.1965,
+            "ann_vol": 0.2178,
+            "sharpe": 0.9345,
+            "max_dd": -0.3425,
+            "calmar": 0.5737,
+            "avg_weight": 0.6398,
+            "n_trades": 16,
+            "ann_turnover": 0.8083,
+            "total_fee": 0.002829
+          },
+          "b1_w0_min_overlay_call_qa_z_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 10.422,
+            "cagr": 0.2302,
+            "ann_vol": 0.2617,
+            "sharpe": 0.9245,
+            "max_dd": -0.4136,
+            "calmar": 0.5567,
+            "avg_weight": 0.7564,
+            "n_trades": 14,
+            "ann_turnover": 0.7657,
+            "total_fee": 0.003359
+          },
+          "b1_w50_confirm_AND_call_composite_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 16.7564,
+            "cagr": 0.2773,
+            "ann_vol": 0.2967,
+            "sharpe": 0.9749,
+            "max_dd": -0.4136,
+            "calmar": 0.6705,
+            "avg_weight": 0.9574,
+            "n_trades": 5,
+            "ann_turnover": 0.2552,
+            "total_fee": 0.001055
+          },
+          "b1_w50_confirm_AND_call_qa_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 13.1716,
+            "cagr": 0.253,
+            "ann_vol": 0.3092,
+            "sharpe": 0.8858,
+            "max_dd": -0.4575,
+            "calmar": 0.553,
+            "avg_weight": 0.989,
+            "n_trades": 3,
+            "ann_turnover": 0.1702,
+            "total_fee": 0.000336
+          }
+        },
+        "XLK": {
+          "buy_and_hold": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 8.1369,
+            "cagr": 0.2071,
+            "ann_vol": 0.2317,
+            "sharpe": 0.9301,
+            "max_dd": -0.3356,
+            "calmar": 0.6171,
+            "avg_weight": 0.9997,
+            "n_trades": 1,
+            "ann_turnover": 0.0851,
+            "total_fee": 0.0001
+          },
+          "month_end_ma200": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 5.2193,
+            "cagr": 0.1682,
+            "ann_vol": 0.1932,
+            "sharpe": 0.9036,
+            "max_dd": -0.3115,
+            "calmar": 0.54,
+            "avg_weight": 0.8438,
+            "n_trades": 15,
+            "ann_turnover": 1.2762,
+            "total_fee": 0.003484
+          },
+          "b1_semicap_capex_yoy_top20_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 8.3698,
+            "cagr": 0.2097,
+            "ann_vol": 0.2065,
+            "sharpe": 1.0269,
+            "max_dd": -0.3115,
+            "calmar": 0.6731,
+            "avg_weight": 0.9151,
+            "n_trades": 5,
+            "ann_turnover": 0.2552,
+            "total_fee": 0.000804
+          },
+          "b1_semicap_capex_yoy_top20_w0": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 8.5436,
+            "cagr": 0.2116,
+            "ann_vol": 0.1994,
+            "sharpe": 1.0642,
+            "max_dd": -0.3115,
+            "calmar": 0.6792,
+            "avg_weight": 0.8306,
+            "n_trades": 5,
+            "ann_turnover": 0.4254,
+            "total_fee": 0.001482
+          },
+          "tone_call_composite_z_top20_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 5.9857,
+            "cagr": 0.1798,
+            "ann_vol": 0.1894,
+            "sharpe": 0.97,
+            "max_dd": -0.3115,
+            "calmar": 0.5773,
+            "avg_weight": 0.7666,
+            "n_trades": 14,
+            "ann_turnover": 0.6381,
+            "total_fee": 0.001896
+          },
+          "tone_call_qa_z_top20_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 7.4419,
+            "cagr": 0.199,
+            "ann_vol": 0.2213,
+            "sharpe": 0.9326,
+            "max_dd": -0.3356,
+            "calmar": 0.593,
+            "avg_weight": 0.9148,
+            "n_trades": 12,
+            "ann_turnover": 0.5105,
+            "total_fee": 0.00168
+          },
+          "tone_clean_qa_z_top20_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 5.3043,
+            "cagr": 0.1696,
+            "ann_vol": 0.2009,
+            "sharpe": 0.882,
+            "max_dd": -0.3315,
+            "calmar": 0.5116,
+            "avg_weight": 0.8205,
+            "n_trades": 16,
+            "ann_turnover": 0.6806,
+            "total_fee": 0.002131
+          },
+          "b1_w50_min_overlay_call_composite_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 4.8083,
+            "cagr": 0.1615,
+            "ann_vol": 0.1768,
+            "sharpe": 0.9368,
+            "max_dd": -0.3115,
+            "calmar": 0.5183,
+            "avg_weight": 0.7243,
+            "n_trades": 14,
+            "ann_turnover": 0.6381,
+            "total_fee": 0.001737
+          },
+          "b1_w50_min_overlay_call_qa_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 6.7188,
+            "cagr": 0.1899,
+            "ann_vol": 0.1997,
+            "sharpe": 0.9724,
+            "max_dd": -0.3115,
+            "calmar": 0.6096,
+            "avg_weight": 0.8409,
+            "n_trades": 14,
+            "ann_turnover": 0.5956,
+            "total_fee": 0.001982
+          },
+          "b1_w50_min_overlay_clean_qa_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 5.3797,
+            "cagr": 0.1708,
+            "ann_vol": 0.1808,
+            "sharpe": 0.9642,
+            "max_dd": -0.3115,
+            "calmar": 0.5482,
+            "avg_weight": 0.7569,
+            "n_trades": 16,
+            "ann_turnover": 0.6806,
+            "total_fee": 0.002096
+          },
+          "b1_w50_tiered_0pct_both_call_composite_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 6.3081,
+            "cagr": 0.1844,
+            "ann_vol": 0.1706,
+            "sharpe": 1.0795,
+            "max_dd": -0.3115,
+            "calmar": 0.5919,
+            "avg_weight": 0.682,
+            "n_trades": 18,
+            "ann_turnover": 0.8083,
+            "total_fee": 0.002593
+          },
+          "b1_w50_tiered_0pct_both_call_qa_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 7.6553,
+            "cagr": 0.2016,
+            "ann_vol": 0.1982,
+            "sharpe": 1.0273,
+            "max_dd": -0.3115,
+            "calmar": 0.647,
+            "avg_weight": 0.8303,
+            "n_trades": 16,
+            "ann_turnover": 0.6806,
+            "total_fee": 0.002355
+          },
+          "b1_w0_min_overlay_call_composite_z_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 4.9535,
+            "cagr": 0.1639,
+            "ann_vol": 0.1658,
+            "sharpe": 1.0002,
+            "max_dd": -0.3115,
+            "calmar": 0.5261,
+            "avg_weight": 0.6398,
+            "n_trades": 16,
+            "ann_turnover": 0.8083,
+            "total_fee": 0.002303
+          },
+          "b1_w0_min_overlay_call_qa_z_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 6.862,
+            "cagr": 0.1918,
+            "ann_vol": 0.1923,
+            "sharpe": 1.0104,
+            "max_dd": -0.3115,
+            "calmar": 0.6156,
+            "avg_weight": 0.7564,
+            "n_trades": 14,
+            "ann_turnover": 0.7657,
+            "total_fee": 0.002568
+          },
+          "b1_w50_confirm_AND_call_composite_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 10.5157,
+            "cagr": 0.2311,
+            "ann_vol": 0.2183,
+            "sharpe": 1.0637,
+            "max_dd": -0.3115,
+            "calmar": 0.7418,
+            "avg_weight": 0.9574,
+            "n_trades": 5,
+            "ann_turnover": 0.2552,
+            "total_fee": 0.000828
+          },
+          "b1_w50_confirm_AND_call_qa_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 9.2475,
+            "cagr": 0.2189,
+            "ann_vol": 0.2275,
+            "sharpe": 0.9859,
+            "max_dd": -0.3356,
+            "calmar": 0.6524,
+            "avg_weight": 0.989,
+            "n_trades": 3,
+            "ann_turnover": 0.1702,
+            "total_fee": 0.000314
+          }
+        },
+        "SMH": {
+          "buy_and_hold": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 16.9146,
+            "cagr": 0.2783,
+            "ann_vol": 0.3062,
+            "sharpe": 0.9567,
+            "max_dd": -0.453,
+            "calmar": 0.6143,
+            "avg_weight": 0.9997,
+            "n_trades": 1,
+            "ann_turnover": 0.0851,
+            "total_fee": 0.0001
+          },
+          "month_end_ma200": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 8.1549,
+            "cagr": 0.2073,
+            "ann_vol": 0.2557,
+            "sharpe": 0.8668,
+            "max_dd": -0.3651,
+            "calmar": 0.5678,
+            "avg_weight": 0.8229,
+            "n_trades": 19,
+            "ann_turnover": 1.6165,
+            "total_fee": 0.004403
+          },
+          "b1_semicap_capex_yoy_top20_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 17.7164,
+            "cagr": 0.283,
+            "ann_vol": 0.2744,
+            "sharpe": 1.0477,
+            "max_dd": -0.3574,
+            "calmar": 0.792,
+            "avg_weight": 0.9151,
+            "n_trades": 5,
+            "ann_turnover": 0.2552,
+            "total_fee": 0.001038
+          },
+          "b1_semicap_capex_yoy_top20_w0": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 18.3943,
+            "cagr": 0.2869,
+            "ann_vol": 0.2661,
+            "sharpe": 1.0834,
+            "max_dd": -0.3574,
+            "calmar": 0.8029,
+            "avg_weight": 0.8306,
+            "n_trades": 5,
+            "ann_turnover": 0.4254,
+            "total_fee": 0.001961
+          },
+          "tone_call_composite_z_top20_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 12.0347,
+            "cagr": 0.2442,
+            "ann_vol": 0.245,
+            "sharpe": 1.0161,
+            "max_dd": -0.3362,
+            "calmar": 0.7262,
+            "avg_weight": 0.7666,
+            "n_trades": 14,
+            "ann_turnover": 0.6381,
+            "total_fee": 0.002689
+          },
+          "tone_call_qa_z_top20_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 14.8418,
+            "cagr": 0.265,
+            "ann_vol": 0.2929,
+            "sharpe": 0.9508,
+            "max_dd": -0.453,
+            "calmar": 0.5849,
+            "avg_weight": 0.9148,
+            "n_trades": 12,
+            "ann_turnover": 0.5105,
+            "total_fee": 0.002352
+          },
+          "tone_clean_qa_z_top20_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 9.3127,
+            "cagr": 0.2196,
+            "ann_vol": 0.2604,
+            "sharpe": 0.8944,
+            "max_dd": -0.4514,
+            "calmar": 0.4865,
+            "avg_weight": 0.8205,
+            "n_trades": 16,
+            "ann_turnover": 0.6806,
+            "total_fee": 0.002726
+          },
+          "b1_w50_min_overlay_call_composite_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 9.1536,
+            "cagr": 0.218,
+            "ann_vol": 0.2279,
+            "sharpe": 0.9815,
+            "max_dd": -0.3362,
+            "calmar": 0.6483,
+            "avg_weight": 0.7243,
+            "n_trades": 14,
+            "ann_turnover": 0.6381,
+            "total_fee": 0.002349
+          },
+          "b1_w50_min_overlay_call_qa_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 13.8768,
+            "cagr": 0.2582,
+            "ann_vol": 0.2638,
+            "sharpe": 1.0046,
+            "max_dd": -0.3574,
+            "calmar": 0.7225,
+            "avg_weight": 0.8409,
+            "n_trades": 14,
+            "ann_turnover": 0.5956,
+            "total_fee": 0.002804
+          },
+          "b1_w50_min_overlay_clean_qa_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 9.7853,
+            "cagr": 0.2243,
+            "ann_vol": 0.2335,
+            "sharpe": 0.9855,
+            "max_dd": -0.3362,
+            "calmar": 0.667,
+            "avg_weight": 0.7569,
+            "n_trades": 16,
+            "ann_turnover": 0.6806,
+            "total_fee": 0.002749
+          },
+          "b1_w50_tiered_0pct_both_call_composite_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 12.9937,
+            "cagr": 0.2517,
+            "ann_vol": 0.2208,
+            "sharpe": 1.1296,
+            "max_dd": -0.3362,
+            "calmar": 0.7486,
+            "avg_weight": 0.682,
+            "n_trades": 18,
+            "ann_turnover": 0.8083,
+            "total_fee": 0.003725
+          },
+          "b1_w50_tiered_0pct_both_call_qa_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 15.5695,
+            "cagr": 0.2698,
+            "ann_vol": 0.2626,
+            "sharpe": 1.0429,
+            "max_dd": -0.3574,
+            "calmar": 0.755,
+            "avg_weight": 0.8303,
+            "n_trades": 16,
+            "ann_turnover": 0.6806,
+            "total_fee": 0.003268
+          },
+          "b1_w0_min_overlay_call_composite_z_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 9.6505,
+            "cagr": 0.223,
+            "ann_vol": 0.2142,
+            "sharpe": 1.049,
+            "max_dd": -0.3362,
+            "calmar": 0.6631,
+            "avg_weight": 0.6398,
+            "n_trades": 16,
+            "ann_turnover": 0.8083,
+            "total_fee": 0.003144
+          },
+          "b1_w0_min_overlay_call_qa_z_w50": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 14.4156,
+            "cagr": 0.262,
+            "ann_vol": 0.2552,
+            "sharpe": 1.0417,
+            "max_dd": -0.3574,
+            "calmar": 0.7332,
+            "avg_weight": 0.7564,
+            "n_trades": 14,
+            "ann_turnover": 0.7657,
+            "total_fee": 0.003611
+          },
+          "b1_w50_confirm_AND_call_composite_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 23.749,
+            "cagr": 0.3139,
+            "ann_vol": 0.29,
+            "sharpe": 1.0884,
+            "max_dd": -0.3574,
+            "calmar": 0.8783,
+            "avg_weight": 0.9574,
+            "n_trades": 5,
+            "ann_turnover": 0.2552,
+            "total_fee": 0.001071
+          },
+          "b1_w50_confirm_AND_call_qa_z": {
+            "start": "2014-03-31",
+            "end": "2025-12-31",
+            "years": 11.75,
+            "total_ret": 18.9304,
+            "cagr": 0.2899,
+            "ann_vol": 0.3024,
+            "sharpe": 0.995,
+            "max_dd": -0.453,
+            "calmar": 0.64,
+            "avg_weight": 0.989,
+            "n_trades": 3,
+            "ann_turnover": 0.1702,
+            "total_fee": 0.000336
+          }
+        }
+      },
+      "2018_2025": {
+        "SOXX": {
+          "buy_and_hold": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 4.4708,
+            "cagr": 0.2449,
+            "ann_vol": 0.3531,
+            "sharpe": 0.7988,
+            "max_dd": -0.4575,
+            "calmar": 0.5352,
+            "avg_weight": 0.9995,
+            "n_trades": 1,
+            "ann_turnover": 0.1289,
+            "total_fee": 0.0001
+          },
+          "month_end_ma200": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 2.3379,
+            "cagr": 0.1681,
+            "ann_vol": 0.2808,
+            "sharpe": 0.696,
+            "max_dd": -0.3425,
+            "calmar": 0.4906,
+            "avg_weight": 0.736,
+            "n_trades": 13,
+            "ann_turnover": 1.6755,
+            "total_fee": 0.001929
+          },
+          "b1_semicap_capex_yoy_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 4.7931,
+            "cagr": 0.2541,
+            "ann_vol": 0.3095,
+            "sharpe": 0.8886,
+            "max_dd": -0.4136,
+            "calmar": 0.6143,
+            "avg_weight": 0.8713,
+            "n_trades": 5,
+            "ann_turnover": 0.3866,
+            "total_fee": 0.000493
+          },
+          "b1_semicap_capex_yoy_top20_w0": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 5.0618,
+            "cagr": 0.2614,
+            "ann_vol": 0.298,
+            "sharpe": 0.9308,
+            "max_dd": -0.4136,
+            "calmar": 0.6321,
+            "avg_weight": 0.7432,
+            "n_trades": 5,
+            "ann_turnover": 0.6444,
+            "total_fee": 0.00088
+          },
+          "tone_call_composite_z_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.8475,
+            "cagr": 0.2256,
+            "ann_vol": 0.2763,
+            "sharpe": 0.8768,
+            "max_dd": -0.3425,
+            "calmar": 0.6586,
+            "avg_weight": 0.726,
+            "n_trades": 7,
+            "ann_turnover": 0.4511,
+            "total_fee": 0.000919
+          },
+          "tone_call_qa_z_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 4.6679,
+            "cagr": 0.2506,
+            "ann_vol": 0.3416,
+            "sharpe": 0.8273,
+            "max_dd": -0.4575,
+            "calmar": 0.5476,
+            "avg_weight": 0.9346,
+            "n_trades": 7,
+            "ann_turnover": 0.5155,
+            "total_fee": 0.000929
+          },
+          "tone_clean_qa_z_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 2.9522,
+            "cagr": 0.1938,
+            "ann_vol": 0.3005,
+            "sharpe": 0.7418,
+            "max_dd": -0.4552,
+            "calmar": 0.4257,
+            "avg_weight": 0.8237,
+            "n_trades": 9,
+            "ann_turnover": 0.6444,
+            "total_fee": 0.001047
+          },
+          "b1_w50_min_overlay_call_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 2.7996,
+            "cagr": 0.1877,
+            "ann_vol": 0.2519,
+            "sharpe": 0.8115,
+            "max_dd": -0.3425,
+            "calmar": 0.5481,
+            "avg_weight": 0.662,
+            "n_trades": 7,
+            "ann_turnover": 0.4511,
+            "total_fee": 0.000786
+          },
+          "b1_w50_min_overlay_call_qa_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 4.438,
+            "cagr": 0.2439,
+            "ann_vol": 0.3021,
+            "sharpe": 0.8758,
+            "max_dd": -0.4136,
+            "calmar": 0.5897,
+            "avg_weight": 0.8227,
+            "n_trades": 9,
+            "ann_turnover": 0.6444,
+            "total_fee": 0.00116
+          },
+          "b1_w50_min_overlay_clean_qa_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.1903,
+            "cagr": 0.2028,
+            "ann_vol": 0.2633,
+            "sharpe": 0.8356,
+            "max_dd": -0.3425,
+            "calmar": 0.5921,
+            "avg_weight": 0.7273,
+            "n_trades": 9,
+            "ann_turnover": 0.6444,
+            "total_fee": 0.001059
+          },
+          "b1_w50_tiered_0pct_both_call_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 4.2479,
+            "cagr": 0.2382,
+            "ann_vol": 0.2423,
+            "sharpe": 1.006,
+            "max_dd": -0.3425,
+            "calmar": 0.6954,
+            "avg_weight": 0.5979,
+            "n_trades": 11,
+            "ann_turnover": 0.7088,
+            "total_fee": 0.001396
+          },
+          "b1_w50_tiered_0pct_both_call_qa_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 5.0094,
+            "cagr": 0.26,
+            "ann_vol": 0.3005,
+            "sharpe": 0.9218,
+            "max_dd": -0.4136,
+            "calmar": 0.6287,
+            "avg_weight": 0.8065,
+            "n_trades": 11,
+            "ann_turnover": 0.7733,
+            "total_fee": 0.001369
+          },
+          "b1_w0_min_overlay_call_composite_z_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.0483,
+            "cagr": 0.1975,
+            "ann_vol": 0.2327,
+            "sharpe": 0.8936,
+            "max_dd": -0.3425,
+            "calmar": 0.5765,
+            "avg_weight": 0.5338,
+            "n_trades": 9,
+            "ann_turnover": 0.7088,
+            "total_fee": 0.001163
+          },
+          "b1_w0_min_overlay_call_qa_z_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 4.6902,
+            "cagr": 0.2512,
+            "ann_vol": 0.2903,
+            "sharpe": 0.9195,
+            "max_dd": -0.4136,
+            "calmar": 0.6073,
+            "avg_weight": 0.6945,
+            "n_trades": 9,
+            "ann_turnover": 0.9022,
+            "total_fee": 0.00155
+          },
+          "b1_w50_confirm_AND_call_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 6.5654,
+            "cagr": 0.298,
+            "ann_vol": 0.3314,
+            "sharpe": 0.9551,
+            "max_dd": -0.4136,
+            "calmar": 0.7204,
+            "avg_weight": 0.9354,
+            "n_trades": 5,
+            "ann_turnover": 0.3866,
+            "total_fee": 0.000507
+          },
+          "b1_w50_confirm_AND_call_qa_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 5.0381,
+            "cagr": 0.2608,
+            "ann_vol": 0.3482,
+            "sharpe": 0.8417,
+            "max_dd": -0.4575,
+            "calmar": 0.57,
+            "avg_weight": 0.9833,
+            "n_trades": 3,
+            "ann_turnover": 0.2578,
+            "total_fee": 0.000201
+          },
+          "tone_dual_composite_z_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.8056,
+            "cagr": 0.2242,
+            "ann_vol": 0.2967,
+            "sharpe": 0.8326,
+            "max_dd": -0.3425,
+            "calmar": 0.6546,
+            "avg_weight": 0.8383,
+            "n_trades": 8,
+            "ann_turnover": 0.58,
+            "total_fee": 0.001346
+          },
+          "b1_w50_min_overlay_dual_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.0356,
+            "cagr": 0.197,
+            "ann_vol": 0.2665,
+            "sharpe": 0.8104,
+            "max_dd": -0.3425,
+            "calmar": 0.5751,
+            "avg_weight": 0.7419,
+            "n_trades": 10,
+            "ann_turnover": 0.7088,
+            "total_fee": 0.001287
+          },
+          "b1_w50_tiered_0pct_both_dual_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 4.1875,
+            "cagr": 0.2364,
+            "ann_vol": 0.2598,
+            "sharpe": 0.9497,
+            "max_dd": -0.3425,
+            "calmar": 0.69,
+            "avg_weight": 0.7101,
+            "n_trades": 12,
+            "ann_turnover": 0.8377,
+            "total_fee": 0.001825
+          },
+          "b1_w0_min_overlay_dual_composite_z_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.2991,
+            "cagr": 0.2068,
+            "ann_vol": 0.2485,
+            "sharpe": 0.8835,
+            "max_dd": -0.3425,
+            "calmar": 0.6037,
+            "avg_weight": 0.6138,
+            "n_trades": 11,
+            "ann_turnover": 0.9666,
+            "total_fee": 0.001689
+          }
+        },
+        "XLK": {
+          "buy_and_hold": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.767,
+            "cagr": 0.223,
+            "ann_vol": 0.2635,
+            "sharpe": 0.8981,
+            "max_dd": -0.3356,
+            "calmar": 0.6644,
+            "avg_weight": 0.9995,
+            "n_trades": 1,
+            "ann_turnover": 0.1289,
+            "total_fee": 0.0001
+          },
+          "month_end_ma200": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 2.9033,
+            "cagr": 0.1919,
+            "ann_vol": 0.2146,
+            "sharpe": 0.9282,
+            "max_dd": -0.3115,
+            "calmar": 0.6159,
+            "avg_weight": 0.8068,
+            "n_trades": 11,
+            "ann_turnover": 1.4177,
+            "total_fee": 0.001954
+          },
+          "b1_semicap_capex_yoy_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.8885,
+            "cagr": 0.2269,
+            "ann_vol": 0.2296,
+            "sharpe": 1.0083,
+            "max_dd": -0.3115,
+            "calmar": 0.7285,
+            "avg_weight": 0.8713,
+            "n_trades": 5,
+            "ann_turnover": 0.3866,
+            "total_fee": 0.000467
+          },
+          "b1_semicap_capex_yoy_top20_w0": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.9792,
+            "cagr": 0.2298,
+            "ann_vol": 0.2199,
+            "sharpe": 1.0539,
+            "max_dd": -0.3115,
+            "calmar": 0.7378,
+            "avg_weight": 0.7432,
+            "n_trades": 5,
+            "ann_turnover": 0.6444,
+            "total_fee": 0.000821
+          },
+          "tone_call_composite_z_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.0203,
+            "cagr": 0.1964,
+            "ann_vol": 0.2135,
+            "sharpe": 0.9495,
+            "max_dd": -0.3115,
+            "calmar": 0.6304,
+            "avg_weight": 0.726,
+            "n_trades": 7,
+            "ann_turnover": 0.4511,
+            "total_fee": 0.000828
+          },
+          "tone_call_qa_z_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.8551,
+            "cagr": 0.2259,
+            "ann_vol": 0.254,
+            "sharpe": 0.9313,
+            "max_dd": -0.3356,
+            "calmar": 0.673,
+            "avg_weight": 0.9346,
+            "n_trades": 7,
+            "ann_turnover": 0.5155,
+            "total_fee": 0.000829
+          },
+          "tone_clean_qa_z_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 2.6929,
+            "cagr": 0.1834,
+            "ann_vol": 0.2287,
+            "sharpe": 0.8531,
+            "max_dd": -0.3315,
+            "calmar": 0.5532,
+            "avg_weight": 0.8237,
+            "n_trades": 9,
+            "ann_turnover": 0.6444,
+            "total_fee": 0.001045
+          },
+          "b1_w50_min_overlay_call_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 2.3249,
+            "cagr": 0.1675,
+            "ann_vol": 0.1964,
+            "sharpe": 0.8892,
+            "max_dd": -0.3115,
+            "calmar": 0.5376,
+            "avg_weight": 0.662,
+            "n_trades": 7,
+            "ann_turnover": 0.4511,
+            "total_fee": 0.000732
+          },
+          "b1_w50_min_overlay_call_qa_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.4393,
+            "cagr": 0.2118,
+            "ann_vol": 0.2252,
+            "sharpe": 0.9681,
+            "max_dd": -0.3115,
+            "calmar": 0.6798,
+            "avg_weight": 0.8227,
+            "n_trades": 9,
+            "ann_turnover": 0.6444,
+            "total_fee": 0.001003
+          },
+          "b1_w50_min_overlay_clean_qa_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 2.7371,
+            "cagr": 0.1852,
+            "ann_vol": 0.2017,
+            "sharpe": 0.946,
+            "max_dd": -0.3115,
+            "calmar": 0.5945,
+            "avg_weight": 0.7273,
+            "n_trades": 9,
+            "ann_turnover": 0.6444,
+            "total_fee": 0.001024
+          },
+          "b1_w50_tiered_0pct_both_call_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.1932,
+            "cagr": 0.2029,
+            "ann_vol": 0.1882,
+            "sharpe": 1.0789,
+            "max_dd": -0.3115,
+            "calmar": 0.6513,
+            "avg_weight": 0.5979,
+            "n_trades": 11,
+            "ann_turnover": 0.7088,
+            "total_fee": 0.001225
+          },
+          "b1_w50_tiered_0pct_both_call_qa_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.9778,
+            "cagr": 0.2298,
+            "ann_vol": 0.2233,
+            "sharpe": 1.041,
+            "max_dd": -0.3115,
+            "calmar": 0.7377,
+            "avg_weight": 0.8065,
+            "n_trades": 11,
+            "ann_turnover": 0.7733,
+            "total_fee": 0.001217
+          },
+          "b1_w0_min_overlay_call_composite_z_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 2.416,
+            "cagr": 0.1715,
+            "ann_vol": 0.1817,
+            "sharpe": 0.9652,
+            "max_dd": -0.3115,
+            "calmar": 0.5507,
+            "avg_weight": 0.5338,
+            "n_trades": 9,
+            "ann_turnover": 0.7088,
+            "total_fee": 0.001059
+          },
+          "b1_w0_min_overlay_call_qa_z_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.5216,
+            "cagr": 0.2147,
+            "ann_vol": 0.2153,
+            "sharpe": 1.0138,
+            "max_dd": -0.3115,
+            "calmar": 0.689,
+            "avg_weight": 0.6945,
+            "n_trades": 9,
+            "ann_turnover": 0.9022,
+            "total_fee": 0.00134
+          },
+          "b1_w50_confirm_AND_call_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 5.0081,
+            "cagr": 0.26,
+            "ann_vol": 0.2455,
+            "sharpe": 1.0671,
+            "max_dd": -0.3115,
+            "calmar": 0.8345,
+            "avg_weight": 0.9354,
+            "n_trades": 5,
+            "ann_turnover": 0.3866,
+            "total_fee": 0.00048
+          },
+          "b1_w50_confirm_AND_call_qa_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 4.3464,
+            "cagr": 0.2412,
+            "ann_vol": 0.2579,
+            "sharpe": 0.9694,
+            "max_dd": -0.3356,
+            "calmar": 0.7187,
+            "avg_weight": 0.9833,
+            "n_trades": 3,
+            "ann_turnover": 0.2578,
+            "total_fee": 0.000211
+          },
+          "tone_dual_composite_z_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.1445,
+            "cagr": 0.2011,
+            "ann_vol": 0.2286,
+            "sharpe": 0.9185,
+            "max_dd": -0.3115,
+            "calmar": 0.6455,
+            "avg_weight": 0.8383,
+            "n_trades": 8,
+            "ann_turnover": 0.58,
+            "total_fee": 0.001212
+          },
+          "b1_w50_min_overlay_dual_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 2.6313,
+            "cagr": 0.1808,
+            "ann_vol": 0.2052,
+            "sharpe": 0.9155,
+            "max_dd": -0.3115,
+            "calmar": 0.5804,
+            "avg_weight": 0.7419,
+            "n_trades": 10,
+            "ann_turnover": 0.7088,
+            "total_fee": 0.001209
+          },
+          "b1_w50_tiered_0pct_both_dual_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.3034,
+            "cagr": 0.2069,
+            "ann_vol": 0.2,
+            "sharpe": 1.0436,
+            "max_dd": -0.3115,
+            "calmar": 0.6643,
+            "avg_weight": 0.7101,
+            "n_trades": 12,
+            "ann_turnover": 0.8377,
+            "total_fee": 0.001609
+          },
+          "b1_w0_min_overlay_dual_composite_z_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 2.7359,
+            "cagr": 0.1851,
+            "ann_vol": 0.1913,
+            "sharpe": 0.9865,
+            "max_dd": -0.3115,
+            "calmar": 0.5943,
+            "avg_weight": 0.6138,
+            "n_trades": 11,
+            "ann_turnover": 0.9666,
+            "total_fee": 0.001556
+          }
+        },
+        "SMH": {
+          "buy_and_hold": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 6.4772,
+            "cagr": 0.296,
+            "ann_vol": 0.3468,
+            "sharpe": 0.9235,
+            "max_dd": -0.453,
+            "calmar": 0.6534,
+            "avg_weight": 0.9995,
+            "n_trades": 1,
+            "ann_turnover": 0.1289,
+            "total_fee": 0.0001
+          },
+          "month_end_ma200": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.423,
+            "cagr": 0.2112,
+            "ann_vol": 0.2841,
+            "sharpe": 0.8194,
+            "max_dd": -0.3362,
+            "calmar": 0.6282,
+            "avg_weight": 0.7858,
+            "n_trades": 15,
+            "ann_turnover": 1.9332,
+            "total_fee": 0.001964
+          },
+          "b1_semicap_capex_yoy_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 6.8118,
+            "cagr": 0.3033,
+            "ann_vol": 0.3037,
+            "sharpe": 1.027,
+            "max_dd": -0.3574,
+            "calmar": 0.8488,
+            "avg_weight": 0.8713,
+            "n_trades": 5,
+            "ann_turnover": 0.3866,
+            "total_fee": 0.000492
+          },
+          "b1_semicap_capex_yoy_top20_w0": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 7.0948,
+            "cagr": 0.3093,
+            "ann_vol": 0.2923,
+            "sharpe": 1.0713,
+            "max_dd": -0.3574,
+            "calmar": 0.8655,
+            "avg_weight": 0.7432,
+            "n_trades": 5,
+            "ann_turnover": 0.6444,
+            "total_fee": 0.000877
+          },
+          "tone_call_composite_z_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 5.1738,
+            "cagr": 0.2644,
+            "ann_vol": 0.2731,
+            "sharpe": 0.9984,
+            "max_dd": -0.3362,
+            "calmar": 0.7864,
+            "avg_weight": 0.726,
+            "n_trades": 7,
+            "ann_turnover": 0.4511,
+            "total_fee": 0.001045
+          },
+          "tone_call_qa_z_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 6.6092,
+            "cagr": 0.2989,
+            "ann_vol": 0.3348,
+            "sharpe": 0.9512,
+            "max_dd": -0.453,
+            "calmar": 0.6599,
+            "avg_weight": 0.9346,
+            "n_trades": 7,
+            "ann_turnover": 0.5155,
+            "total_fee": 0.001006
+          },
+          "tone_clean_qa_z_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 4.0288,
+            "cagr": 0.2314,
+            "ann_vol": 0.2941,
+            "sharpe": 0.8574,
+            "max_dd": -0.4514,
+            "calmar": 0.5127,
+            "avg_weight": 0.8237,
+            "n_trades": 9,
+            "ann_turnover": 0.6444,
+            "total_fee": 0.001149
+          },
+          "b1_w50_min_overlay_call_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 3.7781,
+            "cagr": 0.2233,
+            "ann_vol": 0.2494,
+            "sharpe": 0.9358,
+            "max_dd": -0.3362,
+            "calmar": 0.6642,
+            "avg_weight": 0.662,
+            "n_trades": 7,
+            "ann_turnover": 0.4511,
+            "total_fee": 0.000879
+          },
+          "b1_w50_min_overlay_call_qa_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 6.1457,
+            "cagr": 0.2885,
+            "ann_vol": 0.2959,
+            "sharpe": 1.0074,
+            "max_dd": -0.3574,
+            "calmar": 0.8071,
+            "avg_weight": 0.8227,
+            "n_trades": 9,
+            "ann_turnover": 0.6444,
+            "total_fee": 0.001224
+          },
+          "b1_w50_min_overlay_clean_qa_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 4.2593,
+            "cagr": 0.2386,
+            "ann_vol": 0.2575,
+            "sharpe": 0.9626,
+            "max_dd": -0.3362,
+            "calmar": 0.7095,
+            "avg_weight": 0.7273,
+            "n_trades": 9,
+            "ann_turnover": 0.6444,
+            "total_fee": 0.00116
+          },
+          "b1_w50_tiered_0pct_both_call_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 5.6002,
+            "cagr": 0.2753,
+            "ann_vol": 0.24,
+            "sharpe": 1.1368,
+            "max_dd": -0.3362,
+            "calmar": 0.8189,
+            "avg_weight": 0.5979,
+            "n_trades": 11,
+            "ann_turnover": 0.7088,
+            "total_fee": 0.00153
+          },
+          "b1_w50_tiered_0pct_both_call_qa_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 6.9587,
+            "cagr": 0.3065,
+            "ann_vol": 0.2943,
+            "sharpe": 1.0586,
+            "max_dd": -0.3574,
+            "calmar": 0.8575,
+            "avg_weight": 0.8065,
+            "n_trades": 11,
+            "ann_turnover": 0.7733,
+            "total_fee": 0.001447
+          },
+          "b1_w0_min_overlay_call_composite_z_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 4.0234,
+            "cagr": 0.2312,
+            "ann_vol": 0.2308,
+            "sharpe": 1.02,
+            "max_dd": -0.3362,
+            "calmar": 0.6878,
+            "avg_weight": 0.5338,
+            "n_trades": 9,
+            "ann_turnover": 0.7088,
+            "total_fee": 0.001256
+          },
+          "b1_w0_min_overlay_call_qa_z_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 6.4045,
+            "cagr": 0.2944,
+            "ann_vol": 0.2841,
+            "sharpe": 1.0532,
+            "max_dd": -0.3574,
+            "calmar": 0.8237,
+            "avg_weight": 0.6945,
+            "n_trades": 9,
+            "ann_turnover": 0.9022,
+            "total_fee": 0.001612
+          },
+          "b1_w50_confirm_AND_call_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 9.3297,
+            "cagr": 0.3511,
+            "ann_vol": 0.325,
+            "sharpe": 1.0914,
+            "max_dd": -0.3574,
+            "calmar": 0.9825,
+            "avg_weight": 0.9354,
+            "n_trades": 5,
+            "ann_turnover": 0.3866,
+            "total_fee": 0.000505
+          },
+          "b1_w50_confirm_AND_call_qa_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 7.3185,
+            "cagr": 0.3139,
+            "ann_vol": 0.3417,
+            "sharpe": 0.9725,
+            "max_dd": -0.453,
+            "calmar": 0.693,
+            "avg_weight": 0.9833,
+            "n_trades": 3,
+            "ann_turnover": 0.2578,
+            "total_fee": 0.000198
+          },
+          "tone_dual_composite_z_top20_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 5.2796,
+            "cagr": 0.2672,
+            "ann_vol": 0.2926,
+            "sharpe": 0.9584,
+            "max_dd": -0.3362,
+            "calmar": 0.7946,
+            "avg_weight": 0.8383,
+            "n_trades": 8,
+            "ann_turnover": 0.58,
+            "total_fee": 0.001585
+          },
+          "b1_w50_min_overlay_dual_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 4.2624,
+            "cagr": 0.2386,
+            "ann_vol": 0.2628,
+            "sharpe": 0.9488,
+            "max_dd": -0.3362,
+            "calmar": 0.7098,
+            "avg_weight": 0.7419,
+            "n_trades": 10,
+            "ann_turnover": 0.7088,
+            "total_fee": 0.001487
+          },
+          "b1_w50_tiered_0pct_both_dual_composite_z": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 5.6977,
+            "cagr": 0.2778,
+            "ann_vol": 0.2562,
+            "sharpe": 1.0884,
+            "max_dd": -0.3362,
+            "calmar": 0.8261,
+            "avg_weight": 0.7101,
+            "n_trades": 12,
+            "ann_turnover": 0.8377,
+            "total_fee": 0.002067
+          },
+          "b1_w0_min_overlay_dual_composite_z_w50": {
+            "start": "2018-03-29",
+            "end": "2025-12-31",
+            "years": 7.76,
+            "total_ret": 4.5302,
+            "cagr": 0.2466,
+            "ann_vol": 0.2452,
+            "sharpe": 1.025,
+            "max_dd": -0.3362,
+            "calmar": 0.7334,
+            "avg_weight": 0.6138,
+            "n_trades": 11,
+            "ann_turnover": 0.9666,
+            "total_fee": 0.001886
+          }
+        }
+      }
+    },
+    "incremental_value_over_baseline1_semicap_capex_yoy": {
+      "2014_2025": {
+        "SOXX": {
+          "b1_w50_min_overlay_call_composite_z": {
+            "cagr": 0.1903,
+            "d_cagr_vs_b1_w50": -0.0583,
+            "sharpe": 0.8694,
+            "d_sharpe_vs_b1_w50": -0.0638,
+            "max_dd": -0.3425,
+            "d_mdd_vs_b1_w50": 0.0711,
+            "calmar": 0.5557,
+            "d_calmar_vs_b1_w50": -0.0454
+          },
+          "b1_w50_min_overlay_call_qa_z": {
+            "cagr": 0.2255,
+            "d_cagr_vs_b1_w50": -0.0231,
+            "sharpe": 0.8892,
+            "d_sharpe_vs_b1_w50": -0.044,
+            "max_dd": -0.4136,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.5452,
+            "d_calmar_vs_b1_w50": -0.0559
+          },
+          "b1_w50_min_overlay_clean_qa_z": {
+            "cagr": 0.1981,
+            "d_cagr_vs_b1_w50": -0.0505,
+            "sharpe": 0.8758,
+            "d_sharpe_vs_b1_w50": -0.0574,
+            "max_dd": -0.3425,
+            "d_mdd_vs_b1_w50": 0.0711,
+            "calmar": 0.5784,
+            "d_calmar_vs_b1_w50": -0.0227
+          },
+          "b1_w50_tiered_0pct_both_call_composite_z": {
+            "cagr": 0.2232,
+            "d_cagr_vs_b1_w50": -0.0254,
+            "sharpe": 1.0114,
+            "d_sharpe_vs_b1_w50": 0.0782,
+            "max_dd": -0.3425,
+            "d_mdd_vs_b1_w50": 0.0711,
+            "calmar": 0.6517,
+            "d_calmar_vs_b1_w50": 0.0506
+          },
+          "b1_w50_tiered_0pct_both_call_qa_z": {
+            "cagr": 0.236,
+            "d_cagr_vs_b1_w50": -0.0126,
+            "sharpe": 0.9234,
+            "d_sharpe_vs_b1_w50": -0.0098,
+            "max_dd": -0.4136,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.5705,
+            "d_calmar_vs_b1_w50": -0.0306
+          },
+          "b1_w0_min_overlay_call_composite_z_w50": {
+            "cagr": 0.1965,
+            "d_cagr_vs_b1_w0": -0.057,
+            "sharpe": 0.9345,
+            "d_sharpe_vs_b1_w0": -0.0329,
+            "max_dd": -0.3425,
+            "d_mdd_vs_b1_w0": 0.0711,
+            "calmar": 0.5737,
+            "d_calmar_vs_b1_w0": -0.0391
+          },
+          "b1_w0_min_overlay_call_qa_z_w50": {
+            "cagr": 0.2302,
+            "d_cagr_vs_b1_w0": -0.0233,
+            "sharpe": 0.9245,
+            "d_sharpe_vs_b1_w0": -0.0429,
+            "max_dd": -0.4136,
+            "d_mdd_vs_b1_w0": 0.0,
+            "calmar": 0.5567,
+            "d_calmar_vs_b1_w0": -0.0561
+          }
+        },
+        "XLK": {
+          "b1_w50_min_overlay_call_composite_z": {
+            "cagr": 0.1615,
+            "d_cagr_vs_b1_w50": -0.0482,
+            "sharpe": 0.9368,
+            "d_sharpe_vs_b1_w50": -0.0901,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.5183,
+            "d_calmar_vs_b1_w50": -0.1548
+          },
+          "b1_w50_min_overlay_call_qa_z": {
+            "cagr": 0.1899,
+            "d_cagr_vs_b1_w50": -0.0198,
+            "sharpe": 0.9724,
+            "d_sharpe_vs_b1_w50": -0.0545,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.6096,
+            "d_calmar_vs_b1_w50": -0.0635
+          },
+          "b1_w50_min_overlay_clean_qa_z": {
+            "cagr": 0.1708,
+            "d_cagr_vs_b1_w50": -0.0389,
+            "sharpe": 0.9642,
+            "d_sharpe_vs_b1_w50": -0.0627,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.5482,
+            "d_calmar_vs_b1_w50": -0.1249
+          },
+          "b1_w50_tiered_0pct_both_call_composite_z": {
+            "cagr": 0.1844,
+            "d_cagr_vs_b1_w50": -0.0253,
+            "sharpe": 1.0795,
+            "d_sharpe_vs_b1_w50": 0.0526,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.5919,
+            "d_calmar_vs_b1_w50": -0.0812
+          },
+          "b1_w50_tiered_0pct_both_call_qa_z": {
+            "cagr": 0.2016,
+            "d_cagr_vs_b1_w50": -0.0081,
+            "sharpe": 1.0273,
+            "d_sharpe_vs_b1_w50": 0.0004,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.647,
+            "d_calmar_vs_b1_w50": -0.0261
+          },
+          "b1_w0_min_overlay_call_composite_z_w50": {
+            "cagr": 0.1639,
+            "d_cagr_vs_b1_w0": -0.0477,
+            "sharpe": 1.0002,
+            "d_sharpe_vs_b1_w0": -0.064,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w0": 0.0,
+            "calmar": 0.5261,
+            "d_calmar_vs_b1_w0": -0.1531
+          },
+          "b1_w0_min_overlay_call_qa_z_w50": {
+            "cagr": 0.1918,
+            "d_cagr_vs_b1_w0": -0.0198,
+            "sharpe": 1.0104,
+            "d_sharpe_vs_b1_w0": -0.0538,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w0": 0.0,
+            "calmar": 0.6156,
+            "d_calmar_vs_b1_w0": -0.0636
+          }
+        },
+        "SMH": {
+          "b1_w50_min_overlay_call_composite_z": {
+            "cagr": 0.218,
+            "d_cagr_vs_b1_w50": -0.065,
+            "sharpe": 0.9815,
+            "d_sharpe_vs_b1_w50": -0.0662,
+            "max_dd": -0.3362,
+            "d_mdd_vs_b1_w50": 0.0212,
+            "calmar": 0.6483,
+            "d_calmar_vs_b1_w50": -0.1437
+          },
+          "b1_w50_min_overlay_call_qa_z": {
+            "cagr": 0.2582,
+            "d_cagr_vs_b1_w50": -0.0248,
+            "sharpe": 1.0046,
+            "d_sharpe_vs_b1_w50": -0.0431,
+            "max_dd": -0.3574,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.7225,
+            "d_calmar_vs_b1_w50": -0.0695
+          },
+          "b1_w50_min_overlay_clean_qa_z": {
+            "cagr": 0.2243,
+            "d_cagr_vs_b1_w50": -0.0587,
+            "sharpe": 0.9855,
+            "d_sharpe_vs_b1_w50": -0.0622,
+            "max_dd": -0.3362,
+            "d_mdd_vs_b1_w50": 0.0212,
+            "calmar": 0.667,
+            "d_calmar_vs_b1_w50": -0.125
+          },
+          "b1_w50_tiered_0pct_both_call_composite_z": {
+            "cagr": 0.2517,
+            "d_cagr_vs_b1_w50": -0.0313,
+            "sharpe": 1.1296,
+            "d_sharpe_vs_b1_w50": 0.0819,
+            "max_dd": -0.3362,
+            "d_mdd_vs_b1_w50": 0.0212,
+            "calmar": 0.7486,
+            "d_calmar_vs_b1_w50": -0.0434
+          },
+          "b1_w50_tiered_0pct_both_call_qa_z": {
+            "cagr": 0.2698,
+            "d_cagr_vs_b1_w50": -0.0132,
+            "sharpe": 1.0429,
+            "d_sharpe_vs_b1_w50": -0.0048,
+            "max_dd": -0.3574,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.755,
+            "d_calmar_vs_b1_w50": -0.037
+          },
+          "b1_w0_min_overlay_call_composite_z_w50": {
+            "cagr": 0.223,
+            "d_cagr_vs_b1_w0": -0.0639,
+            "sharpe": 1.049,
+            "d_sharpe_vs_b1_w0": -0.0344,
+            "max_dd": -0.3362,
+            "d_mdd_vs_b1_w0": 0.0212,
+            "calmar": 0.6631,
+            "d_calmar_vs_b1_w0": -0.1398
+          },
+          "b1_w0_min_overlay_call_qa_z_w50": {
+            "cagr": 0.262,
+            "d_cagr_vs_b1_w0": -0.0249,
+            "sharpe": 1.0417,
+            "d_sharpe_vs_b1_w0": -0.0417,
+            "max_dd": -0.3574,
+            "d_mdd_vs_b1_w0": 0.0,
+            "calmar": 0.7332,
+            "d_calmar_vs_b1_w0": -0.0697
+          }
+        }
+      },
+      "2018_2025": {
+        "SOXX": {
+          "b1_w50_min_overlay_call_composite_z": {
+            "cagr": 0.1877,
+            "d_cagr_vs_b1_w50": -0.0664,
+            "sharpe": 0.8115,
+            "d_sharpe_vs_b1_w50": -0.0771,
+            "max_dd": -0.3425,
+            "d_mdd_vs_b1_w50": 0.0711,
+            "calmar": 0.5481,
+            "d_calmar_vs_b1_w50": -0.0662
+          },
+          "b1_w50_min_overlay_call_qa_z": {
+            "cagr": 0.2439,
+            "d_cagr_vs_b1_w50": -0.0102,
+            "sharpe": 0.8758,
+            "d_sharpe_vs_b1_w50": -0.0128,
+            "max_dd": -0.4136,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.5897,
+            "d_calmar_vs_b1_w50": -0.0246
+          },
+          "b1_w50_min_overlay_clean_qa_z": {
+            "cagr": 0.2028,
+            "d_cagr_vs_b1_w50": -0.0513,
+            "sharpe": 0.8356,
+            "d_sharpe_vs_b1_w50": -0.053,
+            "max_dd": -0.3425,
+            "d_mdd_vs_b1_w50": 0.0711,
+            "calmar": 0.5921,
+            "d_calmar_vs_b1_w50": -0.0222
+          },
+          "b1_w50_tiered_0pct_both_call_composite_z": {
+            "cagr": 0.2382,
+            "d_cagr_vs_b1_w50": -0.0159,
+            "sharpe": 1.006,
+            "d_sharpe_vs_b1_w50": 0.1174,
+            "max_dd": -0.3425,
+            "d_mdd_vs_b1_w50": 0.0711,
+            "calmar": 0.6954,
+            "d_calmar_vs_b1_w50": 0.0811
+          },
+          "b1_w50_tiered_0pct_both_call_qa_z": {
+            "cagr": 0.26,
+            "d_cagr_vs_b1_w50": 0.0059,
+            "sharpe": 0.9218,
+            "d_sharpe_vs_b1_w50": 0.0332,
+            "max_dd": -0.4136,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.6287,
+            "d_calmar_vs_b1_w50": 0.0144
+          },
+          "b1_w50_min_overlay_dual_composite_z": {
+            "cagr": 0.197,
+            "d_cagr_vs_b1_w50": -0.0571,
+            "sharpe": 0.8104,
+            "d_sharpe_vs_b1_w50": -0.0782,
+            "max_dd": -0.3425,
+            "d_mdd_vs_b1_w50": 0.0711,
+            "calmar": 0.5751,
+            "d_calmar_vs_b1_w50": -0.0392
+          },
+          "b1_w50_tiered_0pct_both_dual_composite_z": {
+            "cagr": 0.2364,
+            "d_cagr_vs_b1_w50": -0.0177,
+            "sharpe": 0.9497,
+            "d_sharpe_vs_b1_w50": 0.0611,
+            "max_dd": -0.3425,
+            "d_mdd_vs_b1_w50": 0.0711,
+            "calmar": 0.69,
+            "d_calmar_vs_b1_w50": 0.0757
+          },
+          "b1_w0_min_overlay_call_composite_z_w50": {
+            "cagr": 0.1975,
+            "d_cagr_vs_b1_w0": -0.0639,
+            "sharpe": 0.8936,
+            "d_sharpe_vs_b1_w0": -0.0372,
+            "max_dd": -0.3425,
+            "d_mdd_vs_b1_w0": 0.0711,
+            "calmar": 0.5765,
+            "d_calmar_vs_b1_w0": -0.0556
+          },
+          "b1_w0_min_overlay_call_qa_z_w50": {
+            "cagr": 0.2512,
+            "d_cagr_vs_b1_w0": -0.0102,
+            "sharpe": 0.9195,
+            "d_sharpe_vs_b1_w0": -0.0113,
+            "max_dd": -0.4136,
+            "d_mdd_vs_b1_w0": 0.0,
+            "calmar": 0.6073,
+            "d_calmar_vs_b1_w0": -0.0248
+          },
+          "b1_w0_min_overlay_dual_composite_z_w50": {
+            "cagr": 0.2068,
+            "d_cagr_vs_b1_w0": -0.0546,
+            "sharpe": 0.8835,
+            "d_sharpe_vs_b1_w0": -0.0473,
+            "max_dd": -0.3425,
+            "d_mdd_vs_b1_w0": 0.0711,
+            "calmar": 0.6037,
+            "d_calmar_vs_b1_w0": -0.0284
+          }
+        },
+        "XLK": {
+          "b1_w50_min_overlay_call_composite_z": {
+            "cagr": 0.1675,
+            "d_cagr_vs_b1_w50": -0.0594,
+            "sharpe": 0.8892,
+            "d_sharpe_vs_b1_w50": -0.1191,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.5376,
+            "d_calmar_vs_b1_w50": -0.1909
+          },
+          "b1_w50_min_overlay_call_qa_z": {
+            "cagr": 0.2118,
+            "d_cagr_vs_b1_w50": -0.0151,
+            "sharpe": 0.9681,
+            "d_sharpe_vs_b1_w50": -0.0402,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.6798,
+            "d_calmar_vs_b1_w50": -0.0487
+          },
+          "b1_w50_min_overlay_clean_qa_z": {
+            "cagr": 0.1852,
+            "d_cagr_vs_b1_w50": -0.0417,
+            "sharpe": 0.946,
+            "d_sharpe_vs_b1_w50": -0.0623,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.5945,
+            "d_calmar_vs_b1_w50": -0.134
+          },
+          "b1_w50_tiered_0pct_both_call_composite_z": {
+            "cagr": 0.2029,
+            "d_cagr_vs_b1_w50": -0.024,
+            "sharpe": 1.0789,
+            "d_sharpe_vs_b1_w50": 0.0706,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.6513,
+            "d_calmar_vs_b1_w50": -0.0772
+          },
+          "b1_w50_tiered_0pct_both_call_qa_z": {
+            "cagr": 0.2298,
+            "d_cagr_vs_b1_w50": 0.0029,
+            "sharpe": 1.041,
+            "d_sharpe_vs_b1_w50": 0.0327,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.7377,
+            "d_calmar_vs_b1_w50": 0.0092
+          },
+          "b1_w50_min_overlay_dual_composite_z": {
+            "cagr": 0.1808,
+            "d_cagr_vs_b1_w50": -0.0461,
+            "sharpe": 0.9155,
+            "d_sharpe_vs_b1_w50": -0.0928,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.5804,
+            "d_calmar_vs_b1_w50": -0.1481
+          },
+          "b1_w50_tiered_0pct_both_dual_composite_z": {
+            "cagr": 0.2069,
+            "d_cagr_vs_b1_w50": -0.02,
+            "sharpe": 1.0436,
+            "d_sharpe_vs_b1_w50": 0.0353,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.6643,
+            "d_calmar_vs_b1_w50": -0.0642
+          },
+          "b1_w0_min_overlay_call_composite_z_w50": {
+            "cagr": 0.1715,
+            "d_cagr_vs_b1_w0": -0.0583,
+            "sharpe": 0.9652,
+            "d_sharpe_vs_b1_w0": -0.0887,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w0": 0.0,
+            "calmar": 0.5507,
+            "d_calmar_vs_b1_w0": -0.1871
+          },
+          "b1_w0_min_overlay_call_qa_z_w50": {
+            "cagr": 0.2147,
+            "d_cagr_vs_b1_w0": -0.0151,
+            "sharpe": 1.0138,
+            "d_sharpe_vs_b1_w0": -0.0401,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w0": 0.0,
+            "calmar": 0.689,
+            "d_calmar_vs_b1_w0": -0.0488
+          },
+          "b1_w0_min_overlay_dual_composite_z_w50": {
+            "cagr": 0.1851,
+            "d_cagr_vs_b1_w0": -0.0447,
+            "sharpe": 0.9865,
+            "d_sharpe_vs_b1_w0": -0.0674,
+            "max_dd": -0.3115,
+            "d_mdd_vs_b1_w0": 0.0,
+            "calmar": 0.5943,
+            "d_calmar_vs_b1_w0": -0.1435
+          }
+        },
+        "SMH": {
+          "b1_w50_min_overlay_call_composite_z": {
+            "cagr": 0.2233,
+            "d_cagr_vs_b1_w50": -0.08,
+            "sharpe": 0.9358,
+            "d_sharpe_vs_b1_w50": -0.0912,
+            "max_dd": -0.3362,
+            "d_mdd_vs_b1_w50": 0.0212,
+            "calmar": 0.6642,
+            "d_calmar_vs_b1_w50": -0.1846
+          },
+          "b1_w50_min_overlay_call_qa_z": {
+            "cagr": 0.2885,
+            "d_cagr_vs_b1_w50": -0.0148,
+            "sharpe": 1.0074,
+            "d_sharpe_vs_b1_w50": -0.0196,
+            "max_dd": -0.3574,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.8071,
+            "d_calmar_vs_b1_w50": -0.0417
+          },
+          "b1_w50_min_overlay_clean_qa_z": {
+            "cagr": 0.2386,
+            "d_cagr_vs_b1_w50": -0.0647,
+            "sharpe": 0.9626,
+            "d_sharpe_vs_b1_w50": -0.0644,
+            "max_dd": -0.3362,
+            "d_mdd_vs_b1_w50": 0.0212,
+            "calmar": 0.7095,
+            "d_calmar_vs_b1_w50": -0.1393
+          },
+          "b1_w50_tiered_0pct_both_call_composite_z": {
+            "cagr": 0.2753,
+            "d_cagr_vs_b1_w50": -0.028,
+            "sharpe": 1.1368,
+            "d_sharpe_vs_b1_w50": 0.1098,
+            "max_dd": -0.3362,
+            "d_mdd_vs_b1_w50": 0.0212,
+            "calmar": 0.8189,
+            "d_calmar_vs_b1_w50": -0.0299
+          },
+          "b1_w50_tiered_0pct_both_call_qa_z": {
+            "cagr": 0.3065,
+            "d_cagr_vs_b1_w50": 0.0032,
+            "sharpe": 1.0586,
+            "d_sharpe_vs_b1_w50": 0.0316,
+            "max_dd": -0.3574,
+            "d_mdd_vs_b1_w50": 0.0,
+            "calmar": 0.8575,
+            "d_calmar_vs_b1_w50": 0.0087
+          },
+          "b1_w50_min_overlay_dual_composite_z": {
+            "cagr": 0.2386,
+            "d_cagr_vs_b1_w50": -0.0647,
+            "sharpe": 0.9488,
+            "d_sharpe_vs_b1_w50": -0.0782,
+            "max_dd": -0.3362,
+            "d_mdd_vs_b1_w50": 0.0212,
+            "calmar": 0.7098,
+            "d_calmar_vs_b1_w50": -0.139
+          },
+          "b1_w50_tiered_0pct_both_dual_composite_z": {
+            "cagr": 0.2778,
+            "d_cagr_vs_b1_w50": -0.0255,
+            "sharpe": 1.0884,
+            "d_sharpe_vs_b1_w50": 0.0614,
+            "max_dd": -0.3362,
+            "d_mdd_vs_b1_w50": 0.0212,
+            "calmar": 0.8261,
+            "d_calmar_vs_b1_w50": -0.0227
+          },
+          "b1_w0_min_overlay_call_composite_z_w50": {
+            "cagr": 0.2312,
+            "d_cagr_vs_b1_w0": -0.0781,
+            "sharpe": 1.02,
+            "d_sharpe_vs_b1_w0": -0.0513,
+            "max_dd": -0.3362,
+            "d_mdd_vs_b1_w0": 0.0212,
+            "calmar": 0.6878,
+            "d_calmar_vs_b1_w0": -0.1777
+          },
+          "b1_w0_min_overlay_call_qa_z_w50": {
+            "cagr": 0.2944,
+            "d_cagr_vs_b1_w0": -0.0149,
+            "sharpe": 1.0532,
+            "d_sharpe_vs_b1_w0": -0.0181,
+            "max_dd": -0.3574,
+            "d_mdd_vs_b1_w0": 0.0,
+            "calmar": 0.8237,
+            "d_calmar_vs_b1_w0": -0.0418
+          },
+          "b1_w0_min_overlay_dual_composite_z_w50": {
+            "cagr": 0.2466,
+            "d_cagr_vs_b1_w0": -0.0627,
+            "sharpe": 1.025,
+            "d_sharpe_vs_b1_w0": -0.0463,
+            "max_dd": -0.3362,
+            "d_mdd_vs_b1_w0": 0.0212,
+            "calmar": 0.7334,
+            "d_calmar_vs_b1_w0": -0.1321
+          }
+        }
+      }
+    },
+    "study_results_fixed_threshold_reproducibility": {
+      "windows_checked": [
+        "xbrl_common_2012_2025",
+        "dual_2018_2025"
+      ],
+      "symbols_checked": [
+        "SOXX",
+        "XLK",
+        "SMH"
+      ],
+      "max_abs_cagr_diff": 0.0,
+      "max_abs_sharpe_diff": 0.0,
+      "within_tolerance": true
+    },
+    "and_gate_small_sample_debunk": {
+      "b1_semicap_capex_yoy_top20_triggers": [
+        "2018-06-29",
+        "2018-09-28",
+        "2018-12-31",
+        "2021-12-31",
+        "2022-03-31",
+        "2022-06-30",
+        "2022-09-30",
+        "2022-12-30"
+      ],
+      "b1_AND_call_composite_z_triggers": [
+        "2018-06-29",
+        "2018-09-28",
+        "2021-12-31",
+        "2022-03-31"
+      ],
+      "b1_AND_call_qa_z_triggers": [
+        "2018-09-28"
+      ],
+      "verdict": "All standard risk-reducing overlays (min-weight overlay on B1_w50 or B1_w0) strictly degrade CAGR, Sharpe, and Calmar across SOXX, XLK, and SMH in both 2014-2025 and 2018-2025. The superficially high CAGR of an AND-confirmation gate (`b1 AND call_composite_z`) rests on only 4 quarters across N=2 historical episodes (2018H2 and 2022H1, 95.7% average weight), while `b1 AND call_qa_z` fires on literally 1 quarter in 12 years (2018-09-28) — classic post-hoc N=1..2 overfitting, not a deployable signal."
+    }
+  },
+  "check6_final_verdict": {
+    "verdict": "ELIMINATE",
+    "verdict_zh": "诚实判淘汰（ELIMINATE — 禁止入库作为独立择时信号或硬基线风险叠加层）",
+    "git_diff_clean_verified": true,
+    "shared_registries_untouched": true,
+    "core_reasons": [
+      "1. Fails Gate 1 hard data-continuity bar (AMD missing 3 consecutive transcript quarters 2020Q4-2021Q2; max allowed=1).",
+      "2. Zero lookahead in core timestamps (0/1457 call, 0/772 SEC, 0/490 XBRL violations; 0.000000 backtest diff across 39+18 checked series), BUT hides two severe engineering defects uncovered by audit: (a) 29.0% (422/1457) transcript Q&A mis-segmentation bug (79.7% ASML, 58.3% QCOM, 50.6% NVDA) that falsely inverted Prepared Remarks vs Q&A raw positivity rate (68.4% vs 82.1% reported -> 90.7% vs 78.5% true); (b) NVDA 10-year XBRL CapEx blackout (2013-2021) and TSM 0-z-score coverage in Baseline 1 XBRL.",
+      "3. Chronic executive optimism bias is structural and undefeated by expanding z-scoring: raw calls are 81.60% positive (Pos/Neg=1.557; true Prepared Remarks 90.68% positive, Pos/Neg=2.446) with +0.000286/yr secular PR inflation. Expanding within-firm z-scores retain mean=+0.3368 (63.5% > 0), causing expanding top-20% rules on call_composite_z to fire 28/63 (~44%) quarters — including 9/10 quarters during the 2023Q3-2025Q4 AI rally (+93.7% SOXX, +78.4% XLK).",
+      "4. Complete exogenous-shock blindness: before the Feb 19 -> Mar 20/23 2020 COVID crash (-34.25% SOXX, -31.15% XLK), 14/15 (93.3%) Jan-Feb 21 calls were positive (mean z=+0.5449) and 0/4 signals triggered; tone only turned deeply negative (mean z=-0.8407) in Apr-May 2020 AFTER SOXX had already rebounded +33.5% to +54.2% from the trough.",
+      "5. Strictly negative standalone & incremental trading value vs hard simple competitors: across SOXX, XLK, and SMH in both 2014-2025 and 2018-2025, every standalone Tone signal (call_composite_z, call_qa_z, repaired clean_qa_z, dual_composite_z) trails Baseline 1 (semicap_capex_yoy w50/w0) AND Buy & Hold on CAGR and Sharpe. Adding Tone as a risk overlay on top of Baseline 1 strictly hurts CAGR (-198 to -650 bps/yr), Sharpe (-0.043 to -0.093), and Calmar (-0.023 to -0.155) across all 3 ETFs and both windows."
+    ],
+    "razor_sharp_academic_boundary": {
+      "surviving_research_clue": "Unscripted Q&A tone (vs scripted Prepared Remarks) exhibits a negative in-sample 4Q return slope even after repairing the 29% segmentation bug (clean_qa_z SOXX 4Q NW6 beta=-0.2601, t=-4.16; XLK beta=-0.1769, t=-4.46; clean_prep_z SOXX beta=-0.0790, t=-0.93 n.s.).",
+      "why_strictly_non_tradable": [
+        "Fails chronological sub-period stability: in 2008-2016 split1, call_qa_z 4Q is statistically insignificant (SOXX t=-1.29, XLK t=-0.97) with disastrous Campbell-Thompson OOS R^2 (-41.0% SOXX, -47.0% XLK).",
+        "Seasonally / episodically concentrated in non-overlapping 4Q tests: ex-GFC, strong only in Q2_Jun (r=-0.613) and weak/zero in Q3_Sep (r=-0.056) and Q4_Dec (r=-0.049).",
+        "Destroys real-time trading wealth once the segmentation bug is fixed: repaired clean_qa_z top-20% w50 underperforms Buy & Hold by -504 bps/yr on SOXX (+19.22% vs +24.26%, Sharpe 0.793 vs 0.852, MDD -45.52% unchanged) and -587 bps/yr on SMH (+21.96% vs +27.83%) due to 6/10 false-alarm triggers during the 2024-2025 AI bull market."
+      ],
+      "allowed_disposition": "Archive as ELIMINATED in experiment log; do NOT promote to signal registry or portfolio overlay. Only retain the 'unscripted Q&A vs scripted Prepared Remarks divergence (after fixing section parsing)' as a non-trading academic footnote."
+    }
+  }
+}
