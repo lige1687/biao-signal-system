@@ -1,0 +1,92 @@
+{
+  "schema_version": "remote-astra-task-state/1",
+  "task_id": "low-turnover-hv-brake-portfolio-2026-12-25",
+  "topic": "low-turnover-hv-brake-portfolio",
+  "owner_window": "antigravity-main-90735ee3",
+  "status": "completed",
+  "claimed_at": "2026-12-25T15:45:00+00:00",
+  "updated_at": "2026-12-25T16:05:00+00:00",
+  "base_commit": "4155b4db7ccd14674eff2e29dfaf102d2ac3e5f9",
+  "standards_versions": {
+    "question_method": "1.3.0",
+    "increment": "1.2.0",
+    "principles": "1.3",
+    "template": "1.3.0"
+  },
+  "signal_nature": "volatility_regime",
+  "routing_path": "Path_A",
+  "protocol_path": "docs/research/proposals/low-turnover-hv-brake-portfolio-2026-12-25/PROTOCOL.md",
+  "protocol_sha256": "2d084f8b7d8179108e1d4c2e0ba64c4cc497efda98ac3678b00a25e64e6f9453",
+  "locked_params": {
+    "version": "1.0.0",
+    "warmup_bars": 275,
+    "atr_period": 20,
+    "atr_method": "simple_average_tr_nan0",
+    "atr_pctl_window": 252,
+    "atr_pctl_method": "empirical_mid_rank",
+    "hv_engage_pctl": 0.8,
+    "hv_release_pctl_hyst": 0.7,
+    "hv_scale": 0.5,
+    "primary_backbones": [
+      "daily_sma200",
+      "band2_sma200",
+      "weekly_sma200",
+      "weekly_band2_sma200"
+    ],
+    "sensitivity_backbones": [
+      "band1_sma200",
+      "daily_sma120",
+      "band2_sma120"
+    ],
+    "initial_cash": 1000000.0,
+    "fee_levels_one_way": [0.0, 0.001, 0.002],
+    "cash_yields_annual": [0.0, 0.015],
+    "oos_start": "2022-01-01",
+    "block_bootstrap_len": 20,
+    "block_bootstrap_draws": 2000,
+    "seed": 42,
+    "acceptance_thresholds": {
+      "turnover_reduction_min_pct": 60.0,
+      "port_cny_cross_max_annual_turnover_pct": 250.0,
+      "oos_max_cagr_drag_pp": -0.5
+    }
+  },
+  "owned_paths": [
+    "docs/research/proposals/low-turnover-hv-brake-portfolio-2026-12-25/claim.lock",
+    "docs/research/proposals/low-turnover-hv-brake-portfolio-2026-12-25/task-state.json",
+    "docs/research/proposals/low-turnover-hv-brake-portfolio-2026-12-25/PROTOCOL.md",
+    "docs/research/proposals/low-turnover-hv-brake-portfolio-2026-12-25/RESEARCH-REPORT.md",
+    "docs/experiments/raw/low-turnover-hv-brake-portfolio-2026-12-25/run_portfolio_hv_brake.py",
+    "docs/experiments/raw/low-turnover-hv-brake-portfolio-2026-12-25/portfolio_results.json",
+    "tests/unit/test_low_turnover_hv_brake_portfolio.py"
+  ],
+  "forbidden_concurrent_writes": [
+    "docs/experiments/registry.json",
+    "docs/experiments/INDEX.md",
+    "docs/experiments/experience.json",
+    "docs/experiments/module_winrate.json",
+    "docs/research/definitions.v1.json",
+    "docs/research/proposals/squeeze-breakout-etf-2026-12-25/*",
+    "docs/research/proposals/us-tech-semicap-tone-2026-12-25/*",
+    "docs/research/proposals/remote-astra-2026-09-30/*",
+    "configs/*",
+    "src/*"
+  ],
+  "pre_claim_scan": {
+    "scanned_task_states": [
+      "docs/research/proposals/remote-astra-2026-09-30/task-state.json",
+      "docs/research/proposals/squeeze-breakout-etf-2026-12-25/task-state.json",
+      "docs/research/proposals/us-tech-semicap-tone-2026-12-25/task-state.json"
+    ],
+    "conflicts": []
+  },
+  "completed_at": "2026-12-25T16:05:00+00:00",
+  "result_artifact": "docs/experiments/raw/low-turnover-hv-brake-portfolio-2026-12-25/portfolio_results.json",
+  "result_sha256": "0055eb2054e1521c8b0126743c07dd19cec4dcab13cf220b707cc0536f6d6ec9",
+  "verdict_summary": {
+    "preregistered_adopt": 0,
+    "preregistered_watch": 6,
+    "preregistered_reject": 0,
+    "exploratory_watch": 2
+  }
+}
