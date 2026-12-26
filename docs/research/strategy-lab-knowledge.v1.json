@@ -4555,6 +4555,92 @@
           }
         ]
       }
+    },
+    {
+      "id": "ve-memory-contract-horizon-20261226",
+      "domain": "fundamentals",
+      "title": "存储长约能保护多少利润，半年与一年谁承担价格变化",
+      "keywords": [
+        "美光",
+        "英伟达",
+        "存储长约",
+        "利润",
+        "高带宽内存",
+        "按周折算"
+      ],
+      "scope": "2026-12-26，美光合同两次披露、两家公司下一财季指引以及美光2011至2022年同季历史。",
+      "evidence": "美光多年合同预计一年内确认约 430 亿美元，约为本季销售速度折算全年的 17%。按两家公司下季指引推算，每周营业利润美光增 7.1%，英伟达降 1.8%。若只有闪存降价，存储利润未必先降。",
+      "report": "docs/experiments/ai-memory-contract-protection-2026-12-26.md",
+      "status": "verified_edge",
+      "boundary": "约17%只比较合同和销售规模，无法识别被锁价的销售比例。下一季利润为估算，半年与一年实际表现待验证，不作交易判断。",
+      "evidence_review": {
+        "topic": "存储长约能保护多少利润，半年与一年谁承担价格变化",
+        "decision": "difference",
+        "prior": "上轮认为供给赶上需求时通用存储风险最大。独立复核指出美光2027年高带宽内存定量定价，与主研究现金总额一致。",
+        "missing": "多年最低承诺预计在一年内确认多少，产品范围和保证金性质，英伟达与美光哪一方可能先承压，闪存单独回落是否足够。",
+        "counter": "英伟达财务长披露多年采购主要增于存储；锁量且有价带会把部分成本压力留给采购方。普通存储价格也可能因高带宽内存消耗更多晶圆而保持坚挺。",
+        "change_if": "若高带宽内存合同如期履行且闪存不足以抵消新增利润，近期风险先看购买方；若存储合同推迟、普通内存和闪存共同降价、产量跑赢终端需求，则反转。",
+        "baseline": "上轮相同降价幅度与历史年度对照。比较两个季度末披露的近12个月最低履约金额与当期销售速度、两家公司法定口径每周营业利润；美光历届同财季不筛选基准。",
+        "check_6m": "2027年6月26日仅看届时已公布的最新数据，核履约、普通存储售价与买方单位时间利润变化。美光历史起始季后两季，未公布不判。",
+        "check_12m": "2027年12月26日核实际销售、满足约定的交付和价格，分清剩余合同的滚动窗口。历史起始季后四季。未来未实际兑现，未实证交易。",
+        "scope": {
+          "cutoff": "2026-12-26",
+          "market": "美国上市半导体公司，全球收入",
+          "object": "美光和英伟达",
+          "horizon": "未来约半年及一年",
+          "available_at": "按实际申报日或公司公开发布日，历史同财季用当时存档的法定披露，历史截至2023-12-31。",
+          "fees": "只研究企业利润，不交易，手续费与持仓回报不适用。",
+          "regime": "价带、最低采购义务和高带宽内存晶圆消耗改变历史周期可比性。"
+        },
+        "difference": "把已签额按确认时间和约束拆开，度量半年与一年时的盈利承压条件，检验把近端风险等同于通用存储整体风险有无依据，不延伸交易研究。",
+        "sources": [
+          {
+            "role": "primary",
+            "publisher": "Micron Technology",
+            "origin": "2027财年一季报",
+            "date": "2026-12-18",
+            "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+            "locator": "Note 13及融资活动、违约风险",
+            "finding": "多数协议价格上下限内调整，最低承诺约四分之一在一年内，客户满足采购义务后返还保证金。"
+          },
+          {
+            "role": "primary",
+            "publisher": "Micron Technology",
+            "origin": "2026财年年报",
+            "date": "2026-10-09",
+            "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+            "locator": "Revenue and Customer Contract Liabilities",
+            "finding": "9月3日合同最低承诺1340亿美元，近一年约四分之一。"
+          },
+          {
+            "role": "primary",
+            "publisher": "Micron Technology",
+            "origin": "2027第一季管理层说明",
+            "date": "2026-12-17",
+            "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2027/q1/Q1FY27-Prepared-Remarks.pdf",
+            "locator": "第2、3、5、7、10页",
+            "finding": "2027年高带宽内存量价谈定，闪存较先受需求冲击，公司仍预计供给偏紧。"
+          },
+          {
+            "role": "counter",
+            "publisher": "NVIDIA",
+            "origin": "英伟达三季度采购、成本及指引",
+            "date": "2026-11-17",
+            "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm",
+            "locator": "Supply commitments 及 Q4 FY27 outlook",
+            "finding": "买方多年锁定部分存储供给且换代成本上升，存储商可能保住近期定价。"
+          },
+          {
+            "role": "counter",
+            "publisher": "NVIDIA",
+            "origin": "英伟达监管季报",
+            "date": "2026-12-09",
+            "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+            "locator": "Commitments, Supply and capacity",
+            "finding": "部分采购可取消、改期或调整，不能当作给定卖方的不可撤销收入。"
+          }
+        ]
+      }
     }
   ]
 }
