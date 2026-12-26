@@ -130,6 +130,13 @@ def dispatch_hook(client: str, event: str, data: dict[str, Any]) -> dict[str, An
         inject = str((resp or {}).get("inject") or "").strip()
         if not inject or (resp or {}).get("silent"):
             return {}
+        if ("research_claim" in inject
+                and any(word in fields["prompt"] for word in ("研究", "回测", "开题", "实验", "发散"))
+                and (Path.home() / ".local/bin/lei-parallel").is_file()):
+            inject += ("\n开题后用 lei-parallel read 报告名 --section 小标题 核更正。"
+                       "并行用 start 分目录，find/source 查公开版本，save 独立交稿。"
+                       "主窗 collect --wait 合收，勿反复查进度。核稿后 bundle，turn 获位才按原流程合入，"
+                       "check 核归档，结束必 release。")
         if client == "codex":
             return {
                 "hookSpecificOutput": {
