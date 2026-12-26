@@ -3792,6 +3792,200 @@
   ],
   "verified_edges": [
     {
+      "id": "ve-us-intermeeting-payroll-2026-12-26-scope",
+      "domain": "macro_timing",
+      "title": "紧急降息与就业初值的可用范围",
+      "keywords": [
+        "美联储",
+        "紧急降息",
+        "例会之间",
+        "非农就业",
+        "二次下跌",
+        "危机恢复",
+        "等待成本",
+        "标普500"
+      ],
+      "scope": "只确认历史反例和适用范围。不是获准优势，不启用投资规则。",
+      "evidence": "不因美联储紧急降息或下一份就业增长就确认危机结束。1994年至2023年8次临时降息合为4轮，首笔后一年3轮再跌一成，2轮未收复前高。根据首份就业初值决定是否多等，相比只等报告一年多1.18个百分点，全来自2008年。",
+      "report": "docs/experiments/us-intermeeting-payroll-2026-12-26.md",
+      "status": "verified_edge",
+      "boundary": "需有独立的新时期和事前披露的强制卖出、损失材料。若同期限同等等待下仍改善费后收益和再跌风险，且去任一轮不翻转，再谈用途。",
+      "family_key": "us-intermeeting-cuts-payroll-recovery",
+      "family_trial_count": 1,
+      "evidence_review": {
+        "topic": "美联储例会之间紧急下调联邦基金目标利率后，融资救助和就业变差能否区分标普再跌与恢复，等下一份就业报告的代价",
+        "decision": "difference",
+        "difference": "美联储既有加息类比与行业同步缓和未回答计划外降息。以原公告全表选事件，首次就业增减的实际公布日和参考月另核。比较机械等待、同等天数和读到坏消息才多等的差别。",
+        "prior": "同轮多次加息不独立，行业首次缓和不能证明不会再跌。美股跌两成后用分红与信用选择一次或分批加买已淘汰。本题不重跑。",
+        "missing": "未核查例会之间每次下调目标后，前一份就业初值是否已坏，下一份是否仍在说旧事，等消息比单纯等待能多说明多少。",
+        "counter": "花旗在2008年紧急降息前已报真实损失。融资可用不保证偿付能力。反过来，等到确认坏消息时价格可能已反弹。央行可能同时传达坏消息和降低资金成本，不能把后续下跌归因于降息。",
+        "change_if": "需有独立的新时期和事前披露的强制卖出、损失材料。若同期限同等等待下仍改善费后收益和再跌风险，且去任一轮不翻转，再谈用途。",
+        "baseline": "有一笔本来就要投的额外款，公告后下一交易日收盘参与。另比没有筛选的普通周、例会降息及等长等待。原定投存量均不变。",
+        "check_6m": "首次可参与日起第六个自然月同日或随后首个交易日收盘，同日清算。计净回报、再跌一成、波动、回撤、回到前高与未恢复。",
+        "check_12m": "同一起点满十二个月后首个交易日，核实净回报、二次下跌和是否仍低于前高。去一轮与晚期复核，不将同年信号算成新样本。",
+        "scope": {
+          "cutoff": "2023-12-29",
+          "market": "美国，名义美元",
+          "object": "道富标普500基金SPY，非个人账户",
+          "horizon": "半年和一年，后者主判",
+          "available_at": "美国东部日期公告，不使用会议日或生效日；按首次公开后下一交易日收盘。",
+          "fees": "单边千分之一，零息现金，允许碎股，忽略税汇与境内转换。",
+          "regime": "1994年起主动公开目标变动，按原定日历识别，含2020年提前例会，2024年起封存。"
+        },
+        "sources": [
+          {
+            "role": "primary",
+            "publisher": "Federal Reserve Board",
+            "date": "1998-10-15",
+            "url": "https://www.federalreserve.gov/boarddocs/press/general/1998/19981015/",
+            "origin": "FOMC October 15 1998 original statement",
+            "locator": "末段银行放贷谨慎与需求",
+            "finding": "金融市场不稳或传导到总需求，不代表实际损失已确定。"
+          },
+          {
+            "role": "primary",
+            "publisher": "Federal Reserve Board",
+            "date": "2008-01-22",
+            "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20080122b.htm",
+            "origin": "FOMC January 22 2008 statement",
+            "locator": "决定后第二段",
+            "finding": "短期融资略有缓和与整体信贷收紧并存。"
+          },
+          {
+            "role": "counter",
+            "publisher": "Citigroup",
+            "date": "2008-01-15",
+            "url": "https://www.citigroup.com/rcs/citigpa/storage/public/qer074.pdf",
+            "origin": "Citigroup fourth-quarter 2007 results",
+            "locator": "第1页净损失和减记",
+            "finding": "季度净亏98.3亿美元，不能将提供资金当作消除亏损。"
+          },
+          {
+            "role": "counter",
+            "publisher": "American Economic Association",
+            "date": "2020-04-01",
+            "url": "https://doi.org/10.1257/mac.20180090",
+            "origin": "Jarocinski and Karadi 2020, Deconstructing Monetary Policy Surprises",
+            "locator": "摘要，第1页，期刊按出版月",
+            "finding": "利率行动和央行对前景的额外信息可以共存。只借用反方解释，未复现盘中模型。"
+          },
+          {
+            "role": "primary",
+            "publisher": "Bureau of Labor Statistics",
+            "date": "2020-03-06",
+            "url": "https://www.bls.gov/news.release/archives/empsit_03062020.htm",
+            "origin": "Current Employment Statistics initial release February 2020",
+            "locator": "Establishment Survey Data 第1段",
+            "finding": "3月6日公布的非农初值增加27.3万人，资料期在3月3日前。"
+          }
+        ],
+        "comparison": {
+          "purpose": "other",
+          "without": "不预判救助，已安排的额外款下一交易日收盘参与；不借机改定投。",
+          "baseline": "同日同本金公告次收盘；危机状态描述比常态周与例会首降。",
+          "why": "相同起点、相同终点，避免把资金晚到账或少持有股票说成信息优势。",
+          "simple": "等下一份就业、等事件后首个完整月公布、固定等21个交易日及置换同天数；前一天收盘只作提前持有代价。",
+          "institution": "美联储和劳工统计局原始公告定义事件。未核到使用相同公告日与费用的机构业绩，不能用货币政策研究充当交易业绩。",
+          "frequency": "各公告公布后才可见，按次及周末首次复看，非连续操作。",
+          "failure": "增量由单一危机驱动、价格在确认前已恢复、风险损失无同步改善或没有独立样本，均不作为加买依据。"
+        },
+        "protocol": "1994-01至2023-12-29原定例会日期外目标调降全纳入，按上次同类公告间隔超过365日分轮，例会降息同法。重复逐条展示不加权。主为公告后首个交易日收盘入，6、12自然月同日或后首日清算，各100美元，买入除1.001卖出乘0.999，含分红，现金零息。额外参照公告前一交易日收盘、当周周五含当日之后下一交易日、固定晚21交易日、等下一份非农公告、等公告后首个完整自然月对应非农。消息使用检验：下一份非农初值负才等完整月，否则按下一份公布后执行。与不读内容的同日经历、等下一份对照及4轮延迟天数全排列比较；同等本金在场天数以起点部分持有配平，事后解释。公布日到成交均严格跨日。同期全部周五后首交易日，按公告前252收盘最高点距离匹配同一分段过去已走满一年的最相近周作为描述性参照，去任意一轮。前高为公告前252交易日含分红最高收盘，新低为入后先由阶段低点反弹至少5%随后收盘跌破该低点，首次反弹即固定低点。另报期间最低相对入场跌幅、再跌10%、回到前高首次日期及期末、逐日回撤和年化波动、获利比例和最差。2001及2008不拆轮。开发验证按项目9年验证留白60+20，完整窗同段，2024年起不开。全部仅历史描述。",
+        "stop": "一题一个固定协议，不搜索参数。最多一次核心、一次独立复算，两次纠错。事件不足不做交易优越性推断。三条问题分别是政策所处困境、就业消息的新增信息、等待与提前的代价。"
+      }
+    },
+    {
+      "id": "ve-us-cpff-opening-2026-12-26-scope",
+      "domain": "macro_timing",
+      "title": "美国商业票据融资工具开放与等待成本",
+      "keywords": [
+        "企业短债",
+        "商业票据",
+        "CPFF",
+        "被迫赎回",
+        "流动性冲击",
+        "危机恢复",
+        "标普500"
+      ],
+      "scope": "只确认历史反例和适用范围。不是获准优势，不启用投资规则。",
+      "evidence": "商业票据融资正式开放不能证明股票已经跌完。2008年等到开放再参与，比宣布后参与一年多4.48个百分点，仍从买价跌过26.77%。2020年同样等待少23.38个百分点。两次均为已看过的危机。",
+      "report": "docs/experiments/us-cpff-opening-2026-12-26.md",
+      "status": "verified_edge",
+      "boundary": "仅有两轮即使同向也不证明优势。若有另一次同类措施与当时发行失败、实际融资价格或企业损失的可见原版，按原时点增补，不能改用事后挑出的日期。",
+      "family_key": "us-cpff-launch-and-recovery",
+      "family_trial_count": 1,
+      "evidence_review": {
+        "topic": "商业票据融资工具两次重启：真正承接企业短债之前，能否从公告等到首次买入再判断股票风险",
+        "decision": "difference",
+        "difference": "前一个问题用利率目标和就业公布日。本题冻结同一种商业票据承接安排的两次启动，明确设立和实际开办之间是否已有价格反应。用原有两轮做事件细分，不声称增加样本。",
+        "prior": "危机中借款容易些与实际损失可并存。已看2008、2020紧急降息后的标普路径，本题只作机制追查。",
+        "missing": "同一融资渠道两次，设立公告到实际开放时，等到资金可用是否都避免再跌，具体错过什么。",
+        "counter": "花旗在2008年1月就披露损失。2020年非金融企业一周期限新发短债利差自3月17日已经下降，等实际启用可能错过反弹。",
+        "change_if": "仅有两轮即使同向也不证明优势。若有另一次同类措施与当时发行失败、实际融资价格或企业损失的可见原版，按原时点增补，不能改用事后挑出的日期。",
+        "baseline": "公告后下一交易日收盘参与；不等实施。两轮均保留。",
+        "check_6m": "自公告后首次可参与日满六个自然月顺延同日结清，比较两轮实际可见日、最低、回撤及净额。",
+        "check_12m": "原日起满一年同日结清，核回到公告前高点、再跌、错过与同天数交换，不借两次机会推断普遍规律。",
+        "scope": {
+          "cutoff": "2023-12-29",
+          "market": "美国，名义美元",
+          "object": "道富标普500基金SPY，非个人账户",
+          "horizon": "半年和一年，后者主判",
+          "available_at": "美国东部日期公告，不使用会议日或生效日；按首次公开后下一交易日收盘。",
+          "fees": "单边千分之一，零息现金，允许碎股，忽略税汇与境内转换。",
+          "regime": "2008年和2020年商业票据融资机制两次设立。按公布后次收盘，实施日在此前已由官方通知；不使用事后披露的持有量。"
+        },
+        "sources": [
+          {
+            "role": "primary",
+            "publisher": "Federal Reserve Board",
+            "date": "2008-10-14",
+            "url": "https://www.federalreserve.gov/monetarypolicy/20081014b.htm",
+            "origin": "CPFF launch terms 2008",
+            "locator": "第1和第2段",
+            "finding": "10月7日获准，10月14日预告10月27日开始。"
+          },
+          {
+            "role": "primary",
+            "publisher": "Federal Reserve Bank of New York",
+            "date": "2020-04-06",
+            "url": "https://www.newyorkfed.org/newsevents/news/markets/2020/20200406",
+            "origin": "2020 CPFF registration release",
+            "locator": "首段及注册期限",
+            "finding": "4月6日已说4月14日启动，不能将开办本身当作突发新闻。"
+          },
+          {
+            "role": "counter",
+            "publisher": "Citigroup",
+            "date": "2008-01-15",
+            "url": "https://www.citigroup.com/rcs/citigpa/storage/public/qer074.pdf",
+            "origin": "Citigroup fourth-quarter 2007 results",
+            "locator": "第1页净损失和减记",
+            "finding": "季度净亏98.3亿美元，不能将提供资金当作消除亏损。"
+          },
+          {
+            "role": "counter",
+            "publisher": "New York Fed Liberty Street Economics",
+            "date": "2020-05-15",
+            "url": "https://libertystreeteconomics.newyorkfed.org/2020/05/the-commercial-paper-funding-facility/",
+            "origin": "Commercial paper spread observations 2020",
+            "locator": "近期效果部分首图后两段",
+            "finding": "一周短纸利差早于三月期回落，均在实际买入前，后见事实不作事前信号。"
+          }
+        ],
+        "comparison": {
+          "purpose": "other",
+          "without": "一笔原已可用的钱在设立公告次收盘参与，存量不动。",
+          "baseline": "按同一笔资金同一终点，实际开办次收盘减首次公告次收盘。",
+          "why": "直接衡量等到可用的代价，排除不同截止日期。",
+          "simple": "普通周、行动日期公开通知、互换两轮等待天数、零息同持股日数分摊。",
+          "institution": "美联储官方操作条款和实际开办日可核，机构投资者同条件业绩缺失。",
+          "frequency": "只核两次公告、预告与开办，另列后续半年和一年。",
+          "failure": "两轮效果相反、早已计价或即便开办仍再跌，不能证明实施即安全。"
+        },
+        "protocol": "事先锁定2008年10月7日、14日、27日和2020年3月17日、4月6日、14日。逐次次交易日收盘，100美元买除1.001卖乘0.999，现金零息。以首次公告次交易日为共同起点，6及12自然月同日或后首交易日为终点。含分红标普基金净收益、波动、最大回撤、各自买后最低、回到首次公告前252个交易日高点，等长交换和同持股日数。另核公告至实施前一收盘、实际交易起点差异。普通周复用原对照。沿用前题历史分隔与含分红序列，独立复算终值。",
+        "stop": "仅此两轮，禁止调参、延伸其他工具或合成信号。同一批危机已看，不开封存。一次计算加独立复算和必要纠错。"
+      }
+    },
+    {
       "id": "ve-hk-southbound-mainland-etf-friction-20261205",
       "domain": "macro_timing",
       "title": "南向资金20日净买占比高分位落到内地人民币跨境港股场内基金真实市价、折溢价与整手费用复核（仅研究记账与前向冻结）",
