@@ -3470,6 +3470,75 @@
       "preserved_kernel": "风险复查；半导体仅两次，通信与电子基金上市以后无交易，新能源两版均明显卖早。",
       "family_key": "BUBBLES_FOR_FAMA_OVERHEAT_ZONE",
       "family_trial_count": 2
+    },
+    {
+      "id": "ap-industry-heat-reclaim-not-reentry-20261226",
+      "domain": "sector_rotation",
+      "title": "不把过热减持后重新站上60日均线当成行业风险已经解除的依据",
+      "keywords": [
+        "行业过热",
+        "半导体",
+        "新能源",
+        "重回均线",
+        "重新站上",
+        "回落15%",
+        "减持",
+        "提前买回",
+        "卖早"
+      ],
+      "scope": "原行业固定减持事件至原买回的风险观察，仅至2023年12月29日",
+      "evidence": "过热减持后，连续三天站回60日均线没有可靠识别卖早。均线版30次较早恢复只有7次到原买回仍上涨，回落版排除卖出当天已满足的18次后，13次中仅2次上涨。行业下跌绝大部分伴随大盘同跌。",
+      "report": "docs/experiments/cn-sector-heat-recovery-audit-2026-12-26.md",
+      "status": "permanently_eliminated",
+      "economic_reason": "价格重回均线可能是暂时反弹，也可能在减持当天已满足。相同等待日数并扣除大盘变动之后，半年和一年都没有稳定改善。",
+      "retest_trigger": "补齐分红与交易日、当时可选基金及独立行业周期后，在另有授权时再评估。保留期未开。",
+      "failure_type": "role_mismatch",
+      "forbidden_scope": "把连续三天站回当作行业过热风险消退、可直接提前买回的独立理由",
+      "preserved_kernel": "不否定个别卖早，真实新能源基金有正例。保留市场同步与行业独有风险的区分。",
+      "family_key": "BUBBLES_FOR_FAMA_OVERHEAT_ZONE",
+      "parent_ap_id": "ap-industry-heat-index-reliability-20261226",
+      "family_trial_count": 3,
+      "evidence_review": {
+        "topic": "A股行业过热减持后，重新站上60日均线能否识别卖早与后续风险",
+        "decision": "difference",
+        "prior": "原两版过热转弱后减半，等待原买回的过程中出现大幅上涨。原核查只比较整段及不同卖点的简单均线对照。",
+        "missing": "相同卖点下，首次重新连续站上均线到原买回之间的错失、再次下跌和同行业以外的市场涨跌没有分开。",
+        "counter": "大跌后同步反弹可能暂时拉动所有行业，先前跌得多的反弹更快。连续站回仍可能在后续熊市深跌，不能由个别错失推断普遍提前买回。",
+        "change_if": "若恢复后至原买回能经常识别明显错失，半年、一年相对市场和已等待同样时间的未恢复事件均有改善，排除两次集中年份后仍成立，才保留单独复查的价值。反转、样本少或缺价则保留未知。",
+        "baseline": "原两版历史事件原样保留。原卖出日至原定买回，信号后到买回对零息现金；同日沪深300价格、其他15行业等本钱、等待同样有效日数仍未站回的事件。",
+        "check_6m": "首次连续三日站上60日均线确认后的下一收盘起126日，比较涨跌、相对市场、前低风险、等待日数相同的记录。",
+        "check_12m": "同样以252个有效交易日比较；再按原卖出年份剔除2007及2015、按卖出年共同抽样，基金报告未到期和重叠。",
+        "difference": "固定原卖出与原买回，不构建第三套交易方案。把此前仅作普通趋势交易对照的站回条件用作风险复查，独立量化日后又跌与共同市场反弹的贡献。",
+        "scope": {
+          "cutoff": "2023-12-29",
+          "market": "中国A股",
+          "object": "16个原行业，四只行业基金及新能源车补充对照，均沿用已冻结原件",
+          "horizon": "卖出至原买回和复查后126、252个交易日",
+          "available_at": "收盘后判断，下一有报价收盘起算。原成交时点固定，基金到期按市场开市日。",
+          "fees": "既有卖出买回按原单边万五，等待期现金不计息，价格观察不另收费，含分红资料资格同原审查。",
+          "regime": "价格指数分类可能变化，基金上市较晚，报价缺日不能用后见价格补。"
+        },
+        "sources": [
+          {
+            "role": "primary",
+            "date": "2018-09-14",
+            "publisher": "Greenwood、Shleifer、You，Journal of Financial Economics",
+            "origin": "Bubbles for Fama, 美国行业及国际行业组合",
+            "url": "https://doi.org/10.1016/j.jfineco.2018.09.002",
+            "locator": "正式版开头及作者工作稿表1、第1节，https://www.nber.org/system/files/working_papers/w23191/w23191.pdf",
+            "finding": "涨幅很大之后回撤风险增加并不等于此后的平均涨幅必低。原论文涨幅与本地定义不同，本次沿用本地原件。"
+          },
+          {
+            "role": "counter",
+            "date": "2016-09-01",
+            "publisher": "Kent Daniel 与 Tobias Moskowitz，作者公开期刊正文",
+            "origin": "Momentum crashes，美国赢家减输家股票组合，1927至2013",
+            "url": "https://kentdaniel.net/papers/published/jfe_16.pdf",
+            "locator": "表2及周围分析，1927年1月至2013年3月动量最差月份与同月市场收益",
+            "finding": "大跌后市场快速反弹时此前的输家可强烈反弹，需排除共同市场变化。并非直接检验中国行业的站回条件。"
+          }
+        ]
+      }
     }
   ],
   "verified_edges": [
