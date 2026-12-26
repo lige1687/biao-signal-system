@@ -1,0 +1,60 @@
+{
+  "schema_version": "remote-astra-task-state/1",
+  "topic": "us-tech-semicap-real-cycle-2026-12-25",
+  "owner_window": "antigravity-divergent-path-a-20261225",
+  "claimed_at": "2026-12-25T15:12:00+00:00",
+  "updated_at": "2026-12-25T15:36:00+00:00",
+  "base_commit": "4155b4d",
+  "governance_version": "experiment-backtest-principles v1.3 (2026-12-25) / Path A",
+  "status": "completed_0_adopt_1_watch_9_reject",
+  "verdict_summary": {
+    "ADOPT": [],
+    "WATCH_FREEZE_ONLY": [
+      "P4c_realrate_dfii10_weekly_w50"
+    ],
+    "REJECT": [
+      "P1a_semi_capex_yoy_gt25",
+      "P1a_semi_capex_yoy_top20",
+      "P1b_semi_inv_glut_gt50",
+      "P2a_cloud_capex_decel",
+      "P2b_cloud_capex_ocf_top20",
+      "P3a_elec_invship_rise",
+      "P3b_semi_orders_slow",
+      "P4a_credit_baa10y_weekly",
+      "P4a_credit_baa10y_monthly",
+      "P4b_fci_nfci_weekly (ALFRED Kalman lookahead disqualified)",
+      "P4c_realrate_dfii10_monthly",
+      "P4b_x_P4c_two_valve_macro_brake (ALFRED disqualified)",
+      "P4a_x_P4c_unrevised_combo"
+    ]
+  },
+  "owned_paths": [
+    "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/claim.lock",
+    "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/task-state.json",
+    "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/fetch_real_cycle_data.py",
+    "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/run_real_cycle_study.py",
+    "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/run_plateau_and_combo_22y.py",
+    "docs/experiments/raw/us-tech-semicap-real-cycle-2026-12-25/gate1_real_cycle_health.json",
+    "docs/experiments/raw/us-tech-semicap-real-cycle-2026-12-25/xbrl_quarterly_pillars_2010_2025.csv",
+    "docs/experiments/raw/us-tech-semicap-real-cycle-2026-12-25/real_cycle_study_results_2026_12_25.json",
+    "docs/experiments/raw/us-tech-semicap-real-cycle-2026-12-25/plateau_and_combo22y_2026_12_25.json",
+    "docs/experiments/raw/us-tech-semicap-real-cycle-2026-12-25/independent_audit_real_cycle_2026_12_25.json",
+    "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/RESEARCH-DRAFT.md",
+    "tests/unit/test_us_tech_real_cycle_study.py",
+    "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/ACCEPTANCE-PROMPT.md",
+    "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/handoff-manifest.json"
+  ],
+  "independent_audit": {
+    "artifact": "docs/experiments/raw/us-tech-semicap-real-cycle-2026-12-25/independent_audit_real_cycle_2026_12_25.json",
+    "repro_metrics_checked": 193,
+    "max_abs_cagr_diff": 0.0,
+    "max_abs_sharpe_diff": 0.0,
+    "max_abs_mdd_diff": 0.0,
+    "alfred_killshots": [
+      "NFCI absent pre-2011-05 & +0.47/+0.54 Mar-2020 Kalman lookahead",
+      "STLFSI4 absent pre-2022 & PCA revision"
+    ]
+  },
+  "handoff_branch": "research/us-tech-semicap-2026-12-25",
+  "handoff_base_commit": "7dae199854805b38a9f59a8c1f4aef8f628ced2b"
+}

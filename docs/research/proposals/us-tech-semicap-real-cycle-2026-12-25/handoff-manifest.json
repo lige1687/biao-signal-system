@@ -1,0 +1,224 @@
+{
+  "schema_version": "cross-machine-handoff-manifest/1",
+  "generated_at": "2026-12-26T02:36:03.773672+00:00",
+  "source_machine": "MacBook-Pro (biao-queue-20260930)",
+  "target_branch": "research/us-tech-semicap-2026-12-25",
+  "base_branch": "origin/main",
+  "base_commit": "7dae199854805b38a9f59a8c1f4aef8f628ced2b",
+  "topics": [
+    {
+      "id": "us-tech-semicap-tone-2026-12-25",
+      "verdict": "ELIMINATE",
+      "draft": "docs/research/proposals/us-tech-semicap-tone-2026-12-25/RESEARCH-DRAFT.md",
+      "audit": "docs/experiments/raw/us-tech-semicap-tone-2026-12-25/independent_audit_2026_12_25.json"
+    },
+    {
+      "id": "us-tech-semicap-real-cycle-2026-12-25",
+      "verdict": "0_ADOPT__1_WATCH_FREEZE_ONLY__9_REJECT",
+      "draft": "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/RESEARCH-DRAFT.md",
+      "audit": "docs/experiments/raw/us-tech-semicap-real-cycle-2026-12-25/independent_audit_real_cycle_2026_12_25.json",
+      "acceptance_prompt": "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/ACCEPTANCE-PROMPT.md"
+    }
+  ],
+  "external_cache_redownload": {
+    "required_for_unit_tests": false,
+    "required_for_audit_verification": false,
+    "notes": "Raw free public corpora (~346 MB on Pro ~/.lei_signal_lab/cache/) are excluded from Git. Re-run fetch_real_corpora.py and fetch_real_cycle_data.py on the main computer only if full from-scratch corpus regeneration is desired. Four /Users/liyongbiao/... strings inside gate1_health.json are preserved untouched as original runtime audit trace.",
+    "commands": [
+      "python3 docs/research/proposals/us-tech-semicap-tone-2026-12-25/fetch_real_corpora.py",
+      "python3 docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/fetch_real_cycle_data.py"
+    ]
+  },
+  "file_count": 27,
+  "files": [
+    {
+      "path": "docs/experiments/raw/us-tech-semicap-real-cycle-2026-12-25/gate1_real_cycle_health.json",
+      "bytes": 2300,
+      "eol": "lf",
+      "public": true,
+      "sha256": "b0d63da65d0d00c047649dacbb0a992e596705c16b89ee81e736b36071286310"
+    },
+    {
+      "path": "docs/experiments/raw/us-tech-semicap-real-cycle-2026-12-25/independent_audit_real_cycle_2026_12_25.json",
+      "bytes": 394739,
+      "eol": "lf",
+      "public": true,
+      "sha256": "294aca5d0b543dd0b6510a6d76c421cdfffd0888a4021f9fbb2b5d8f1084914c"
+    },
+    {
+      "path": "docs/experiments/raw/us-tech-semicap-real-cycle-2026-12-25/plateau_and_combo22y_2026_12_25.json",
+      "bytes": 103207,
+      "eol": "lf",
+      "public": true,
+      "sha256": "ed3d8d163c444fcf094b02f21f803481e67e16aaba8449e6e16f34c768635cb1"
+    },
+    {
+      "path": "docs/experiments/raw/us-tech-semicap-real-cycle-2026-12-25/real_cycle_study_results_2026_12_25.json",
+      "bytes": 750256,
+      "eol": "lf",
+      "public": true,
+      "sha256": "03ec486a4391a2dda9a5525ea209ffe74b1303b37700e1f416d74b14bc8a8dc0"
+    },
+    {
+      "path": "docs/experiments/raw/us-tech-semicap-real-cycle-2026-12-25/xbrl_quarterly_pillars_2010_2025.csv",
+      "bytes": 5992,
+      "eol": "lf",
+      "public": true,
+      "sha256": "daeebbe411be7043460b58de047b4b982224ad78c2fed10dabbadfdbcb06b141"
+    },
+    {
+      "path": "docs/experiments/raw/us-tech-semicap-tone-2026-12-25/gate1_health.json",
+      "bytes": 23453,
+      "eol": "lf",
+      "public": true,
+      "sha256": "2b4fa839a57e7258cb2d46a6b5451ddbf95cac308fae07d3abdead22108a0815"
+    },
+    {
+      "path": "docs/experiments/raw/us-tech-semicap-tone-2026-12-25/independent_audit_2026_12_25.json",
+      "bytes": 125866,
+      "eol": "lf",
+      "public": true,
+      "sha256": "aafb35fa442872637ad664b176b4d5720fc89eadff23a0f39f04623f8e6d2653"
+    },
+    {
+      "path": "docs/experiments/raw/us-tech-semicap-tone-2026-12-25/quarterly_panel_2008_2025.csv",
+      "bytes": 75635,
+      "eol": "lf",
+      "public": true,
+      "sha256": "16869ceca2e48a1042acd06d0222019ba045b61839814d48c528e94874ea6e61"
+    },
+    {
+      "path": "docs/experiments/raw/us-tech-semicap-tone-2026-12-25/robustness_diagnostics_2026_12_25.json",
+      "bytes": 231416,
+      "eol": "lf",
+      "public": true,
+      "sha256": "8dc52f31c5bbfd03e60554eaaac3047e239721167c8121b0239f2091a09b9106"
+    },
+    {
+      "path": "docs/experiments/raw/us-tech-semicap-tone-2026-12-25/study_results_2026_12_25.json",
+      "bytes": 595124,
+      "eol": "lf",
+      "public": true,
+      "sha256": "96a7e27020a7c008f5baf261bb05dbd99979e9b559477528e5333079115a7c2e"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/ACCEPTANCE-PROMPT.md",
+      "bytes": 12832,
+      "eol": "lf",
+      "public": true,
+      "sha256": "ff442695c098c66fc5caa8ff53c10c28d8a43ac78763c64a48b1ed3286157085"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/RESEARCH-DRAFT.md",
+      "bytes": 9305,
+      "eol": "lf",
+      "public": true,
+      "sha256": "f8293f4c97efe142ff54ae7e90de3888ee7e97b29924e2b88f4e15acaa61c426"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/claim.lock",
+      "bytes": 152,
+      "eol": "lf",
+      "public": true,
+      "sha256": "87c93911448fa85ff9e1caec2dda539c34ff2631347930a9e17a113bcb0bfed4"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/fetch_real_cycle_data.py",
+      "bytes": 7354,
+      "eol": "lf",
+      "public": true,
+      "sha256": "60ea429e21430aa14a2720f68420c931dacebb9ebc6b13ced3a197e88e2a2cec"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/run_plateau_and_combo_22y.py",
+      "bytes": 12084,
+      "eol": "lf",
+      "public": true,
+      "sha256": "dac0a61378c7f9bf32a9329a3fa153cea4e8c2a4c9628e6a56319e602829b439"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/run_real_cycle_study.py",
+      "bytes": 46672,
+      "eol": "lf",
+      "public": true,
+      "sha256": "c5a65efd662c90aa43862c568c83b072300d3d4e661a8dbc7e211f66e21dd6e5"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/task-state.json",
+      "bytes": 2922,
+      "eol": "lf",
+      "public": true,
+      "sha256": "cf72d4b133b7eaf6f3ab99f654af22e0d4aa58a01825234182f5fa926fbdd453"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-tone-2026-12-25/RESEARCH-DRAFT.md",
+      "bytes": 11656,
+      "eol": "lf",
+      "public": true,
+      "sha256": "6869160f27d2be1591c13364e01b99f2c7138c693b20df8edd76c5b4dbb627c2"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-tone-2026-12-25/claim.lock",
+      "bytes": 158,
+      "eol": "lf",
+      "public": true,
+      "sha256": "ce8c1bcbb79ded558dd2a62fdeaea376ac3329a4e1e54b183ceb593ef6837972"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-tone-2026-12-25/fetch_real_corpora.py",
+      "bytes": 32303,
+      "eol": "lf",
+      "public": true,
+      "sha256": "490bfe92f021ea5f1c20a085527bcf3df201bad3c4696b7ab9dd5e4aced095ac"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-tone-2026-12-25/gate1_data_health_check.py",
+      "bytes": 38106,
+      "eol": "lf",
+      "public": true,
+      "sha256": "fb615034d9304f23a4e42ebc537b0d479894323c15cf491750154f99990dac67"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-tone-2026-12-25/run_robustness_diagnostics.py",
+      "bytes": 19240,
+      "eol": "lf",
+      "public": true,
+      "sha256": "d87220f46ca7679ce147268fe0013ff1269e8dcf5c3819c514f6fbb80083a812"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-tone-2026-12-25/run_tone_study.py",
+      "bytes": 57550,
+      "eol": "lf",
+      "public": true,
+      "sha256": "b2873d8fbd333456d771a62b38bef13cae1b35ecc7c35d9853eb2c3a1f4ef456"
+    },
+    {
+      "path": "docs/research/proposals/us-tech-semicap-tone-2026-12-25/task-state.json",
+      "bytes": 2501,
+      "eol": "lf",
+      "public": true,
+      "sha256": "ab93957646d5845a40b8bf957b573f0b86fe5495e7fd3b3b82def3ab7864857c"
+    },
+    {
+      "path": "tests/unit/test_us_tech_gate1_health.py",
+      "bytes": 19967,
+      "eol": "lf",
+      "public": true,
+      "sha256": "4a3e3a580c28716072a847d6689c8c0def06172a2c51ae7e0815dd7bd6943983"
+    },
+    {
+      "path": "tests/unit/test_us_tech_real_cycle_study.py",
+      "bytes": 4249,
+      "eol": "lf",
+      "public": true,
+      "sha256": "d78b76e1dda62f026399aa0ad467d641ae8b3745f0f26509ce9baf041cba0d87"
+    },
+    {
+      "path": "tests/unit/test_us_tech_tone_study.py",
+      "bytes": 5188,
+      "eol": "lf",
+      "public": true,
+      "sha256": "ca5957d855406c15453e22218109b51a128ce1fde9421b079155473cc111caae"
+    }
+  ]
+}
