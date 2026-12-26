@@ -449,6 +449,284 @@
      "conclusion_cn": "只否定凭一家公司销售、营业利润和利润率同升就保证主题基金在同年跑赢全球基金。不能反过来当作卖出依据。"
     }
    ]
+  },
+  {
+   "id": "ve-tri-market-us-cn-hk-portfolio-and-prem-cap-20261205",
+   "date": "2026-12-05",
+   "report": "docs/experiments/tri-market-us-cn-hk-portfolio-2026-12-05.md",
+   "findings": [],
+   "verdict": "mixed",
+   "one_liner_cn": "稳健大盘组(513500+510300+159920)三市场等权择时11年年化+9.78%(开发超同仓+1.85点/近三年+3.97点)、最惨回撤-16.86%(满仓-26.73%)",
+   "source_sha256": "d52c89736fd46e3fdc76445fc756742a5433414308b777e356748af81b096851"
+  },
+  {
+   "id": "revision-tri-market-price-chain-20261226",
+   "date": "2026-12-26",
+   "report": "docs/experiments/portfolio-calendar-cohorts-2026-12-26.md",
+   "supersedes": "ve-tri-market-us-cn-hk-portfolio-and-prem-cap-20261205",
+   "one_liner_cn": "暂停引用原三市场组合中依赖两只跨境基金旧合成市价的精确收益和回撤，待按真实成交价及份额变化复算。",
+   "correction": {
+    "subject": "三市场组合的跨境基金市价回报",
+    "terms": [
+     [
+      "三市场",
+      "三地组合",
+      "中美港",
+      "513500",
+      "513100"
+     ],
+     [
+      "收益",
+      "回撤",
+      "市价",
+      "市价回报",
+      "年化",
+      "超额",
+      "多赚",
+      "最惨跌幅"
+     ]
+    ],
+    "kind": "limited",
+    "scope_cn": "只限12月5日三市场原稿中使用该市价序列的结果。拆分停牌的事实保留，其他证据各自核对，尚不能判断原策略排名会否逆转。",
+    "reason_cn": "在2018年12月24日至26日两次记录间，纳指基金成交收盘从2.194元跌到2.120元，跌3.37%，旧合成市价却跌8.67%，该段无分红拆分。"
+   },
+   "verdict": "mixed",
+   "evidence": [
+    {
+     "section": "三市场旧报告的场内市价复核（2026-12-26）",
+     "sha256": "376e6ea95574ad34181a4f4e25243e521b1a155bd02253215c8137ac0bbaa560"
+    }
+   ],
+   "findings": [
+    {
+     "match": {
+      "signal": "research_correction",
+      "subject": "三市场组合的跨境基金市价回报"
+     },
+     "direction": "neutral",
+     "confidence": "observed",
+     "conclusion_cn": "暂停引用原三市场组合中依赖两只跨境基金旧合成市价的精确收益和回撤，待按真实成交价及份额变化复算。",
+     "metrics_cn": "在2018年12月24日至26日两次记录间，纳指基金成交收盘从2.194元跌到2.120元，跌3.37%，旧合成市价却跌8.67%，该段无分红拆分。只限12月5日三市场原稿中使用该市价序列的结果。拆分停牌的事实保留，其他证据各自核对，尚不能判断原策略排名会否逆转。"
+    }
+   ]
+  },
+  {
+   "id": "revision-tri-market-coverage-20261226",
+   "date": "2026-12-26",
+   "report": "docs/experiments/portfolio-price-audit-2026-12-26.md",
+   "supersedes": "revision-tri-market-price-chain-20261226",
+   "one_liner_cn": "继续暂停引用原三市场组合依赖旧合成市价的收益、回撤及排名。",
+   "correction": {
+    "subject": "三市场组合的跨境基金市价回报",
+    "terms": [
+     [
+      "三市场",
+      "三地组合",
+      "三个市场",
+      "中美港",
+      "513500",
+      "513100"
+     ],
+     [
+      "收益",
+      "回撤",
+      "市价",
+      "合成价",
+      "基金价格",
+      "复权",
+      "年化",
+      "超额",
+      "多赚",
+      "最大跌幅",
+      "最惨跌幅",
+      "净值增长记零",
+      "分红拆分",
+      "分配凭证"
+     ]
+    ],
+    "kind": "limited",
+    "scope_cn": "本次缩小对权益变化的断言，保留定价异议。分段价格不等于持有人总回报。两地各半的调仓比较不因此作废。",
+    "reason_cn": "2018年12月24日至26日，纳指基金两次收盘价间跌3.37%，旧算法算成跌8.67%。所见表内未标记分红或拆分，完整分配及份额变动凭证待核。"
+   },
+   "verdict": "mixed",
+   "evidence": [
+    {
+     "section": "三市场合成市价的证据边界（2026-12-26）",
+     "sha256": "0ff6b61758ac68e81dfb978c7f3c2cca625244962fca97b7d1ca6fdd6fb0ff1a"
+    }
+   ],
+   "findings": [
+    {
+     "match": {
+      "signal": "research_correction",
+      "subject": "三市场组合的跨境基金市价回报"
+     },
+     "direction": "neutral",
+     "confidence": "observed",
+     "conclusion_cn": "继续暂停引用原三市场组合依赖旧合成市价的收益、回撤及排名。",
+     "metrics_cn": "2018年12月24日至26日，纳指基金两次收盘价间跌3.37%，旧算法算成跌8.67%。所见表内未标记分红或拆分，完整分配及份额变动凭证待核。本次缩小对权益变化的断言，保留定价异议。分段价格不等于持有人总回报。两地各半的调仓比较不因此作废。"
+    }
+   ]
+  },
+  {
+   "id": "ve-us50-cn25-hk25-china-bucket-20261205",
+   "date": "2026-12-05",
+   "report": "docs/experiments/us50-cn25-hk25-china-bucket-2026-12-05.md",
+   "findings": [],
+   "verdict": "mixed",
+   "one_liner_cn": "稳健组(513500+510300+159920)11年+11.40%(中国内逆波动+11.53%)、收益波动比0.971/0.982",
+   "source_sha256": "2e08e5807100b38cf196fc50f2aae4a558fd6aaa6de74d6560a739639caf4d68"
+  },
+  {
+   "id": "revision-us-half-synthetic-20261226",
+   "date": "2026-12-26",
+   "report": "docs/experiments/portfolio-synthetic-dependencies-2026-12-26.md",
+   "supersedes": "ve-us50-cn25-hk25-china-bucket-20261205",
+   "one_liner_cn": "暂停引用美股占一半研究中跨过问题区间、使用旧合成价格的收益、回撤、排名和统计结论。",
+   "correction": {
+    "subject": "美股一半、境内与港股各四分之一的组合",
+    "terms": [
+     [
+      "美股占一半",
+      "美股一半",
+      "美股半仓",
+      "美股50%",
+      "美国一半",
+      "美国占一半",
+      "美股占50%",
+      "美国50%",
+      "美股五成"
+     ],
+     [
+      "胜过",
+      "更好",
+      "收益",
+      "增益",
+      "搭配",
+      "比较",
+      "回撤",
+      "终值",
+      "排名",
+      "分散",
+      "组合",
+      "国内",
+      "港股",
+      "配置",
+      "靠不靠谱",
+      "年化",
+      "显著",
+      "历史表现",
+      "价格",
+      "证明"
+     ]
+    ],
+    "kind": "limited",
+    "scope_cn": "不据此否定后来独立起算的比较。仍须核对初始状态和原始输入，不能将其直接作为采用依据。",
+    "reason_cn": "原计算用同一条增长记录给持仓估值。整手账户和按连续比例换算的金额也需分开核实。"
+   },
+   "verdict": "mixed",
+   "evidence": [
+    {
+     "section": "美股占一半的历史比较（2026-12-26）",
+     "sha256": "3ecc10a4f7d5ee07f33f1d12fdba21ea8f93559ea2bbc3f78d5a43ead91880d7"
+    }
+   ],
+   "findings": [
+    {
+     "match": {
+      "signal": "research_correction",
+      "subject": "美股一半、境内与港股各四分之一的组合"
+     },
+     "direction": "neutral",
+     "confidence": "observed",
+     "conclusion_cn": "暂停引用美股占一半研究中跨过问题区间、使用旧合成价格的收益、回撤、排名和统计结论。",
+     "metrics_cn": "原计算用同一条增长记录给持仓估值。整手账户和按连续比例换算的金额也需分开核实。不据此否定后来独立起算的比较。仍须核对初始状态和原始输入，不能将其直接作为采用依据。"
+    }
+   ]
+  },
+  {
+   "id": "ap-zero-sell-dca-mature-account-dilution-20261206",
+   "date": "2026-12-06",
+   "report": "docs/experiments/zero-sell-dynamic-dca-rebal-2026-12-06.md",
+   "findings": [],
+   "verdict": "mixed",
+   "one_liner_cn": "账户滚至七八十万至两三百万元后，每月1万元新钱不足总资产1%，2020疫情与2022杀估值期间纯零卖出与极少卖出混合时间加权最大回撤仍停在-21.59%至-23.41%",
+   "source_sha256": "3fda53c6ee612dd9c91aeba9a346dc811d8e68eb62df80d5cb50004a4d5d7736"
+  },
+  {
+   "id": "revision-monthly-cash-synthetic-20261226",
+   "date": "2026-12-26",
+   "report": "docs/experiments/portfolio-synthetic-dependencies-2026-12-26.md",
+   "supersedes": "ap-zero-sell-dca-mature-account-dilution-20261206",
+   "one_liner_cn": "暂停引用每月新钱研究中受旧价格影响的全期成绩、老账户后段表现和必须减仓的规模分界。",
+   "correction": {
+    "subject": "每月新钱能否替代老仓卖出",
+    "terms": [
+     [
+      "零卖出",
+      "新钱再平衡",
+      "只用新钱",
+      "每月新钱",
+      "新钱调仓",
+      "新钱纠偏",
+      "新增资金纠偏",
+      "靠新增资金",
+      "新增资金能否",
+      "存量账户",
+      "大账户",
+      "百万账户",
+      "只靠每月",
+      "每月1万元新钱",
+      "不卖旧仓",
+      "零卖动态"
+     ],
+     [
+      "最大跌幅",
+      "少跌",
+      "回撤",
+      "收益",
+      "比较",
+      "排名",
+      "终值",
+      "费用",
+      "替代",
+      "代替",
+      "稀释",
+      "再平衡",
+      "调仓",
+      "减仓",
+      "纠偏",
+      "要卖",
+      "多少万",
+      "规模",
+      "历史表现",
+      "分界",
+      "有效"
+     ]
+    ],
+    "kind": "limited",
+    "scope_cn": "保留固定不卖和定投规则的定义。另日从头投入的账户只列待核，不据此判错，也不据此实施。",
+    "reason_cn": "买入时按收盘价算手数，记账和再分配却用了有争议的增长序列，改看净值仍可能受影响。"
+   },
+   "verdict": "mixed",
+   "evidence": [
+    {
+     "section": "每月新钱与已有持仓（2026-12-26）",
+     "sha256": "0e6060a118227910c2e0a5c0c1041cd37a1da00315d18fe58e51368a88d121d5"
+    }
+   ],
+   "findings": [
+    {
+     "match": {
+      "signal": "research_correction",
+      "subject": "每月新钱能否替代老仓卖出"
+     },
+     "direction": "neutral",
+     "confidence": "observed",
+     "conclusion_cn": "暂停引用每月新钱研究中受旧价格影响的全期成绩、老账户后段表现和必须减仓的规模分界。",
+     "metrics_cn": "买入时按收盘价算手数，记账和再分配却用了有争议的增长序列，改看净值仍可能受影响。保留固定不卖和定投规则的定义。另日从头投入的账户只列待核，不据此判错，也不据此实施。"
+    }
+   ]
   }
  ]
 }
