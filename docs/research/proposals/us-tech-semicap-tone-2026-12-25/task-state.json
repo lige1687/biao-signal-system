@@ -1,0 +1,48 @@
+{
+  "schema_version": "remote-astra-task-state/1",
+  "topic": "us-tech-semicap-tone-2026-12-25",
+  "owner_window": "teamwork-milestone0-4d261ef8",
+  "claimed_at": "2026-12-25T08:59:17.958648+00:00",
+  "base_commit": "4155b4d",
+  "status": "completed_eliminated",
+  "verdict": "ELIMINATE",
+  "owned_paths": [
+    "docs/research/proposals/us-tech-semicap-tone-2026-12-25/claim.lock",
+    "docs/research/proposals/us-tech-semicap-tone-2026-12-25/task-state.json",
+    "docs/research/proposals/us-tech-semicap-tone-2026-12-25/fetch_real_corpora.py",
+    "docs/research/proposals/us-tech-semicap-tone-2026-12-25/gate1_data_health_check.py",
+    "docs/research/proposals/us-tech-semicap-tone-2026-12-25/run_tone_study.py",
+    "docs/research/proposals/us-tech-semicap-tone-2026-12-25/run_robustness_diagnostics.py",
+    "docs/experiments/raw/us-tech-semicap-tone-2026-12-25/gate1_health.json",
+    "docs/experiments/raw/us-tech-semicap-tone-2026-12-25/quarterly_panel_2008_2025.csv",
+    "docs/experiments/raw/us-tech-semicap-tone-2026-12-25/study_results_2026_12_25.json",
+    "docs/experiments/raw/us-tech-semicap-tone-2026-12-25/robustness_diagnostics_2026_12_25.json",
+    "docs/experiments/raw/us-tech-semicap-tone-2026-12-25/independent_audit_2026_12_25.json",
+    "docs/research/proposals/us-tech-semicap-tone-2026-12-25/RESEARCH-DRAFT.md",
+    "tests/unit/test_us_tech_gate1_health.py",
+    "tests/unit/test_us_tech_tone_study.py"
+  ],
+  "pre_claim_scan": {
+    "scanned_task_states": [
+      "docs/research/proposals/remote-astra-2026-09-30/task-state.json"
+    ],
+    "scanned_ownership_doc": "docs/archive/handoffs-plans/remote-astra-queue-2026-09-30/OWNERSHIP-AND-DEDUP.md",
+    "scanned_ledger_files": 0,
+    "conflicts": []
+  },
+  "updated_at": "2026-12-25T10:05:00+00:00",
+  "gate1_result": {
+    "gate1_status": "FAIL_TECHNICAL_SINGLE_TICKER_AMD",
+    "sec_checks_passed": "6/6",
+    "transcript_checks_passed": "5/6 (AMD 2020Q4-2021Q2 3-quarter upstream gap; 564/576 = 97.9% overall; leave-AMD-out verified identical)",
+    "artifact": "docs/experiments/raw/us-tech-semicap-tone-2026-12-25/gate1_health.json"
+  },
+  "independent_audit": {
+    "verdict": "ELIMINATE",
+    "lookahead_violations": 0,
+    "backtest_repro_max_cagr_diff": 0.0,
+    "backtest_repro_max_sharpe_diff": 0.0,
+    "artifact": "docs/experiments/raw/us-tech-semicap-tone-2026-12-25/independent_audit_2026_12_25.json",
+    "draft_report": "docs/research/proposals/us-tech-semicap-tone-2026-12-25/RESEARCH-DRAFT.md"
+  }
+}

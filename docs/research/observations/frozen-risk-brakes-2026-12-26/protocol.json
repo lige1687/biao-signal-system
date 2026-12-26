@@ -1,0 +1,36 @@
+{
+  "schema_version": "frozen-risk-brake-observation/1.0",
+  "created_at": "2026-12-26",
+  "stage": "frozen_readonly_observation_only",
+  "production_authorized": false,
+  "signal_observation_started": false,
+  "no_retuning_rule": "以下两项候选在 2004–2026 历史数据上的全部参数已永久冻结，禁止回溯改阈值、改均线周期或直接接入实盘买卖/定投指令；仅待未来新行情自然积累前向记录后再复盘。",
+  "candidates": [
+    {
+      "id": "obs-hv-brake-weekly-band2-sma200-20261225",
+      "name_cn": "周频 2% 缓冲 200 日线配周频高波动减半仓刹车",
+      "source_report": "docs/experiments/low-turnover-hv-brake-portfolio-2026-12-25.md",
+      "source_protocol": "docs/research/proposals/low-turnover-hv-brake-portfolio-2026-12-25/PROTOCOL.md",
+      "frozen_rule": "每周最后一个交易日收盘评估：趋势通道采用 200 日均线上下 2% 缓冲滞回；高波动刹车采用前一日 20 日真实波幅占收盘价比例处于近一年前 20%（ATR20_pct_pctl(t-1) > 0.80）时将对应活跃槽位目标仓位减半，减半及空仓部分严格保留为现金不挪仓。",
+      "key_watch_risks": [
+        "相对满仓一直持有存在 2.2–4.2 个百分点/年牛市踏空代价",
+        "主组合历史双边年化换手 285.5% 略超 250% 严门槛",
+        "高波日境内跨市场基金存在溢折价与流动性滑点，前向须实测真实场内溢价与成交偏差"
+      ],
+      "forward_review_horizon": "未来新行情至少完整经历 12 个月及至少 1 轮显著高波动回撤窗口后复盘"
+    },
+    {
+      "id": "obs-dfii10-realrate-weekly-w50-20261225",
+      "name_cn": "美国 10 年期通胀保值实际利率（DFII10）周频急升半仓刹车",
+      "source_report": "docs/experiments/us-tech-semicap-real-cycle-2026-12-25.md",
+      "source_manifest": "docs/research/proposals/us-tech-semicap-real-cycle-2026-12-25/handoff-manifest.json",
+      "frozen_rule": "每周五收盘取美联储官方零修订 10 年期实际利率（DFII10），当过去 126 个交易日累计上行超过 +0.75 个百分点时，次一交易日将美股科技/半导体风险槽位目标仓位上限降至 50%（零息现金），条件解除后恢复。",
+      "key_watch_risks": [
+        "22 年历史仅发生 5 次事件，剔除 2022 年后近 16 年 5 只美股基金相对等暴露基准全部转负",
+        "跨两轮累计 56 组变体未通过多重检验校正",
+        "既有防重复库已记录 10 年期实际利率与 2 年期美债收益率高度重合（相关性 +0.98），前向复盘必须核对相对现役美股双防线是否有独立增量"
+      ],
+      "forward_review_horizon": "按周只读记录触发日志，至少经历 1–2 次完整利率急升周期后复盘，不提前升格生产"
+    }
+  ]
+}

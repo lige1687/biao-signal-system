@@ -1,0 +1,108 @@
+{
+  "schema_version": "remote-astra-task-state/1",
+  "task_id": "squeeze-breakout-etf-2026-12-25",
+  "topic": "squeeze-breakout-etf",
+  "owner_window": "teamwork-2be2faed-2dfc-4535-80aa-98b3dfd5f4ac",
+  "status": "halted_stage1_fail",
+  "claimed_at": "2026-12-25T09:00:37.120937+00:00",
+  "updated_at": "2026-12-25T09:02:55.887636+00:00",
+  "base_commit": "4155b4db7ccd14674eff2e29dfaf102d2ac3e5f9",
+  "locked_params": {
+    "version": "1.0.0",
+    "confirmation": "daily_close",
+    "warmup_bars": 275,
+    "bb_period": 20,
+    "bb_ddof": 0,
+    "bbw_pctl_window": 252,
+    "bbw_pctl_method": "empirical_mid_rank",
+    "squeeze_on_pctl_max": 0.2,
+    "squeeze_setup_lookback": 5,
+    "squeeze_setup_min_days": 3,
+    "squeeze_setup_prev_bbw_pctl_max": 0.25,
+    "box_window": 20,
+    "box_amp_max": 0.12,
+    "strong_pause_high_window": 252,
+    "strong_pause_floor_ratio_min": 0.85,
+    "volume_ma_window": 20,
+    "volume_ratio_min": 1.5,
+    "positive_trend_sma_period": 120,
+    "positive_trend_lag_period": 120,
+    "negative_atr_period": 20,
+    "negative_atr_method": "simple_average_tr_nan0",
+    "negative_atr_pctl_window": 252,
+    "negative_atr_pctl_max": 0.8,
+    "stage1_gate_window": [
+      "2016-08-24",
+      "2026-09-07"
+    ],
+    "stage1_oos_start": "2022-01-01",
+    "stage1_thresholds": {
+      "total_broad_base_10y_min": 30,
+      "a_share_broad_base_10y_min": 15,
+      "oos_broad_base_min": 10
+    },
+    "split_adjustments": {
+      "513100.SS": {
+        "before_date": "2022-01-13",
+        "volume_multiplier": 5.0
+      }
+    },
+    "exclusions": [
+      "dual_ma_bull_confirmed",
+      "sma200_sharp_dip_bull_candle_add",
+      "fixed_ma_meta_label_prob_filter",
+      "bonds",
+      "gold",
+      "intraday"
+    ]
+  },
+  "locked_params_sha256": "647caf3e8b89737ced721f72b40263373a8664576d4a1dc600e97492bf3813e1",
+  "exclusions": [
+    "dual_ma_bull_confirmed",
+    "sma200_sharp_dip_bull_candle_add",
+    "fixed_ma_meta_label_prob_filter",
+    "bonds",
+    "gold",
+    "intraday"
+  ],
+  "independent_draft_path": "docs/research/proposals/squeeze-breakout-etf-2026-12-25/RESEARCH-DRAFT.md",
+  "raw_output_dir": "docs/experiments/raw/squeeze-breakout-etf-2026-12-25",
+  "owned_paths": [
+    "docs/research/proposals/squeeze-breakout-etf-2026-12-25/claim.lock",
+    "docs/research/proposals/squeeze-breakout-etf-2026-12-25/task-state.json",
+    "docs/research/proposals/squeeze-breakout-etf-2026-12-25/RESEARCH-DRAFT.md",
+    "docs/experiments/raw/squeeze-breakout-etf-2026-12-25/dataset_manifest.json",
+    "docs/experiments/raw/squeeze-breakout-etf-2026-12-25/stage1_trigger_count.py",
+    "docs/experiments/raw/squeeze-breakout-etf-2026-12-25/stage1_results.json",
+    "docs/experiments/raw/squeeze-breakout-etf-2026-12-25/test_stage1_rules.py"
+  ],
+  "forbidden_concurrent_writes": [
+    "docs/experiments/registry.json",
+    "docs/experiments/INDEX.md",
+    "docs/research/definitions.v1.json",
+    "docs/system-architecture-and-decisions-2026-09-04.md",
+    "docs/next-steps-master-plan-2026-09-02.md",
+    "docs/research/proposals/remote-astra-2026-09-30/task-state.json",
+    "docs/research/proposals/us-tech-semicap-tone-2026-12-25/task-state.json",
+    "configs/*",
+    "src/*",
+    "tests/*"
+  ],
+  "pre_claim_scan": {
+    "scanned_task_states": [
+      "docs/research/proposals/remote-astra-2026-09-30/task-state.json",
+      "docs/research/proposals/us-tech-semicap-tone-2026-12-25/task-state.json"
+    ],
+    "scanned_ownership_doc": "docs/archive/handoffs-plans/remote-astra-queue-2026-09-30/OWNERSHIP-AND-DEDUP.md",
+    "conflicts": []
+  },
+  "halted_at": "2026-12-25T09:02:55.887636+00:00",
+  "halt_reason": "Stage 1 Pre-Check Hard Gate FAILED: a_share_broad_base_10y = 13 < 15 (OOS = 3 across 7 A-share broad-base ETFs). Per R3, stopped at Stage 1 descriptive statistics without parameter relaxation or Stage 2 backtest.",
+  "stage1_gate_summary": {
+    "status": "FAIL",
+    "total_broad_base_10y": 49,
+    "a_share_broad_base_10y": 13,
+    "oos_broad_base": 18,
+    "a_share_broad_base_oos": 3
+  }
+}
