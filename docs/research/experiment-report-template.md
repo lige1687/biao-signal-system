@@ -4,16 +4,24 @@
 
 > 适用：新建或实质重做的策略实验、收益回测、结果比较与归因报告。
 >
-> 必读规范：`docs/research/experiment-backtest-principles.md` v1.1。
-> 定义涉及因子、信号、风险或基准时，另读 `docs/research/definition-standard.md` v1.1.0。
+> 必读规范：`docs/research/experiment-backtest-principles.md` v1.3（旧冻结实验维持原绑定 `legacy_frozen_studies: keep_original_bindings`）。
+> 定义涉及因子、信号、风险或基准时，另读 `docs/research/definition-standard.md` v1.2.0。
 >
 > 使用时复制本文件并删除方括号提示；不能回答的项目写“尚未验证”及影响，不能
 > 静默删除。结案文件仍放在 `docs/experiments/`，并遵守根目录 `AGENTS.md` 的日期、
 > 大白话结论、`registry.json` 登记和 `INDEX.md` 导航约定。
 
-规范版本：`experiment-backtest-principles.md` v1.2（旧实验沿用旧快照）
+规范版本：`experiment-backtest-principles.md` v1.3（旧实验沿用旧快照）
 
-当前模板版本：1.2.1，2026-09-30；补原文映射、方法适配与简单基线退化披露。
+当前模板版本：1.3.0，2026-12-25；补双路径信号路由（`signal_nature` / `routing_path`）、去聚类独立事件窗口对照（`raw_triggers vs independent_event_windows`）及多指标组合增量裁决（`incremental_combination_verdict`）。
+
+`signal_nature`: `[macro_causal / technical_pattern / mixed]`
+
+`routing_path`: `[Path A: environment_score / position_cap / risk_brake | Path B: cross_market_conditional_excess -> auxiliary_filter / quality_tier / booster]`
+
+`raw_triggers vs independent_event_windows`: `[填写按市场及 IS/OOS 统计的原始触发次数 vs 同 ISO 周聚合、滚动 5 交易日/7 自然日敏感性及原生/QDII 同指数去重后的独立事件窗口数]`
+
+`incremental_combination_verdict`: `[ADOPT / WATCH / REJECT；简述共同有效样本边界、非共线检验、IS/OOS 一致性、成本敏感性及适用边界]`
 
 策略规格版本：[版本或不适用原因]
 
@@ -63,6 +71,12 @@ Universe：精确名单/动态规则、选择时间与理由、成员历史可�
 | 原文判断及章节 | 本轮可计算代理 | 保留/省略条件 | 观察与行动时点 | 尚未回答的实际用途 |
 | --- | --- | --- | --- | --- |
 | [逐条对应] | [精确版本与公式] | [不能把部分替完整] | [不偷用后来确认] | [明确局限] |
+
+### 独立事件窗口与多指标增量摘要（`raw_triggers vs independent_event_windows` & `incremental_combination_verdict`）
+
+| 信号/候选指标 | `signal_nature` | `routing_path` | `raw_triggers vs independent_event_windows`（含 ISO 周 / 滚动 5d / QDII 去重） | 共同样本与正交/暴露控制结果 | `incremental_combination_verdict` 与适用边界 |
+| --- | --- | --- | --- | --- | --- |
+| [主信号/候选] | [macro_causal / technical_pattern] | [Path A / Path B] | [IS/OOS/跨市场明细] | [等暴露或条件超额/费用检验] | [ADOPT / WATCH / REJECT + 边界] |
 
 资格产物及SHA：[引用]。完整安排观察/有效机会/成熟标签/不同日期/事件段：[分开列]。每期训练与共同评价支持、模型字段数：[实际数量]。决定：[有限估计/仅描述/仅资格]；看结果前的理由：[为什么此方法能回答这个窄问题，为什么不能外推]。
 

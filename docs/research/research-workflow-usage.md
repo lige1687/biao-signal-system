@@ -75,7 +75,18 @@ PYTHONPATH=src python3 scripts/run_factor_lab.py --workflow-contract NEW_FREEZE_
 | 未见资料 | 可检测本入口日志中的同内容/重叠已评价标签；历史未接入脚本的接触史还需主控读取真实交接，不能自动保证所有过去资料未见 |
 | 任意程序/操作系统 | 没有禁止任意脚本的权限沙箱；本入口不承担恶意重写代码、凭据和日志的安全认证 |
 
-技术分支拒绝情绪、宽度、宏观和生产用途；公共数学工具的存在不授权本负责人运行这些研究。
+`scripts/run_factor_lab.py --workflow-contract` 自动化技术适配器分支（含 `src/lei_signal/research/workflow.py` 中对 `OUT_OF_SCOPE` / `sentiment_agent` 定义卡的守卫）保持纯技术因子作用域，拒绝情绪、宽度、宏观和生产用途；公共数学工具的存在不授权该 CLI 技术适配器分支运行这些研究。关于宏观/宽度定位与跨路径组合的仓库级治理口径，见下文 2026-12-25 增补与 [mission 1.2.0](lei-factor-research-mission.md)。
+
+
+## 2026-12-25：双路径研究分流与独立事件窗口规范（仓库治理口径）
+
+围绕低频信号、宏观指标、模型及因子，仓库正式规范（`research-question-method-standard.md` 1.3.0、`factor-increment-evidence-standard.md` 1.2.0、`experiment-backtest-principles.md` v1.3、`experiment-report-template.md` 1.3.0、`lei-factor-research-mission.md` 1.2.0）确立以下衔接原则，并与上述 `--workflow-contract` CLI 入口保持职责边界清晰（`legacy_frozen_studies` 维持 `keep_original_bindings` 不变）：
+
+1. **先去聚类计数，取消单市场硬次数一刀切**：禁止再用“单市场原始触发次数低于固定阈值（如 `>= 15`）”直接终止 Stage 1；必须同时披露 `raw_triggers` 与 `independent_event_windows`（同市场同 ISO 周聚合、滚动 5 交易日/7 自然日敏感性、同指数原生与 QDII 去重，按市场与 IS/OOS 分层）。
+2. **双路径分流**：
+   - **Path A（宏观 / 经济机制 / 宽度 / 波动率状态）**：定位为**环境打分、仓位上限或风险刹车**（辅助定位，非独立日频择时）；须用事后等暴露降杠杆诊断对照剥离现金拖累，验证净回撤与夏普改善。
+   - **Path B（纯技术量价形态）**：锁定参数零事后调参，通过跨市场 ETF 扩池与长历史检验相对同前提（`SMA120`/`SMA200`）常规/随机买入的**条件超额收益**；有效但低频时定位为**辅助入场过滤、质量分级或仓位加码器**，而非独立日频主策略。
+3. **受控增量结合**：上述 `--workflow-contract` CLI 技术分支守卫保持原样；在各自完成独立验证的前提下，跨路径或候选多指标结合通过独立验证脚本在两端对齐的共同有效样本上开展非共线与成本后增量评估，在报告模板 `1.3.0` 中输出 `ADOPT / WATCH / REJECT` 及适用边界。
 
 
 ## 2026-09-30：先有可核查的研究设计再运行
