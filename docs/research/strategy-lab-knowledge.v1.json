@@ -1,6 +1,6 @@
 {
   "schema": "strategy-lab-knowledge/1.0",
-  "updated_at": "2026-12-25",
+  "updated_at": "2026-12-26",
   "purpose": "收敛 LEI 842 份历史实验与 Strategy Lab 四大战役实证中已证伪的雷区（Anti-Patterns）和已证实的适用边界（Verified Edges），新开题前强制检索，杜绝重复踩坑。",
   "anti_patterns": [
     {
@@ -4344,6 +4344,28 @@
       "boundary": "三季报披露的期货为12月到期合约，绝不能推定12月24日仍同等持有；须等2027年1月下旬四季报公布后逐项复核是否续持与杠杆比例变化。",
       "report": "docs/ops/work-progress/convergence-32fund-execution-2026-12-25.md",
       "status": "verified_edge"
+    },
+    {
+      "id": "ve-cloud-compute-contract-boundary-20261226",
+      "domain": "sector_rotation",
+      "title": "全球算力需求观察要分开客户使用、签约年限、机房交付和集团现金",
+      "keywords": [
+        "算力需求",
+        "微软",
+        "谷歌",
+        "亚马逊",
+        "Meta",
+        "合同兑现",
+        "云服务",
+        "人工智能",
+        "算力利用率"
+      ],
+      "scope": "只用作需求侧财报口径边界，未实证验证预测能力",
+      "evidence": "全球云服务支出同比从43%升至55%，微软部分交付延至2027年上半年。四家近一年经营现金扣现金购建余量同比少70%，微软一年内待确认商业金额增29%、更远期增98%。只看付费和交付变化，不能把支出当芯片用量。",
+      "report": "docs/experiments/cloud-compute-demand-2026-12-26.md",
+      "status": "verified_edge",
+      "boundary": "只确认合同期限和支出不能代替实际付费。半年偏强伴延期，一年设备增速或放缓属于前瞻判断，待近端合同、续租与新增容量收费复核。没有验证交易用途或单独回报。",
+      "family_key": "cloud_compute_demand"
     }
   ]
 }
