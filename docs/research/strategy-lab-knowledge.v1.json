@@ -3870,6 +3870,102 @@
         "originals": []
       },
       "change_decision": "refresh"
+    },
+    {
+      "id": "ap-alt-inventory-brand-20261226",
+      "domain": "stock_selection",
+      "title": "直接用芯片企业总库存改善营收预测，或按单一药名判断所有适应症批准状态",
+      "keywords": [
+        "另类数据",
+        "库存增速",
+        "存货同比",
+        "半导体库存",
+        "药名",
+        "适应症",
+        "FDA",
+        "加速批准",
+        "Project Confirm"
+      ],
+      "scope": "2016至2022年末美国16家半导体公司年报，2013至2018年美国肿瘤药加速批准已取片段，限经营预测和资料归类。",
+      "evidence": "半导体16家公司99次预测，加入存货增速差后，次年收入增速平均多错0.12个百分点。肿瘤药46条可复核的加速批准记录中，只按药名给一种五周年状态至少错6条。保留按适应症回查的办法。",
+      "report": "docs/experiments/alternative-data-pilot-2026-12-26.md",
+      "status": "permanently_eliminated",
+      "economic_reason": "总库存既可能是主动备货也可能是需求转弱。相同药品用于不同患者的审批可以相反。",
+      "retest_trigger": "有可分结构的事前存货、订单及独立时期再验销售；四表与历次批文完整后重核全体。半年核资料变化，一年核到期收入，药品到五周年才评价。",
+      "failure_type": "role_mismatch",
+      "forbidden_scope": "不以该版本扩大预测或据此买卖，不把药名或批准结果直接当作商业化成功。",
+      "preserved_kernel": "保留原报存货、批文原句、适应症、批准及后续日期用作事实核查，无交易许可。",
+      "family_key": "alternative-data-source-validation",
+      "family_trial_count": 1,
+      "evidence_review": {
+        "topic": "AI另类数据研发一期：公开原始文本和监管统计能否在现成数据之外改善低频行业研究的事实核对及经营量预测",
+        "decision": "difference",
+        "prior": "12月14日的行业出货库存比受事后修订影响，12月23日的出货与基金回报不能混用。12月26日公司年报旧题只问利润与回报。FDA已给出每条批准的结局，不需要重造审批库。",
+        "missing": "旧数据表没有公司原申报存货。尚不知道它能否改善次年收入判断。也不知道用单一药名标签表示适应症在五年时会错多少。",
+        "difference": "不重跑行业月度库存或基金择时。A按公司首次年报而非修订统计取库存，预测下一年销售。B只测同一药品不同适应症状态的压缩损失，不预测疗效。",
+        "counter": "备货可能是供应短缺或预期订单，不等于积压。会计减值会改动入账成本。跨适应症临床试验证据不同，同一状态的治疗也未必改善生存。",
+        "change_if": "新增数据须在同样本降低平均绝对误差且剔除任一年方向一致才考虑扩大；按药名最优事后归类仍会错且能回指原文才保留逐项资料。无原件停用。",
+        "baseline": "同样本扩展窗口回归只用当年营收增长；同一药名强行给一个五周年状态，以事后众数求最低可能错行。另比收入增速原样延续、历史均值及把任一转正当全药转正。",
+        "check_6m": "半年只复核新增原报标签、首次披露时间和审批变更，按相同对象查漏配，未成熟不判输赢。",
+        "check_12m": "一年复核届时到期的次年收入误差及相同算法的变动；审批只在每条五周年到期、重核原始批文后比较。没有新独立样本不升级。",
+        "scope": {
+          "cutoff": "2023-12-31",
+          "market": "美国上市申报及美国监管",
+          "object": "预存半导体三组公司及癌症加速批准适应症",
+          "horizon": "下一财年和逐条五周年",
+          "available_at": "首份原年报提交后，标签按后续首份年报；FDA于2026年12月26日抓取，仅回顾事件日期，不复原当时网页",
+          "fees": "不交易，免费本机小样本",
+          "regime": "美国收入准则更替、公司标签变更，2022年末美国加速批准制度调整，跨期谨慎"
+        },
+        "comparison": {
+          "purpose": "other",
+          "without": "沿用财报营收增长与药名层面标签，核对只看现成资料能做到什么",
+          "baseline": "相同年份同一模型拿掉存货，药名最优单状态",
+          "why": "不让模型自由度以外的数据变化制造改善，给单标签尽可能有利的比较",
+          "simple": "历史均值、增速不变；药名任一转正",
+          "institution": "标普全球和科睿唯安已有专业数据库，无同批历史授权与预测成绩，无法声称超过机构；FDA分适应症原表直接可用。",
+          "frequency": "年报按年核，监管事件月度核，研究阶段手动按需更新",
+          "failure": "当时申报不可还原、改善依赖年份、药名和适应症无法匹配时不扩大"
+        },
+        "sources": [
+          {
+            "role": "primary",
+            "publisher": "NVIDIA",
+            "origin": "2023 Form 10-K",
+            "date": "2023-02-24",
+            "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm",
+            "locator": "Item 7, Gross Margin and Inventory Provisions",
+            "finding": "库存损失包括现存货和采购承诺，后者不在库存余额内。"
+          },
+          {
+            "role": "counter",
+            "publisher": "Hwang Jung Lee Yang",
+            "origin": "Contemporary Accounting Research 38 pp 676-706",
+            "date": "2020-12-10",
+            "url": "https://doi.org/10.1111/1911-3846.12635",
+            "locator": "期刊摘要末段，限方向性线索",
+            "finding": "库存投资随销售上升与下降的反应不同，简单线性差未必反映缺货与调整成本。"
+          },
+          {
+            "role": "primary",
+            "publisher": "FDA",
+            "origin": "OCE accelerated approval guidance announcement",
+            "date": "2023-03-24",
+            "url": "https://www.fda.gov/news-events/press-announcements/fda-issues-draft-guidance-aimed-improving-oncology-clinical-trials-accelerated-approval",
+            "locator": "开头及确证试验要求，原表另查Project Confirm",
+            "finding": "加速批准后仍要验证临床获益。"
+          },
+          {
+            "role": "counter",
+            "publisher": "Liu Kesselheim Cliff",
+            "origin": "JAMA confirmatory trial outcome assessment",
+            "date": "2024-04-07",
+            "url": "https://jamanetwork.com/journals/jama/fullarticle/2817337",
+            "locator": "Methods and results, confirmatory trials",
+            "finding": "使用试验终点独立评估，不宜将转常规批准等同生存或生活质量改善。批准名单与FDA同源。"
+          }
+        ]
+      }
     }
   ],
   "verified_edges": [
