@@ -3966,6 +3966,92 @@
           }
         ]
       }
+    },
+    {
+      "id": "ap-grid-solar-transmission-20261226",
+      "domain": "sector_rotation",
+      "title": "仅凭电网或光伏龙头收入、营业利润和利润率同升，断言对应主题基金当年必胜全球宽基",
+      "keywords": [
+        "电网设备",
+        "光伏",
+        "GRID",
+        "TAN",
+        "ACWI",
+        "伊顿",
+        "晶科能源",
+        "现有电网增容",
+        "产业地图",
+        "预期差"
+      ],
+      "scope": "2022年末材料与2023年公开年度结果。仅否定充分条件，不否定行业价值或其他入场方式。",
+      "evidence": "优先跟踪现有电网增容，暂不追加行业基金。2023年伊顿美洲电气和晶科能源的收入、营业利润及利润率都提高，电网基金涨21.34%，光伏基金跌26.85%，全球宽基涨22.22%。 2025年两个主题都跑赢，说明不能把2023年的反例改写成永久看空。",
+      "report": "docs/experiments/grid-solar-transmission-2026-12-26.md",
+      "status": "permanently_eliminated",
+      "economic_reason": "客户节省费用、供应商盈利与基金覆盖不同。业务权重和价格条件都可能抵消盈利增长。",
+      "retest_trigger": "同日预测初版和基金当时持仓可核时再查预期差。有多家电网业主的验收、复购和供应商分项利润与收款时，重看实际受益。取得三只基金完整含息序列和真实可得时间后，按提前登记的等候办法比较。半年一年和三年各按原期限核对。",
+      "forbidden_scope": "单一龙头增长就保证对应主题基金当年跑赢全球股票基金。",
+      "preserved_kernel": "分开看实际交付、利润率、回款、定价和基金持仓，可用于进一步取证。",
+      "family_key": "grid-solar-commercialisation-case",
+      "family_trial_count": 1,
+      "evidence_review": {
+        "topic": "全球产业地图 电网设备交付与利润能否传到行业基金 对照光伏扩产和宽基",
+        "decision": "experiment",
+        "prior": "已有基本面组F5案例证实每股盈利上升股东仍可亏损。原行业择时及算力合同未比较电网与光伏的产能、交付、利润和基金映射。没有同题到期结论。",
+        "missing": "同为电气化需求，供给约束是否能让销售传到利润，以及主题持有人是否跑赢全球宽基，原题未覆盖。",
+        "counter": "美国能源部报告2022年已存在变压器短缺，这既可能提高价格也可能妨碍交付，公开短缺可能早已计价。晶科的新产品也可能抵御扩产。",
+        "change_if": "公司经营利润及利润率未随收入提高则撤回利润兑现，若兑现仍落后全球基金则放弃必然跑赢的推断。",
+        "baseline": "不增加主题，持有全球股票基金ACWI，并对照GRID与TAN每年初各半。",
+        "check_6m": "半年按当时可见的伊顿美洲电气销售、营业利润率和基金含分红结果逐项与同比和全球宽基比，缺值不判。",
+        "check_12m": "一年核同口径营业利润与利润率、两只基金相对全球股票基金和两主题各半的差额及最大跌幅，三年结论未到期不计命中。",
+        "scope": {
+          "cutoff": "2022-12-30",
+          "market": "全球电气化产业与美股上市基金，美元",
+          "object": "伊顿美洲电气、晶科能源，GRID、TAN与ACWI",
+          "horizon": "2023自然年，2024和2025只列反例，另留半年一年和三年前向观察",
+          "available_at": "只将2022年12月30日之前的原报告作为历史输入。之后发行人回报仅用作核对。",
+          "fees": "基金内费已计，历史为自然年含息事实不扣个人税费，前向按双边各0.1%比较。",
+          "regime": "美国当时已公布支持本土变压器生产，贸易限制、补贴与成分变化不倒推。"
+        },
+        "sources": [
+          {
+            "role": "primary",
+            "url": "https://www.eaton.com/us/en-us/company/news-insights/news-releases/2022/eaton-reports-record-third-quarter-2022-results.html",
+            "date": "2022-11-01",
+            "publisher": "Eaton",
+            "origin": "伊顿三季度公司分部披露",
+            "locator": "Electrical Americas",
+            "finding": "美洲电气季度销售同比增长18%，营业利润率23.5%，在手订单按可比口径增加97%。"
+          },
+          {
+            "role": "counter",
+            "url": "https://www.energy.gov/policy/articles/supply-chain-crisis-facing-nations-electric-grid",
+            "date": "2022-12-12",
+            "publisher": "U.S. Department of Energy",
+            "origin": "美国能源部电网部件厂商及行业访谈",
+            "locator": "The Supply Chain Crisis Facing the Nation’s Electric Grid 开头供需调查",
+            "finding": "变压器等部件已短缺，电网交付受供给限制。短缺当时已公开，订单不一定能变为销量。"
+          },
+          {
+            "role": "counter",
+            "url": "https://www.iea.org/reports/solar-pv-global-supply-chains/executive-summary",
+            "date": "2022-07-07",
+            "publisher": "International Energy Agency",
+            "origin": "IEA全球光伏供应链制造产能研究",
+            "locator": "Executive summary 全球组件制造能力与需求",
+            "finding": "2021年底硅片、电池、组件产能至少为需求两倍，但多晶硅仍有短缺。"
+          }
+        ],
+        "comparison": {
+          "purpose": "sector",
+          "without": "不加产业基金，按原宽基参与，保留两行业都不选。",
+          "baseline": "全球股票基金ACWI美元含分红年度回报",
+          "why": "全球跨行业机会成本，同一上市市场交易币种。",
+          "simple": "每年初两行业等额不动，另报各自全年自然回报及双方经营数据同比。",
+          "institution": "参照国际能源署供需拆解和发行人指数持有法，无同成本主动机构可复制记录。",
+          "frequency": "依原件披露查新，月度重看相对表现，半年一年复核，三年到期。",
+          "failure": "只在选中的个案看对、基金业务错配、估值收缩或缺历史预期，都不能证明可赚超额。"
+        }
+      }
     }
   ],
   "verified_edges": [
