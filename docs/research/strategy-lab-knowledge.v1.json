@@ -3442,6 +3442,34 @@
       "retest_trigger": "除非有新的带事前公告时间戳的下游订单与资本开支反转验证体系，否则不重开定投延后补投或按月猜底部测试。",
       "report": "docs/experiments/periodic-execution-2026-12-24.md",
       "status": "permanently_eliminated"
+    },
+    {
+      "id": "ap-industry-heat-index-reliability-20261226",
+      "domain": "sector_rotation",
+      "title": "不能把申万行业少数大跌中的减持成绩直接当成行业基金普遍有效的卖出依据",
+      "keywords": [
+        "行业过热",
+        "半导体",
+        "电子",
+        "通信",
+        "电力设备",
+        "新能源",
+        "60日均线",
+        "回落15%",
+        "减半",
+        "卖早"
+      ],
+      "scope": "原过热两版本独立复核，价格与基金资料截止2023年12月29日",
+      "evidence": "原两版可复现，但16个老行业去掉2007和2015年启动的减持后，年均只比持有多0.16和0.69个百分点，最大回撤改善消失。四只基金同日起满仓，按开市日计时，两版年均分别落后同平均持股0.86和0.71个百分点。仅供观察。",
+      "report": "docs/experiments/cn-sector-heat-exit-independent-2026-12-26.md",
+      "status": "permanently_eliminated",
+      "economic_reason": "基金跟踪对象、分红口径、可交易时间与行业指数不同，2007年和2015年每版合计31次卖出，集中度高。",
+      "retest_trigger": "补齐分红与交易日、当时可选基金及独立行业周期后，在另有授权时再评估。保留期未开。",
+      "failure_type": "denominator_or_composition_bias",
+      "forbidden_scope": "直接按固定老行业价格指数历史推定实际行业基金通用减持指令有效",
+      "preserved_kernel": "风险复查；半导体仅两次，通信与电子基金上市以后无交易，新能源两版均明显卖早。",
+      "family_key": "BUBBLES_FOR_FAMA_OVERHEAT_ZONE",
+      "family_trial_count": 2
     }
   ],
   "verified_edges": [
