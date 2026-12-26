@@ -1,0 +1,2719 @@
+{
+  "schema_version": "squeeze-breakout-stage1-results/1",
+  "generated_at": "2026-12-25T09:02:33.695442+00:00",
+  "gate_window": [
+    "2016-08-24",
+    "2026-09-07"
+  ],
+  "oos_start": "2022-01-01",
+  "warmup_bars": 275,
+  "gate_summary": {
+    "total_broad_base_10y": 49,
+    "a_share_broad_base_10y": 13,
+    "oos_broad_base": 18,
+    "in_sample_broad_base_10y": 31
+  },
+  "gate_result": {
+    "passed": false,
+    "status": "FAIL",
+    "checks": {
+      "total_broad_base_10y": {
+        "actual": 49,
+        "required_min": 30,
+        "passed": true
+      },
+      "a_share_broad_base_10y": {
+        "actual": 13,
+        "required_min": 15,
+        "passed": false
+      },
+      "oos_broad_base": {
+        "actual": 18,
+        "required_min": 10,
+        "passed": true
+      }
+    }
+  },
+  "broad_base_10y_by_market": {
+    "A_SHARE": {
+      "total": 13,
+      "in_sample": 10,
+      "oos": 3
+    },
+    "HK_QDII": {
+      "total": 1,
+      "in_sample": 0,
+      "oos": 1
+    },
+    "US": {
+      "total": 22,
+      "in_sample": 10,
+      "oos": 12
+    },
+    "US_QDII": {
+      "total": 13,
+      "in_sample": 11,
+      "oos": 2
+    }
+  },
+  "broad_base_10y_by_year": {
+    "2017": 6,
+    "2018": 3,
+    "2019": 8,
+    "2020": 4,
+    "2021": 10,
+    "2023": 3,
+    "2024": 6,
+    "2025": 5,
+    "2026": 4
+  },
+  "a_share_broad_10y_by_year": {
+    "2017": 2,
+    "2019": 3,
+    "2020": 3,
+    "2021": 2,
+    "2025": 3
+  },
+  "broad_base_10y_funnel": {
+    "evaluable_bars": 30262,
+    "squeeze_setup": 5942,
+    "plus_box_amp": 5919,
+    "plus_strong_pause": 4233,
+    "plus_breakout_close": 321,
+    "plus_volume_ok": 56,
+    "plus_positive_trend": 49,
+    "plus_negative_restraint": 49,
+    "no_squeeze_breakout_diagnostic": 65
+  },
+  "a_share_broad_10y_funnel": {
+    "evaluable_bars": 14590,
+    "squeeze_setup": 2693,
+    "plus_box_amp": 2692,
+    "plus_strong_pause": 1448,
+    "plus_breakout_close": 80,
+    "plus_volume_ok": 18,
+    "plus_positive_trend": 13,
+    "plus_negative_restraint": 13,
+    "no_squeeze_breakout_diagnostic": 17
+  },
+  "sector_summary_10y": {
+    "a_share_sector_total": 18,
+    "a_share_sector_oos": 4,
+    "us_sector_total": 22,
+    "us_sector_oos": 8
+  },
+  "hk_index_proxy_summary_10y": {
+    "^HSI": {
+      "total": 1,
+      "in_sample": 0,
+      "oos": 1
+    },
+    "hkHSTECH": {
+      "total": 1,
+      "in_sample": 0,
+      "oos": 1
+    }
+  },
+  "supplemental_full_history_summary": {
+    "broad_base_total": 78,
+    "a_share_broad_total": 13,
+    "sector_total": 82
+  },
+  "per_ticker": [
+    {
+      "ticker": "510300.SS",
+      "name": "沪深300ETF",
+      "market": "A_SHARE",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "2013-01-04",
+      "raw_end_date": "2026-09-07",
+      "evaluable_start_10y": "2016-08-24",
+      "evaluable_end_10y": "2026-09-07",
+      "window_10y": {
+        "total": 4,
+        "in_sample": 4,
+        "oos": 0,
+        "by_year": {
+          "2017": 2,
+          "2019": 1,
+          "2020": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2437,
+          "squeeze_setup": 510,
+          "plus_box_amp": 510,
+          "plus_strong_pause": 277,
+          "plus_breakout_close": 18,
+          "plus_volume_ok": 6,
+          "plus_positive_trend": 4,
+          "plus_negative_restraint": 4,
+          "no_squeeze_breakout_diagnostic": 5
+        },
+        "triggers": [
+          {
+            "date": "2017-08-25",
+            "split": "IS",
+            "close": 3.201,
+            "box_high": 3.182,
+            "box_low": 3.037,
+            "box_amp": 0.0477,
+            "bbw_pctl_prev": 0.1567,
+            "atr20_pct_pctl_prev": 0.371,
+            "b200_diag": 28.8563
+          },
+          {
+            "date": "2017-10-09",
+            "split": "IS",
+            "close": 3.285,
+            "box_high": 3.272,
+            "box_low": 3.21,
+            "box_amp": 0.0193,
+            "bbw_pctl_prev": 0.0179,
+            "atr20_pct_pctl_prev": 0.006,
+            "b200_diag": 39.9205
+          },
+          {
+            "date": "2019-12-13",
+            "split": "IS",
+            "close": 3.477,
+            "box_high": 3.46,
+            "box_low": 3.315,
+            "box_amp": 0.0437,
+            "bbw_pctl_prev": 0.002,
+            "atr20_pct_pctl_prev": 0.002,
+            "b200_diag": 33.1453
+          },
+          {
+            "date": "2020-08-28",
+            "split": "IS",
+            "close": 4.426,
+            "box_high": 4.419,
+            "box_low": 4.131,
+            "box_amp": 0.0697,
+            "bbw_pctl_prev": 0.0734,
+            "atr20_pct_pctl_prev": 0.6567,
+            "b200_diag": 85.0955
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 3047,
+        "evaluable_start": "2014-03-03",
+        "evaluable_end": "2026-09-07",
+        "total": 4,
+        "in_sample": 4,
+        "oos": 0,
+        "by_year": {
+          "2017": 2,
+          "2019": 1,
+          "2020": 1
+        }
+      }
+    },
+    {
+      "ticker": "159915.SZ",
+      "name": "创业板ETF",
+      "market": "A_SHARE",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "2013-01-04",
+      "raw_end_date": "2026-09-07",
+      "evaluable_start_10y": "2016-08-24",
+      "evaluable_end_10y": "2026-09-07",
+      "window_10y": {
+        "total": 1,
+        "in_sample": 1,
+        "oos": 0,
+        "by_year": {
+          "2020": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2436,
+          "squeeze_setup": 479,
+          "plus_box_amp": 479,
+          "plus_strong_pause": 167,
+          "plus_breakout_close": 13,
+          "plus_volume_ok": 1,
+          "plus_positive_trend": 1,
+          "plus_negative_restraint": 1,
+          "no_squeeze_breakout_diagnostic": 1
+        },
+        "triggers": [
+          {
+            "date": "2020-12-21",
+            "split": "IS",
+            "close": 2.778,
+            "box_high": 2.706,
+            "box_low": 2.498,
+            "box_amp": 0.0833,
+            "bbw_pctl_prev": 0.1528,
+            "atr20_pct_pctl_prev": 0.1409,
+            "b200_diag": 46.4806
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 3046,
+        "evaluable_start": "2014-03-03",
+        "evaluable_end": "2026-09-07",
+        "total": 1,
+        "in_sample": 1,
+        "oos": 0,
+        "by_year": {
+          "2020": 1
+        }
+      }
+    },
+    {
+      "ticker": "510050.SS",
+      "name": "上证50ETF",
+      "market": "A_SHARE",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "2016-08-24",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2017-10-16",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 3,
+        "in_sample": 1,
+        "oos": 2,
+        "by_year": {
+          "2019": 1,
+          "2025": 2
+        },
+        "funnel": {
+          "evaluable_bars": 2158,
+          "squeeze_setup": 372,
+          "plus_box_amp": 372,
+          "plus_strong_pause": 232,
+          "plus_breakout_close": 10,
+          "plus_volume_ok": 3,
+          "plus_positive_trend": 3,
+          "plus_negative_restraint": 3,
+          "no_squeeze_breakout_diagnostic": 4
+        },
+        "triggers": [
+          {
+            "date": "2019-12-17",
+            "split": "IS",
+            "close": 2.722,
+            "box_high": 2.702,
+            "box_low": 2.572,
+            "box_amp": 0.0505,
+            "bbw_pctl_prev": 0.1329,
+            "atr20_pct_pctl_prev": 0.0179,
+            "b200_diag": 39.8342
+          },
+          {
+            "date": "2025-06-24",
+            "split": "OOS",
+            "close": 2.712,
+            "box_high": 2.705,
+            "box_low": 2.647,
+            "box_amp": 0.0219,
+            "bbw_pctl_prev": 0.002,
+            "atr20_pct_pctl_prev": 0.0099,
+            "b200_diag": 72.6016
+          },
+          {
+            "date": "2025-08-22",
+            "split": "OOS",
+            "close": 2.986,
+            "box_high": 2.919,
+            "box_low": 2.787,
+            "box_amp": 0.0474,
+            "bbw_pctl_prev": 0.2401,
+            "atr20_pct_pctl_prev": 0.2798,
+            "b200_diag": 91.2663
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2158,
+        "evaluable_start": "2017-10-16",
+        "evaluable_end": "2026-09-01",
+        "total": 3,
+        "in_sample": 1,
+        "oos": 2,
+        "by_year": {
+          "2019": 1,
+          "2025": 2
+        }
+      }
+    },
+    {
+      "ticker": "510500.SS",
+      "name": "中证500ETF",
+      "market": "A_SHARE",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "2016-08-24",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2017-10-16",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 3,
+        "in_sample": 2,
+        "oos": 1,
+        "by_year": {
+          "2021": 2,
+          "2025": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2158,
+          "squeeze_setup": 355,
+          "plus_box_amp": 355,
+          "plus_strong_pause": 278,
+          "plus_breakout_close": 21,
+          "plus_volume_ok": 5,
+          "plus_positive_trend": 3,
+          "plus_negative_restraint": 3,
+          "no_squeeze_breakout_diagnostic": 4
+        },
+        "triggers": [
+          {
+            "date": "2021-05-27",
+            "split": "IS",
+            "close": 6.098,
+            "box_high": 6.056,
+            "box_low": 5.766,
+            "box_amp": 0.0503,
+            "bbw_pctl_prev": 0.0893,
+            "atr20_pct_pctl_prev": 0.0655,
+            "b200_diag": 38.1165
+          },
+          {
+            "date": "2021-11-22",
+            "split": "IS",
+            "close": 6.713,
+            "box_high": 6.662,
+            "box_low": 6.407,
+            "box_amp": 0.0398,
+            "bbw_pctl_prev": 0.0575,
+            "atr20_pct_pctl_prev": 0.1369,
+            "b200_diag": 57.9758
+          },
+          {
+            "date": "2025-06-25",
+            "split": "OOS",
+            "close": 5.702,
+            "box_high": 5.641,
+            "box_low": 5.422,
+            "box_amp": 0.0404,
+            "bbw_pctl_prev": 0.0377,
+            "atr20_pct_pctl_prev": 0.0337,
+            "b200_diag": 75.2606
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2158,
+        "evaluable_start": "2017-10-16",
+        "evaluable_end": "2026-09-01",
+        "total": 3,
+        "in_sample": 2,
+        "oos": 1,
+        "by_year": {
+          "2021": 2,
+          "2025": 1
+        }
+      }
+    },
+    {
+      "ticker": "512100.SS",
+      "name": "中证1000ETF",
+      "market": "A_SHARE",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "2016-11-04",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2017-12-18",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {},
+        "funnel": {
+          "evaluable_bars": 2112,
+          "squeeze_setup": 398,
+          "plus_box_amp": 398,
+          "plus_strong_pause": 288,
+          "plus_breakout_close": 10,
+          "plus_volume_ok": 1,
+          "plus_positive_trend": 0,
+          "plus_negative_restraint": 0,
+          "no_squeeze_breakout_diagnostic": 0
+        },
+        "triggers": []
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2112,
+        "evaluable_start": "2017-12-18",
+        "evaluable_end": "2026-09-01",
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {}
+      }
+    },
+    {
+      "ticker": "159901.SZ",
+      "name": "深证100ETF",
+      "market": "A_SHARE",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "2016-08-24",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2017-10-16",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 2,
+        "in_sample": 2,
+        "oos": 0,
+        "by_year": {
+          "2019": 1,
+          "2020": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2157,
+          "squeeze_setup": 392,
+          "plus_box_amp": 392,
+          "plus_strong_pause": 165,
+          "plus_breakout_close": 8,
+          "plus_volume_ok": 2,
+          "plus_positive_trend": 2,
+          "plus_negative_restraint": 2,
+          "no_squeeze_breakout_diagnostic": 3
+        },
+        "triggers": [
+          {
+            "date": "2019-11-01",
+            "split": "IS",
+            "close": 2.399,
+            "box_high": 2.369,
+            "box_low": 2.236,
+            "box_amp": 0.0595,
+            "bbw_pctl_prev": 0.0813,
+            "atr20_pct_pctl_prev": 0.002,
+            "b200_diag": 37.0296
+          },
+          {
+            "date": "2020-12-30",
+            "split": "IS",
+            "close": 3.764,
+            "box_high": 3.729,
+            "box_low": 3.465,
+            "box_amp": 0.0762,
+            "bbw_pctl_prev": 0.1488,
+            "atr20_pct_pctl_prev": 0.121,
+            "b200_diag": 37.4032
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2157,
+        "evaluable_start": "2017-10-16",
+        "evaluable_end": "2026-09-01",
+        "total": 2,
+        "in_sample": 2,
+        "oos": 0,
+        "by_year": {
+          "2019": 1,
+          "2020": 1
+        }
+      }
+    },
+    {
+      "ticker": "588000.SS",
+      "name": "科创50ETF",
+      "market": "A_SHARE",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "2020-11-16",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2021-12-30",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {},
+        "funnel": {
+          "evaluable_bars": 1132,
+          "squeeze_setup": 187,
+          "plus_box_amp": 186,
+          "plus_strong_pause": 41,
+          "plus_breakout_close": 0,
+          "plus_volume_ok": 0,
+          "plus_positive_trend": 0,
+          "plus_negative_restraint": 0,
+          "no_squeeze_breakout_diagnostic": 0
+        },
+        "triggers": []
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 1132,
+        "evaluable_start": "2021-12-30",
+        "evaluable_end": "2026-09-01",
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {}
+      }
+    },
+    {
+      "ticker": "512000.SS",
+      "name": "券商ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2016-09-14",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2017-11-06",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 1,
+        "in_sample": 1,
+        "oos": 0,
+        "by_year": {
+          "2021": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2143,
+          "squeeze_setup": 376,
+          "plus_box_amp": 375,
+          "plus_strong_pause": 42,
+          "plus_breakout_close": 1,
+          "plus_volume_ok": 1,
+          "plus_positive_trend": 1,
+          "plus_negative_restraint": 1,
+          "no_squeeze_breakout_diagnostic": 1
+        },
+        "triggers": [
+          {
+            "date": "2021-12-09",
+            "split": "IS",
+            "close": 0.573,
+            "box_high": 0.569,
+            "box_low": 0.527,
+            "box_amp": 0.0797,
+            "bbw_pctl_prev": 0.1687,
+            "atr20_pct_pctl_prev": 0.121,
+            "b200_diag": 61.4336
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2143,
+        "evaluable_start": "2017-11-06",
+        "evaluable_end": "2026-09-01",
+        "total": 1,
+        "in_sample": 1,
+        "oos": 0,
+        "by_year": {
+          "2021": 1
+        }
+      }
+    },
+    {
+      "ticker": "512010.SS",
+      "name": "医药ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2016-08-24",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2017-10-17",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 5,
+        "in_sample": 5,
+        "oos": 0,
+        "by_year": {
+          "2019": 3,
+          "2020": 1,
+          "2021": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2156,
+          "squeeze_setup": 389,
+          "plus_box_amp": 379,
+          "plus_strong_pause": 74,
+          "plus_breakout_close": 9,
+          "plus_volume_ok": 5,
+          "plus_positive_trend": 5,
+          "plus_negative_restraint": 5,
+          "no_squeeze_breakout_diagnostic": 5
+        },
+        "triggers": [
+          {
+            "date": "2019-08-16",
+            "split": "IS",
+            "close": 0.417,
+            "box_high": 0.416,
+            "box_low": 0.385,
+            "box_amp": 0.0805,
+            "bbw_pctl_prev": 0.0933,
+            "atr20_pct_pctl_prev": 0.0456,
+            "b200_diag": 33.2878
+          },
+          {
+            "date": "2019-08-23",
+            "split": "IS",
+            "close": 0.44,
+            "box_high": 0.426,
+            "box_low": 0.385,
+            "box_amp": 0.1065,
+            "bbw_pctl_prev": 0.244,
+            "atr20_pct_pctl_prev": 0.0694,
+            "b200_diag": 42.619
+          },
+          {
+            "date": "2019-12-31",
+            "split": "IS",
+            "close": 0.474,
+            "box_high": 0.472,
+            "box_low": 0.445,
+            "box_amp": 0.0607,
+            "bbw_pctl_prev": 0.0139,
+            "atr20_pct_pctl_prev": 0.006,
+            "b200_diag": 44.3377
+          },
+          {
+            "date": "2020-01-09",
+            "split": "IS",
+            "close": 0.48,
+            "box_high": 0.475,
+            "box_low": 0.455,
+            "box_amp": 0.044,
+            "bbw_pctl_prev": 0.0813,
+            "atr20_pct_pctl_prev": 0.002,
+            "b200_diag": 57.2375
+          },
+          {
+            "date": "2021-07-01",
+            "split": "IS",
+            "close": 0.848,
+            "box_high": 0.842,
+            "box_low": 0.776,
+            "box_amp": 0.0851,
+            "bbw_pctl_prev": 0.121,
+            "atr20_pct_pctl_prev": 0.2282,
+            "b200_diag": 40.0817
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2156,
+        "evaluable_start": "2017-10-17",
+        "evaluable_end": "2026-09-01",
+        "total": 5,
+        "in_sample": 5,
+        "oos": 0,
+        "by_year": {
+          "2019": 3,
+          "2020": 1,
+          "2021": 1
+        }
+      }
+    },
+    {
+      "ticker": "512660.SS",
+      "name": "军工ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2016-08-24",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2017-10-16",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 2,
+        "in_sample": 1,
+        "oos": 1,
+        "by_year": {
+          "2020": 1,
+          "2023": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2158,
+          "squeeze_setup": 353,
+          "plus_box_amp": 347,
+          "plus_strong_pause": 86,
+          "plus_breakout_close": 3,
+          "plus_volume_ok": 2,
+          "plus_positive_trend": 2,
+          "plus_negative_restraint": 2,
+          "no_squeeze_breakout_diagnostic": 2
+        },
+        "triggers": [
+          {
+            "date": "2020-07-02",
+            "split": "IS",
+            "close": 0.848,
+            "box_high": 0.839,
+            "box_low": 0.801,
+            "box_amp": 0.0474,
+            "bbw_pctl_prev": 0.0377,
+            "atr20_pct_pctl_prev": 0.0893,
+            "b200_diag": 58.159
+          },
+          {
+            "date": "2023-03-03",
+            "split": "OOS",
+            "close": 1.168,
+            "box_high": 1.161,
+            "box_low": 1.096,
+            "box_amp": 0.0593,
+            "bbw_pctl_prev": 0.006,
+            "atr20_pct_pctl_prev": 0.0139,
+            "b200_diag": 70.9977
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2158,
+        "evaluable_start": "2017-10-16",
+        "evaluable_end": "2026-09-01",
+        "total": 2,
+        "in_sample": 1,
+        "oos": 1,
+        "by_year": {
+          "2020": 1,
+          "2023": 1
+        }
+      }
+    },
+    {
+      "ticker": "159928.SZ",
+      "name": "消费ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2016-08-24",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2017-10-16",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 2,
+        "in_sample": 2,
+        "oos": 0,
+        "by_year": {
+          "2019": 2
+        },
+        "funnel": {
+          "evaluable_bars": 2158,
+          "squeeze_setup": 429,
+          "plus_box_amp": 426,
+          "plus_strong_pause": 150,
+          "plus_breakout_close": 10,
+          "plus_volume_ok": 3,
+          "plus_positive_trend": 3,
+          "plus_negative_restraint": 2,
+          "no_squeeze_breakout_diagnostic": 2
+        },
+        "triggers": [
+          {
+            "date": "2019-06-20",
+            "split": "IS",
+            "close": 0.709,
+            "box_high": 0.708,
+            "box_low": 0.651,
+            "box_amp": 0.0876,
+            "bbw_pctl_prev": 0.0933,
+            "atr20_pct_pctl_prev": 0.3869,
+            "b200_diag": 64.2583
+          },
+          {
+            "date": "2019-08-27",
+            "split": "IS",
+            "close": 0.747,
+            "box_high": 0.739,
+            "box_low": 0.684,
+            "box_amp": 0.0804,
+            "bbw_pctl_prev": 0.1647,
+            "atr20_pct_pctl_prev": 0.0615,
+            "b200_diag": 45.4206
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2158,
+        "evaluable_start": "2017-10-16",
+        "evaluable_end": "2026-09-01",
+        "total": 2,
+        "in_sample": 2,
+        "oos": 0,
+        "by_year": {
+          "2019": 2
+        }
+      }
+    },
+    {
+      "ticker": "512580.SS",
+      "name": "环保ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2017-02-28",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2018-04-13",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 2,
+        "in_sample": 1,
+        "oos": 1,
+        "by_year": {
+          "2020": 1,
+          "2025": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2037,
+          "squeeze_setup": 309,
+          "plus_box_amp": 309,
+          "plus_strong_pause": 87,
+          "plus_breakout_close": 4,
+          "plus_volume_ok": 2,
+          "plus_positive_trend": 2,
+          "plus_negative_restraint": 2,
+          "no_squeeze_breakout_diagnostic": 3
+        },
+        "triggers": [
+          {
+            "date": "2020-12-15",
+            "split": "IS",
+            "close": 1.113,
+            "box_high": 1.108,
+            "box_low": 1.039,
+            "box_amp": 0.0664,
+            "bbw_pctl_prev": 0.1171,
+            "atr20_pct_pctl_prev": 0.4028,
+            "b200_diag": 45.5194
+          },
+          {
+            "date": "2025-12-26",
+            "split": "OOS",
+            "close": 1.304,
+            "box_high": 1.298,
+            "box_low": 1.221,
+            "box_amp": 0.0631,
+            "bbw_pctl_prev": 0.1687,
+            "atr20_pct_pctl_prev": 0.4702,
+            "b200_diag": 65.0417
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2037,
+        "evaluable_start": "2018-04-13",
+        "evaluable_end": "2026-09-01",
+        "total": 2,
+        "in_sample": 1,
+        "oos": 1,
+        "by_year": {
+          "2020": 1,
+          "2025": 1
+        }
+      }
+    },
+    {
+      "ticker": "512800.SS",
+      "name": "银行ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2017-08-03",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2018-09-14",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 3,
+        "in_sample": 3,
+        "oos": 0,
+        "by_year": {
+          "2019": 2,
+          "2021": 1
+        },
+        "funnel": {
+          "evaluable_bars": 1930,
+          "squeeze_setup": 359,
+          "plus_box_amp": 359,
+          "plus_strong_pause": 280,
+          "plus_breakout_close": 15,
+          "plus_volume_ok": 6,
+          "plus_positive_trend": 3,
+          "plus_negative_restraint": 3,
+          "no_squeeze_breakout_diagnostic": 3
+        },
+        "triggers": [
+          {
+            "date": "2019-06-19",
+            "split": "IS",
+            "close": 0.535,
+            "box_high": 0.529,
+            "box_low": 0.504,
+            "box_amp": 0.0496,
+            "bbw_pctl_prev": 0.1131,
+            "atr20_pct_pctl_prev": 0.0218,
+            "b200_diag": 58.6532
+          },
+          {
+            "date": "2019-12-17",
+            "split": "IS",
+            "close": 0.566,
+            "box_high": 0.563,
+            "box_low": 0.543,
+            "box_amp": 0.0368,
+            "bbw_pctl_prev": 0.0337,
+            "atr20_pct_pctl_prev": 0.002,
+            "b200_diag": 39.8342
+          },
+          {
+            "date": "2021-05-25",
+            "split": "IS",
+            "close": 0.643,
+            "box_high": 0.64,
+            "box_low": 0.608,
+            "box_amp": 0.0526,
+            "bbw_pctl_prev": 0.0813,
+            "atr20_pct_pctl_prev": 0.3433,
+            "b200_diag": 36.3285
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 1930,
+        "evaluable_start": "2018-09-14",
+        "evaluable_end": "2026-09-01",
+        "total": 3,
+        "in_sample": 3,
+        "oos": 0,
+        "by_year": {
+          "2019": 2,
+          "2021": 1
+        }
+      }
+    },
+    {
+      "ticker": "512400.SS",
+      "name": "有色ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2017-09-01",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2018-10-23",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {},
+        "funnel": {
+          "evaluable_bars": 1909,
+          "squeeze_setup": 311,
+          "plus_box_amp": 292,
+          "plus_strong_pause": 3,
+          "plus_breakout_close": 0,
+          "plus_volume_ok": 0,
+          "plus_positive_trend": 0,
+          "plus_negative_restraint": 0,
+          "no_squeeze_breakout_diagnostic": 0
+        },
+        "triggers": []
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 1909,
+        "evaluable_start": "2018-10-23",
+        "evaluable_end": "2026-09-01",
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {}
+      }
+    },
+    {
+      "ticker": "512200.SS",
+      "name": "地产ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2017-09-25",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2018-11-14",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {},
+        "funnel": {
+          "evaluable_bars": 1893,
+          "squeeze_setup": 351,
+          "plus_box_amp": 351,
+          "plus_strong_pause": 8,
+          "plus_breakout_close": 1,
+          "plus_volume_ok": 1,
+          "plus_positive_trend": 0,
+          "plus_negative_restraint": 0,
+          "no_squeeze_breakout_diagnostic": 0
+        },
+        "triggers": []
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 1893,
+        "evaluable_start": "2018-11-14",
+        "evaluable_end": "2026-09-01",
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {}
+      }
+    },
+    {
+      "ticker": "512980.SS",
+      "name": "传媒ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2018-01-19",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2019-03-13",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 2,
+        "in_sample": 1,
+        "oos": 1,
+        "by_year": {
+          "2020": 1,
+          "2023": 1
+        },
+        "funnel": {
+          "evaluable_bars": 1815,
+          "squeeze_setup": 329,
+          "plus_box_amp": 328,
+          "plus_strong_pause": 50,
+          "plus_breakout_close": 4,
+          "plus_volume_ok": 2,
+          "plus_positive_trend": 2,
+          "plus_negative_restraint": 2,
+          "no_squeeze_breakout_diagnostic": 2
+        },
+        "triggers": [
+          {
+            "date": "2020-08-24",
+            "split": "IS",
+            "close": 1.026,
+            "box_high": 1.019,
+            "box_low": 0.941,
+            "box_amp": 0.0829,
+            "bbw_pctl_prev": 0.1329,
+            "atr20_pct_pctl_prev": 0.5813,
+            "b200_diag": 85.8421
+          },
+          {
+            "date": "2023-03-17",
+            "split": "OOS",
+            "close": 0.73,
+            "box_high": 0.714,
+            "box_low": 0.661,
+            "box_amp": 0.0802,
+            "bbw_pctl_prev": 0.1131,
+            "atr20_pct_pctl_prev": 0.5536,
+            "b200_diag": 54.2224
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 1815,
+        "evaluable_start": "2019-03-13",
+        "evaluable_end": "2026-09-01",
+        "total": 2,
+        "in_sample": 1,
+        "oos": 1,
+        "by_year": {
+          "2020": 1,
+          "2023": 1
+        }
+      }
+    },
+    {
+      "ticker": "512690.SS",
+      "name": "酒ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2019-05-06",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2020-06-18",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {},
+        "funnel": {
+          "evaluable_bars": 1505,
+          "squeeze_setup": 374,
+          "plus_box_amp": 248,
+          "plus_strong_pause": 5,
+          "plus_breakout_close": 1,
+          "plus_volume_ok": 0,
+          "plus_positive_trend": 0,
+          "plus_negative_restraint": 0,
+          "no_squeeze_breakout_diagnostic": 0
+        },
+        "triggers": []
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 1505,
+        "evaluable_start": "2020-06-18",
+        "evaluable_end": "2026-09-01",
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {}
+      }
+    },
+    {
+      "ticker": "512480.SS",
+      "name": "半导体ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2019-06-12",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2020-07-28",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {},
+        "funnel": {
+          "evaluable_bars": 1479,
+          "squeeze_setup": 294,
+          "plus_box_amp": 254,
+          "plus_strong_pause": 17,
+          "plus_breakout_close": 2,
+          "plus_volume_ok": 0,
+          "plus_positive_trend": 0,
+          "plus_negative_restraint": 0,
+          "no_squeeze_breakout_diagnostic": 0
+        },
+        "triggers": []
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 1479,
+        "evaluable_start": "2020-07-28",
+        "evaluable_end": "2026-09-01",
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {}
+      }
+    },
+    {
+      "ticker": "512170.SS",
+      "name": "医疗ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2019-06-17",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2020-07-31",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {},
+        "funnel": {
+          "evaluable_bars": 1476,
+          "squeeze_setup": 299,
+          "plus_box_amp": 287,
+          "plus_strong_pause": 42,
+          "plus_breakout_close": 2,
+          "plus_volume_ok": 0,
+          "plus_positive_trend": 0,
+          "plus_negative_restraint": 0,
+          "no_squeeze_breakout_diagnostic": 0
+        },
+        "triggers": []
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 1476,
+        "evaluable_start": "2020-07-31",
+        "evaluable_end": "2026-09-01",
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {}
+      }
+    },
+    {
+      "ticker": "515030.SS",
+      "name": "新能源车ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2020-03-04",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2021-04-20",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 1,
+        "in_sample": 0,
+        "oos": 1,
+        "by_year": {
+          "2025": 1
+        },
+        "funnel": {
+          "evaluable_bars": 1303,
+          "squeeze_setup": 239,
+          "plus_box_amp": 211,
+          "plus_strong_pause": 58,
+          "plus_breakout_close": 2,
+          "plus_volume_ok": 1,
+          "plus_positive_trend": 1,
+          "plus_negative_restraint": 1,
+          "no_squeeze_breakout_diagnostic": 1
+        },
+        "triggers": [
+          {
+            "date": "2025-07-24",
+            "split": "OOS",
+            "close": 1.35,
+            "box_high": 1.333,
+            "box_low": 1.238,
+            "box_amp": 0.0767,
+            "bbw_pctl_prev": 0.2123,
+            "atr20_pct_pctl_prev": 0.006,
+            "b200_diag": 84.8174
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 1303,
+        "evaluable_start": "2021-04-20",
+        "evaluable_end": "2026-09-01",
+        "total": 1,
+        "in_sample": 0,
+        "oos": 1,
+        "by_year": {
+          "2025": 1
+        }
+      }
+    },
+    {
+      "ticker": "515790.SS",
+      "name": "光伏ETF",
+      "market": "A_SHARE",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2020-12-18",
+      "raw_end_date": "2026-09-01",
+      "evaluable_start_10y": "2022-02-10",
+      "evaluable_end_10y": "2026-09-01",
+      "window_10y": {
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {},
+        "funnel": {
+          "evaluable_bars": 1108,
+          "squeeze_setup": 185,
+          "plus_box_amp": 176,
+          "plus_strong_pause": 6,
+          "plus_breakout_close": 0,
+          "plus_volume_ok": 0,
+          "plus_positive_trend": 0,
+          "plus_negative_restraint": 0,
+          "no_squeeze_breakout_diagnostic": 0
+        },
+        "triggers": []
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 1108,
+        "evaluable_start": "2022-02-10",
+        "evaluable_end": "2026-09-01",
+        "total": 0,
+        "in_sample": 0,
+        "oos": 0,
+        "by_year": {}
+      }
+    },
+    {
+      "ticker": "513180.SS",
+      "name": "恒生科技ETF(QDII)",
+      "market": "HK_QDII",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "2021-05-25",
+      "raw_end_date": "2026-08-25",
+      "evaluable_start_10y": "2022-07-12",
+      "evaluable_end_10y": "2026-08-25",
+      "window_10y": {
+        "total": 1,
+        "in_sample": 0,
+        "oos": 1,
+        "by_year": {
+          "2025": 1
+        },
+        "funnel": {
+          "evaluable_bars": 1001,
+          "squeeze_setup": 218,
+          "plus_box_amp": 208,
+          "plus_strong_pause": 19,
+          "plus_breakout_close": 2,
+          "plus_volume_ok": 1,
+          "plus_positive_trend": 1,
+          "plus_negative_restraint": 1,
+          "no_squeeze_breakout_diagnostic": 1
+        },
+        "triggers": [
+          {
+            "date": "2025-08-25",
+            "split": "OOS",
+            "close": 0.793,
+            "box_high": 0.772,
+            "box_low": 0.728,
+            "box_amp": 0.0604,
+            "bbw_pctl_prev": 0.0417,
+            "atr20_pct_pctl_prev": 0.0536,
+            "b200_diag": 92.8251
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 1001,
+        "evaluable_start": "2022-07-12",
+        "evaluable_end": "2026-08-25",
+        "total": 1,
+        "in_sample": 0,
+        "oos": 1,
+        "by_year": {
+          "2025": 1
+        }
+      }
+    },
+    {
+      "ticker": "^HSI",
+      "name": "恒生指数(非ETF代理)",
+      "market": "HK_PROXY",
+      "category": "index_proxy",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2016-08-24",
+      "raw_end_date": "2026-08-24",
+      "evaluable_start_10y": "2017-10-06",
+      "evaluable_end_10y": "2026-08-24",
+      "window_10y": {
+        "total": 1,
+        "in_sample": 0,
+        "oos": 1,
+        "by_year": {
+          "2024": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2184,
+          "squeeze_setup": 367,
+          "plus_box_amp": 367,
+          "plus_strong_pause": 224,
+          "plus_breakout_close": 17,
+          "plus_volume_ok": 2,
+          "plus_positive_trend": 1,
+          "plus_negative_restraint": 1,
+          "no_squeeze_breakout_diagnostic": 1
+        },
+        "triggers": [
+          {
+            "date": "2024-09-20",
+            "split": "OOS",
+            "close": 18258.5703,
+            "box_high": 18202.5996,
+            "box_low": 16964.2793,
+            "box_amp": 0.073,
+            "bbw_pctl_prev": 0.2004,
+            "atr20_pct_pctl_prev": 0.0337
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2184,
+        "evaluable_start": "2017-10-06",
+        "evaluable_end": "2026-08-24",
+        "total": 1,
+        "in_sample": 0,
+        "oos": 1,
+        "by_year": {
+          "2024": 1
+        }
+      }
+    },
+    {
+      "ticker": "hkHSTECH",
+      "name": "恒生科技指数(非ETF代理)",
+      "market": "HK_PROXY",
+      "category": "index_proxy",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2020-07-27",
+      "raw_end_date": "2026-09-02",
+      "evaluable_start_10y": "2021-09-03",
+      "evaluable_end_10y": "2026-09-02",
+      "window_10y": {
+        "total": 1,
+        "in_sample": 0,
+        "oos": 1,
+        "by_year": {
+          "2025": 1
+        },
+        "funnel": {
+          "evaluable_bars": 1227,
+          "squeeze_setup": 232,
+          "plus_box_amp": 184,
+          "plus_strong_pause": 2,
+          "plus_breakout_close": 1,
+          "plus_volume_ok": 1,
+          "plus_positive_trend": 1,
+          "plus_negative_restraint": 1,
+          "no_squeeze_breakout_diagnostic": 1
+        },
+        "triggers": [
+          {
+            "date": "2025-08-25",
+            "split": "OOS",
+            "close": 5825.09,
+            "box_high": 5705.04,
+            "box_low": 5350.7,
+            "box_amp": 0.0662,
+            "bbw_pctl_prev": 0.0417,
+            "atr20_pct_pctl_prev": 0.0536
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 1227,
+        "evaluable_start": "2021-09-03",
+        "evaluable_end": "2026-09-02",
+        "total": 1,
+        "in_sample": 0,
+        "oos": 1,
+        "by_year": {
+          "2025": 1
+        }
+      }
+    },
+    {
+      "ticker": "SPY",
+      "name": "SPDR S&P 500 ETF",
+      "market": "US",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "1993-01-29",
+      "raw_end_date": "2026-09-03",
+      "evaluable_start_10y": "2016-08-24",
+      "evaluable_end_10y": "2026-09-03",
+      "window_10y": {
+        "total": 4,
+        "in_sample": 3,
+        "oos": 1,
+        "by_year": {
+          "2017": 1,
+          "2018": 1,
+          "2019": 1,
+          "2024": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2521,
+          "squeeze_setup": 552,
+          "plus_box_amp": 552,
+          "plus_strong_pause": 524,
+          "plus_breakout_close": 55,
+          "plus_volume_ok": 4,
+          "plus_positive_trend": 4,
+          "plus_negative_restraint": 4,
+          "no_squeeze_breakout_diagnostic": 4
+        },
+        "triggers": [
+          {
+            "date": "2017-11-28",
+            "split": "IS",
+            "close": 229.601,
+            "box_high": 227.7493,
+            "box_low": 223.2773,
+            "box_amp": 0.02,
+            "bbw_pctl_prev": 0.1171,
+            "atr20_pct_pctl_prev": 0.1766
+          },
+          {
+            "date": "2018-09-20",
+            "split": "IS",
+            "close": 259.9293,
+            "box_high": 258.3002,
+            "box_low": 252.7135,
+            "box_amp": 0.0221,
+            "bbw_pctl_prev": 0.0893,
+            "atr20_pct_pctl_prev": 0.2679
+          },
+          {
+            "date": "2019-12-12",
+            "split": "IS",
+            "close": 287.6558,
+            "box_high": 286.1593,
+            "box_low": 278.5852,
+            "box_amp": 0.0272,
+            "bbw_pctl_prev": 0.0139,
+            "atr20_pct_pctl_prev": 0.0853
+          },
+          {
+            "date": "2024-11-06",
+            "split": "OOS",
+            "close": 579.1426,
+            "box_high": 574.3217,
+            "box_low": 556.4586,
+            "box_amp": 0.0321,
+            "bbw_pctl_prev": 0.0575,
+            "atr20_pct_pctl_prev": 0.5536
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 8182,
+        "evaluable_start": "1994-03-02",
+        "evaluable_end": "2026-09-03",
+        "total": 13,
+        "in_sample": 12,
+        "oos": 1,
+        "by_year": {
+          "1995": 3,
+          "1996": 1,
+          "1999": 1,
+          "2012": 3,
+          "2013": 1,
+          "2017": 1,
+          "2018": 1,
+          "2019": 1,
+          "2024": 1
+        }
+      }
+    },
+    {
+      "ticker": "QQQ",
+      "name": "Invesco QQQ Trust",
+      "market": "US",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "1999-03-10",
+      "raw_end_date": "2026-09-03",
+      "evaluable_start_10y": "2016-08-24",
+      "evaluable_end_10y": "2026-09-03",
+      "window_10y": {
+        "total": 3,
+        "in_sample": 2,
+        "oos": 1,
+        "by_year": {
+          "2019": 1,
+          "2021": 1,
+          "2024": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2521,
+          "squeeze_setup": 536,
+          "plus_box_amp": 536,
+          "plus_strong_pause": 499,
+          "plus_breakout_close": 48,
+          "plus_volume_ok": 3,
+          "plus_positive_trend": 3,
+          "plus_negative_restraint": 3,
+          "no_squeeze_breakout_diagnostic": 5
+        },
+        "triggers": [
+          {
+            "date": "2019-12-12",
+            "split": "IS",
+            "close": 198.3691,
+            "box_high": 197.9272,
+            "box_low": 191.3761,
+            "box_amp": 0.0342,
+            "bbw_pctl_prev": 0.006,
+            "atr20_pct_pctl_prev": 0.0734
+          },
+          {
+            "date": "2021-06-17",
+            "split": "IS",
+            "close": 334.7605,
+            "box_high": 333.9655,
+            "box_low": 306.6101,
+            "box_amp": 0.0892,
+            "bbw_pctl_prev": 0.1488,
+            "atr20_pct_pctl_prev": 0.0179
+          },
+          {
+            "date": "2024-11-06",
+            "split": "OOS",
+            "close": 501.0359,
+            "box_high": 496.844,
+            "box_low": 479.4021,
+            "box_amp": 0.0364,
+            "bbw_pctl_prev": 0.0139,
+            "atr20_pct_pctl_prev": 0.4504
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 6640,
+        "evaluable_start": "2000-04-10",
+        "evaluable_end": "2026-09-03",
+        "total": 7,
+        "in_sample": 6,
+        "oos": 1,
+        "by_year": {
+          "2011": 1,
+          "2012": 1,
+          "2013": 2,
+          "2019": 1,
+          "2021": 1,
+          "2024": 1
+        }
+      }
+    },
+    {
+      "ticker": "DIA",
+      "name": "SPDR Dow Jones ETF",
+      "market": "US",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "1998-01-20",
+      "raw_end_date": "2026-09-03",
+      "evaluable_start_10y": "2016-08-24",
+      "evaluable_end_10y": "2026-09-03",
+      "window_10y": {
+        "total": 11,
+        "in_sample": 3,
+        "oos": 8,
+        "by_year": {
+          "2017": 1,
+          "2019": 1,
+          "2021": 1,
+          "2023": 2,
+          "2024": 1,
+          "2025": 1,
+          "2026": 4
+        },
+        "funnel": {
+          "evaluable_bars": 2521,
+          "squeeze_setup": 530,
+          "plus_box_amp": 530,
+          "plus_strong_pause": 530,
+          "plus_breakout_close": 41,
+          "plus_volume_ok": 11,
+          "plus_positive_trend": 11,
+          "plus_negative_restraint": 11,
+          "no_squeeze_breakout_diagnostic": 13
+        },
+        "triggers": [
+          {
+            "date": "2017-11-28",
+            "split": "IS",
+            "close": 202.2745,
+            "box_high": 200.5687,
+            "box_low": 196.9731,
+            "box_amp": 0.0183,
+            "bbw_pctl_prev": 0.1131,
+            "atr20_pct_pctl_prev": 0.248
+          },
+          {
+            "date": "2019-12-12",
+            "split": "IS",
+            "close": 249.6833,
+            "box_high": 249.6478,
+            "box_low": 242.3065,
+            "box_amp": 0.0303,
+            "bbw_pctl_prev": 0.0139,
+            "atr20_pct_pctl_prev": 0.1091
+          },
+          {
+            "date": "2021-01-06",
+            "split": "IS",
+            "close": 279.7268,
+            "box_high": 278.3201,
+            "box_low": 269.9341,
+            "box_amp": 0.0311,
+            "bbw_pctl_prev": 0.0139,
+            "atr20_pct_pctl_prev": 0.129
+          },
+          {
+            "date": "2023-06-02",
+            "split": "OOS",
+            "close": 320.654,
+            "box_high": 319.753,
+            "box_low": 309.0351,
+            "box_amp": 0.0347,
+            "bbw_pctl_prev": 0.0456,
+            "atr20_pct_pctl_prev": 0.0933
+          },
+          {
+            "date": "2023-07-18",
+            "split": "OOS",
+            "close": 332.319,
+            "box_high": 329.5813,
+            "box_low": 319.3621,
+            "box_amp": 0.032,
+            "bbw_pctl_prev": 0.1131,
+            "atr20_pct_pctl_prev": 0.006
+          },
+          {
+            "date": "2024-07-10",
+            "split": "OOS",
+            "close": 384.6893,
+            "box_high": 384.1761,
+            "box_low": 370.6625,
+            "box_amp": 0.0365,
+            "bbw_pctl_prev": 0.1885,
+            "atr20_pct_pctl_prev": 0.5139
+          },
+          {
+            "date": "2025-10-03",
+            "split": "OOS",
+            "close": 461.7741,
+            "box_high": 461.2703,
+            "box_low": 446.1477,
+            "box_amp": 0.0339,
+            "bbw_pctl_prev": 0.0575,
+            "atr20_pct_pctl_prev": 0.006
+          },
+          {
+            "date": "2026-01-05",
+            "split": "OOS",
+            "close": 485.5885,
+            "box_high": 484.4246,
+            "box_low": 470.2775,
+            "box_amp": 0.0301,
+            "bbw_pctl_prev": 0.0774,
+            "atr20_pct_pctl_prev": 0.1329
+          },
+          {
+            "date": "2026-02-06",
+            "split": "OOS",
+            "close": 496.9323,
+            "box_high": 492.4592,
+            "box_low": 480.2895,
+            "box_amp": 0.0253,
+            "bbw_pctl_prev": 0.0258,
+            "atr20_pct_pctl_prev": 0.625
+          },
+          {
+            "date": "2026-05-21",
+            "split": "OOS",
+            "close": 501.1829,
+            "box_high": 499.9608,
+            "box_low": 484.8672,
+            "box_amp": 0.0311,
+            "bbw_pctl_prev": 0.0933,
+            "atr20_pct_pctl_prev": 0.371
+          },
+          {
+            "date": "2026-08-04",
+            "split": "OOS",
+            "close": 539.9823,
+            "box_high": 531.9477,
+            "box_low": 514.2936,
+            "box_amp": 0.0343,
+            "bbw_pctl_prev": 0.1687,
+            "atr20_pct_pctl_prev": 0.5218
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 6926,
+        "evaluable_start": "1999-02-23",
+        "evaluable_end": "2026-09-03",
+        "total": 23,
+        "in_sample": 15,
+        "oos": 8,
+        "by_year": {
+          "1999": 2,
+          "2000": 1,
+          "2006": 3,
+          "2010": 2,
+          "2011": 1,
+          "2012": 1,
+          "2013": 1,
+          "2014": 1,
+          "2017": 1,
+          "2019": 1,
+          "2021": 1,
+          "2023": 2,
+          "2024": 1,
+          "2025": 1,
+          "2026": 4
+        }
+      }
+    },
+    {
+      "ticker": "IWM",
+      "name": "iShares Russell 2000 ETF",
+      "market": "US",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "2000-05-26",
+      "raw_end_date": "2026-09-03",
+      "evaluable_start_10y": "2016-08-24",
+      "evaluable_end_10y": "2026-09-03",
+      "window_10y": {
+        "total": 4,
+        "in_sample": 2,
+        "oos": 2,
+        "by_year": {
+          "2019": 2,
+          "2023": 1,
+          "2024": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2521,
+          "squeeze_setup": 522,
+          "plus_box_amp": 520,
+          "plus_strong_pause": 467,
+          "plus_breakout_close": 25,
+          "plus_volume_ok": 4,
+          "plus_positive_trend": 4,
+          "plus_negative_restraint": 4,
+          "no_squeeze_breakout_diagnostic": 8
+        },
+        "triggers": [
+          {
+            "date": "2019-11-25",
+            "split": "IS",
+            "close": 148.6458,
+            "box_high": 147.6155,
+            "box_low": 141.8933,
+            "box_amp": 0.0403,
+            "bbw_pctl_prev": 0.0179,
+            "atr20_pct_pctl_prev": 0.0179
+          },
+          {
+            "date": "2019-12-12",
+            "split": "IS",
+            "close": 150.8353,
+            "box_high": 150.3293,
+            "box_low": 144.6072,
+            "box_amp": 0.0396,
+            "bbw_pctl_prev": 0.1845,
+            "atr20_pct_pctl_prev": 0.002
+          },
+          {
+            "date": "2023-06-06",
+            "split": "OOS",
+            "close": 177.4132,
+            "box_high": 175.2762,
+            "box_low": 165.2269,
+            "box_amp": 0.0608,
+            "bbw_pctl_prev": 0.121,
+            "atr20_pct_pctl_prev": 0.0813
+          },
+          {
+            "date": "2024-07-11",
+            "split": "OOS",
+            "close": 206.1561,
+            "box_high": 202.8193,
+            "box_low": 193.171,
+            "box_amp": 0.0499,
+            "bbw_pctl_prev": 0.0139,
+            "atr20_pct_pctl_prev": 0.006
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 6332,
+        "evaluable_start": "2001-06-29",
+        "evaluable_end": "2026-09-03",
+        "total": 8,
+        "in_sample": 6,
+        "oos": 2,
+        "by_year": {
+          "2002": 1,
+          "2012": 1,
+          "2015": 2,
+          "2019": 2,
+          "2023": 1,
+          "2024": 1
+        }
+      }
+    },
+    {
+      "ticker": "513100.SS",
+      "name": "纳指ETF(QDII)",
+      "market": "US_QDII",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "2013-05-15",
+      "raw_end_date": "2026-09-07",
+      "evaluable_start_10y": "2016-08-24",
+      "evaluable_end_10y": "2026-09-07",
+      "window_10y": {
+        "total": 7,
+        "in_sample": 6,
+        "oos": 1,
+        "by_year": {
+          "2017": 2,
+          "2018": 1,
+          "2020": 1,
+          "2021": 2,
+          "2024": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2436,
+          "squeeze_setup": 475,
+          "plus_box_amp": 475,
+          "plus_strong_pause": 378,
+          "plus_breakout_close": 35,
+          "plus_volume_ok": 8,
+          "plus_positive_trend": 7,
+          "plus_negative_restraint": 7,
+          "no_squeeze_breakout_diagnostic": 8
+        },
+        "triggers": [
+          {
+            "date": "2017-10-09",
+            "split": "IS",
+            "close": 0.419,
+            "box_high": 0.414,
+            "box_low": 0.405,
+            "box_amp": 0.0222,
+            "bbw_pctl_prev": 0.0079,
+            "atr20_pct_pctl_prev": 0.002,
+            "b200_diag": 39.9205
+          },
+          {
+            "date": "2017-12-04",
+            "split": "IS",
+            "close": 0.452,
+            "box_high": 0.449,
+            "box_low": 0.434,
+            "box_amp": 0.0346,
+            "bbw_pctl_prev": 0.125,
+            "atr20_pct_pctl_prev": 0.1925,
+            "b200_diag": 21.9774
+          },
+          {
+            "date": "2018-01-12",
+            "split": "IS",
+            "close": 0.462,
+            "box_high": 0.459,
+            "box_low": 0.441,
+            "box_amp": 0.0408,
+            "bbw_pctl_prev": 0.1885,
+            "atr20_pct_pctl_prev": 0.3393,
+            "b200_diag": 24.9478
+          },
+          {
+            "date": "2020-07-21",
+            "split": "IS",
+            "close": 0.797,
+            "box_high": 0.79,
+            "box_low": 0.748,
+            "box_amp": 0.0561,
+            "bbw_pctl_prev": 0.1448,
+            "atr20_pct_pctl_prev": 0.4306,
+            "b200_diag": 82.1083
+          },
+          {
+            "date": "2021-08-24",
+            "split": "IS",
+            "close": 1.025,
+            "box_high": 1.01,
+            "box_low": 0.982,
+            "box_amp": 0.0285,
+            "bbw_pctl_prev": 0.0139,
+            "atr20_pct_pctl_prev": 0.1091,
+            "b200_diag": 55.6719
+          },
+          {
+            "date": "2021-08-30",
+            "split": "IS",
+            "close": 1.031,
+            "box_high": 1.025,
+            "box_low": 0.984,
+            "box_amp": 0.0417,
+            "bbw_pctl_prev": 0.1329,
+            "atr20_pct_pctl_prev": 0.0615,
+            "b200_diag": 54.4865
+          },
+          {
+            "date": "2024-01-19",
+            "split": "OOS",
+            "close": 1.242,
+            "box_high": 1.228,
+            "box_low": 1.175,
+            "box_amp": 0.0451,
+            "bbw_pctl_prev": 0.1647,
+            "atr20_pct_pctl_prev": 0.1091,
+            "b200_diag": 17.6344
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2963,
+        "evaluable_start": "2014-07-02",
+        "evaluable_end": "2026-09-07",
+        "total": 7,
+        "in_sample": 6,
+        "oos": 1,
+        "by_year": {
+          "2017": 2,
+          "2018": 1,
+          "2020": 1,
+          "2021": 2,
+          "2024": 1
+        }
+      }
+    },
+    {
+      "ticker": "513500.SS",
+      "name": "标普500ETF(QDII)",
+      "market": "US_QDII",
+      "category": "broad_base",
+      "in_stage1_broad_gate": true,
+      "raw_start_date": "2016-08-25",
+      "raw_end_date": "2026-08-25",
+      "evaluable_start_10y": "2017-10-17",
+      "evaluable_end_10y": "2026-08-25",
+      "window_10y": {
+        "total": 6,
+        "in_sample": 5,
+        "oos": 1,
+        "by_year": {
+          "2018": 1,
+          "2021": 4,
+          "2024": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2151,
+          "squeeze_setup": 416,
+          "plus_box_amp": 406,
+          "plus_strong_pause": 368,
+          "plus_breakout_close": 35,
+          "plus_volume_ok": 7,
+          "plus_positive_trend": 6,
+          "plus_negative_restraint": 6,
+          "no_squeeze_breakout_diagnostic": 9
+        },
+        "triggers": [
+          {
+            "date": "2018-09-26",
+            "split": "IS",
+            "close": 0.935,
+            "box_high": 0.933,
+            "box_low": 0.907,
+            "box_amp": 0.0287,
+            "bbw_pctl_prev": 0.0774,
+            "atr20_pct_pctl_prev": 0.1052,
+            "b200_diag": 9.9114
+          },
+          {
+            "date": "2021-01-21",
+            "split": "IS",
+            "close": 1.174,
+            "box_high": 1.163,
+            "box_low": 1.121,
+            "box_amp": 0.0375,
+            "bbw_pctl_prev": 0.1567,
+            "atr20_pct_pctl_prev": 0.0893,
+            "b200_diag": 35.2578
+          },
+          {
+            "date": "2021-03-11",
+            "split": "IS",
+            "close": 1.206,
+            "box_high": 1.205,
+            "box_low": 1.138,
+            "box_amp": 0.0589,
+            "bbw_pctl_prev": 0.1329,
+            "atr20_pct_pctl_prev": 0.4147,
+            "b200_diag": 29.302
+          },
+          {
+            "date": "2021-06-15",
+            "split": "IS",
+            "close": 1.287,
+            "box_high": 1.281,
+            "box_low": 1.248,
+            "box_amp": 0.0264,
+            "bbw_pctl_prev": 0.0496,
+            "atr20_pct_pctl_prev": 0.002,
+            "b200_diag": 38.2866
+          },
+          {
+            "date": "2021-08-13",
+            "split": "IS",
+            "close": 1.368,
+            "box_high": 1.363,
+            "box_low": 1.307,
+            "box_amp": 0.0428,
+            "bbw_pctl_prev": 0.2004,
+            "atr20_pct_pctl_prev": 0.0456,
+            "b200_diag": 53.8614
+          },
+          {
+            "date": "2024-01-19",
+            "split": "OOS",
+            "close": 1.626,
+            "box_high": 1.625,
+            "box_low": 1.582,
+            "box_amp": 0.0272,
+            "bbw_pctl_prev": 0.1091,
+            "atr20_pct_pctl_prev": 0.0813,
+            "b200_diag": 17.6344
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2151,
+        "evaluable_start": "2017-10-17",
+        "evaluable_end": "2026-08-25",
+        "total": 6,
+        "in_sample": 5,
+        "oos": 1,
+        "by_year": {
+          "2018": 1,
+          "2021": 4,
+          "2024": 1
+        }
+      }
+    },
+    {
+      "ticker": "XLK",
+      "name": "Technology Select Sector SPDR",
+      "market": "US",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "1998-12-22",
+      "raw_end_date": "2026-09-03",
+      "evaluable_start_10y": "2016-08-24",
+      "evaluable_end_10y": "2026-09-03",
+      "window_10y": {
+        "total": 4,
+        "in_sample": 2,
+        "oos": 2,
+        "by_year": {
+          "2016": 1,
+          "2019": 1,
+          "2024": 1,
+          "2025": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2521,
+          "squeeze_setup": 487,
+          "plus_box_amp": 486,
+          "plus_strong_pause": 449,
+          "plus_breakout_close": 47,
+          "plus_volume_ok": 5,
+          "plus_positive_trend": 4,
+          "plus_negative_restraint": 4,
+          "no_squeeze_breakout_diagnostic": 6
+        },
+        "triggers": [
+          {
+            "date": "2016-09-06",
+            "split": "IS",
+            "close": 21.4199,
+            "box_high": 21.3704,
+            "box_low": 21.0193,
+            "box_amp": 0.0167,
+            "bbw_pctl_prev": 0.006,
+            "atr20_pct_pctl_prev": 0.0099
+          },
+          {
+            "date": "2019-12-12",
+            "split": "IS",
+            "close": 41.9774,
+            "box_high": 41.7508,
+            "box_low": 40.2115,
+            "box_amp": 0.0383,
+            "bbw_pctl_prev": 0.006,
+            "atr20_pct_pctl_prev": 0.0456
+          },
+          {
+            "date": "2024-01-18",
+            "split": "OOS",
+            "close": 96.3273,
+            "box_high": 95.3723,
+            "box_low": 90.3014,
+            "box_amp": 0.0562,
+            "bbw_pctl_prev": 0.1687,
+            "atr20_pct_pctl_prev": 0.1052
+          },
+          {
+            "date": "2025-09-10",
+            "split": "OOS",
+            "close": 134.3698,
+            "box_high": 134.3201,
+            "box_low": 127.2522,
+            "box_amp": 0.0555,
+            "bbw_pctl_prev": 0.0377,
+            "atr20_pct_pctl_prev": 0.1488
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 6692,
+        "evaluable_start": "2000-01-26",
+        "evaluable_end": "2026-09-03",
+        "total": 13,
+        "in_sample": 11,
+        "oos": 2,
+        "by_year": {
+          "2003": 2,
+          "2007": 1,
+          "2009": 1,
+          "2010": 2,
+          "2011": 2,
+          "2013": 1,
+          "2016": 1,
+          "2019": 1,
+          "2024": 1,
+          "2025": 1
+        }
+      }
+    },
+    {
+      "ticker": "XLF",
+      "name": "Financial Select Sector SPDR",
+      "market": "US",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "1998-12-22",
+      "raw_end_date": "2026-09-03",
+      "evaluable_start_10y": "2016-08-24",
+      "evaluable_end_10y": "2026-09-03",
+      "window_10y": {
+        "total": 6,
+        "in_sample": 4,
+        "oos": 2,
+        "by_year": {
+          "2018": 1,
+          "2019": 1,
+          "2021": 2,
+          "2023": 1,
+          "2024": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2521,
+          "squeeze_setup": 518,
+          "plus_box_amp": 518,
+          "plus_strong_pause": 473,
+          "plus_breakout_close": 38,
+          "plus_volume_ok": 6,
+          "plus_positive_trend": 6,
+          "plus_negative_restraint": 6,
+          "no_squeeze_breakout_diagnostic": 6
+        },
+        "triggers": [
+          {
+            "date": "2018-09-19",
+            "split": "IS",
+            "close": 24.6869,
+            "box_high": 24.6783,
+            "box_low": 24.0338,
+            "box_amp": 0.0268,
+            "bbw_pctl_prev": 0.0139,
+            "atr20_pct_pctl_prev": 0.0099
+          },
+          {
+            "date": "2019-12-12",
+            "split": "IS",
+            "close": 27.1777,
+            "box_high": 26.8602,
+            "box_low": 25.8814,
+            "box_amp": 0.0378,
+            "bbw_pctl_prev": 0.0575,
+            "atr20_pct_pctl_prev": 0.0139
+          },
+          {
+            "date": "2021-01-06",
+            "split": "IS",
+            "close": 27.7344,
+            "box_high": 26.916,
+            "box_low": 25.4248,
+            "box_amp": 0.0587,
+            "bbw_pctl_prev": 0.1488,
+            "atr20_pct_pctl_prev": 0.1369
+          },
+          {
+            "date": "2021-05-04",
+            "split": "IS",
+            "close": 33.5475,
+            "box_high": 33.4653,
+            "box_low": 31.4377,
+            "box_amp": 0.0645,
+            "bbw_pctl_prev": 0.1964,
+            "atr20_pct_pctl_prev": 0.006
+          },
+          {
+            "date": "2023-09-14",
+            "split": "OOS",
+            "close": 33.3882,
+            "box_high": 33.3215,
+            "box_low": 32.0149,
+            "box_amp": 0.0408,
+            "bbw_pctl_prev": 0.0179,
+            "atr20_pct_pctl_prev": 0.002
+          },
+          {
+            "date": "2024-10-11",
+            "split": "OOS",
+            "close": 45.2845,
+            "box_high": 44.6516,
+            "box_low": 43.0836,
+            "box_amp": 0.0364,
+            "bbw_pctl_prev": 0.0615,
+            "atr20_pct_pctl_prev": 0.3869
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 6692,
+        "evaluable_start": "2000-01-26",
+        "evaluable_end": "2026-09-03",
+        "total": 18,
+        "in_sample": 16,
+        "oos": 2,
+        "by_year": {
+          "2000": 2,
+          "2003": 3,
+          "2006": 2,
+          "2010": 1,
+          "2012": 2,
+          "2013": 1,
+          "2015": 1,
+          "2018": 1,
+          "2019": 1,
+          "2021": 2,
+          "2023": 1,
+          "2024": 1
+        }
+      }
+    },
+    {
+      "ticker": "XLE",
+      "name": "Energy Select Sector SPDR",
+      "market": "US",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "1998-12-22",
+      "raw_end_date": "2026-09-03",
+      "evaluable_start_10y": "2016-08-24",
+      "evaluable_end_10y": "2026-09-03",
+      "window_10y": {
+        "total": 2,
+        "in_sample": 2,
+        "oos": 0,
+        "by_year": {
+          "2017": 1,
+          "2021": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2521,
+          "squeeze_setup": 475,
+          "plus_box_amp": 470,
+          "plus_strong_pause": 370,
+          "plus_breakout_close": 18,
+          "plus_volume_ok": 3,
+          "plus_positive_trend": 2,
+          "plus_negative_restraint": 2,
+          "no_squeeze_breakout_diagnostic": 2
+        },
+        "triggers": [
+          {
+            "date": "2017-11-06",
+            "split": "IS",
+            "close": 24.2875,
+            "box_high": 23.8553,
+            "box_low": 22.9357,
+            "box_amp": 0.0401,
+            "bbw_pctl_prev": 0.0694,
+            "atr20_pct_pctl_prev": 0.125
+          },
+          {
+            "date": "2021-05-05",
+            "split": "IS",
+            "close": 21.6288,
+            "box_high": 21.1625,
+            "box_low": 19.083,
+            "box_amp": 0.109,
+            "bbw_pctl_prev": 0.1607,
+            "atr20_pct_pctl_prev": 0.0099
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 6692,
+        "evaluable_start": "2000-01-26",
+        "evaluable_end": "2026-09-03",
+        "total": 11,
+        "in_sample": 11,
+        "oos": 0,
+        "by_year": {
+          "2003": 2,
+          "2004": 1,
+          "2005": 1,
+          "2009": 1,
+          "2011": 3,
+          "2016": 1,
+          "2017": 1,
+          "2021": 1
+        }
+      }
+    },
+    {
+      "ticker": "XLV",
+      "name": "Health Care Select Sector SPDR",
+      "market": "US",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "1998-12-22",
+      "raw_end_date": "2026-09-03",
+      "evaluable_start_10y": "2016-08-24",
+      "evaluable_end_10y": "2026-09-03",
+      "window_10y": {
+        "total": 3,
+        "in_sample": 2,
+        "oos": 1,
+        "by_year": {
+          "2017": 1,
+          "2021": 1,
+          "2025": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2521,
+          "squeeze_setup": 467,
+          "plus_box_amp": 467,
+          "plus_strong_pause": 463,
+          "plus_breakout_close": 28,
+          "plus_volume_ok": 3,
+          "plus_positive_trend": 3,
+          "plus_negative_restraint": 3,
+          "no_squeeze_breakout_diagnostic": 5
+        },
+        "triggers": [
+          {
+            "date": "2017-06-01",
+            "split": "IS",
+            "close": 65.8407,
+            "box_high": 65.2672,
+            "box_low": 63.7264,
+            "box_amp": 0.0242,
+            "bbw_pctl_prev": 0.0972,
+            "atr20_pct_pctl_prev": 0.002
+          },
+          {
+            "date": "2021-01-06",
+            "split": "IS",
+            "close": 105.5741,
+            "box_high": 104.503,
+            "box_low": 100.1182,
+            "box_amp": 0.0438,
+            "bbw_pctl_prev": 0.0972,
+            "atr20_pct_pctl_prev": 0.252
+          },
+          {
+            "date": "2025-10-01",
+            "split": "OOS",
+            "close": 141.652,
+            "box_high": 137.7323,
+            "box_low": 132.0354,
+            "box_amp": 0.0431,
+            "bbw_pctl_prev": 0.125,
+            "atr20_pct_pctl_prev": 0.2877
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 6692,
+        "evaluable_start": "2000-01-26",
+        "evaluable_end": "2026-09-03",
+        "total": 15,
+        "in_sample": 14,
+        "oos": 1,
+        "by_year": {
+          "2002": 1,
+          "2003": 1,
+          "2005": 4,
+          "2006": 1,
+          "2007": 2,
+          "2009": 1,
+          "2011": 1,
+          "2014": 1,
+          "2017": 1,
+          "2021": 1,
+          "2025": 1
+        }
+      }
+    },
+    {
+      "ticker": "SOXX",
+      "name": "iShares Semiconductor ETF",
+      "market": "US",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2016-08-24",
+      "raw_end_date": "2026-08-24",
+      "evaluable_start_10y": "2017-09-27",
+      "evaluable_end_10y": "2026-08-24",
+      "window_10y": {
+        "total": 3,
+        "in_sample": 3,
+        "oos": 0,
+        "by_year": {
+          "2018": 2,
+          "2019": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2238,
+          "squeeze_setup": 362,
+          "plus_box_amp": 343,
+          "plus_strong_pause": 263,
+          "plus_breakout_close": 30,
+          "plus_volume_ok": 3,
+          "plus_positive_trend": 3,
+          "plus_negative_restraint": 3,
+          "no_squeeze_breakout_diagnostic": 4
+        },
+        "triggers": [
+          {
+            "date": "2018-07-26",
+            "split": "IS",
+            "close": 62.31,
+            "box_high": 62.24,
+            "box_low": 58.4467,
+            "box_amp": 0.0649,
+            "bbw_pctl_prev": 0.1647,
+            "atr20_pct_pctl_prev": 0.5694
+          },
+          {
+            "date": "2018-08-07",
+            "split": "IS",
+            "close": 63.3567,
+            "box_high": 62.9133,
+            "box_low": 59.92,
+            "box_amp": 0.05,
+            "bbw_pctl_prev": 0.0417,
+            "atr20_pct_pctl_prev": 0.4306
+          },
+          {
+            "date": "2019-03-15",
+            "split": "IS",
+            "close": 63.15,
+            "box_high": 63.0767,
+            "box_low": 58.6367,
+            "box_amp": 0.0757,
+            "bbw_pctl_prev": 0.0218,
+            "atr20_pct_pctl_prev": 0.1091
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2238,
+        "evaluable_start": "2017-09-27",
+        "evaluable_end": "2026-08-24",
+        "total": 3,
+        "in_sample": 3,
+        "oos": 0,
+        "by_year": {
+          "2018": 2,
+          "2019": 1
+        }
+      }
+    },
+    {
+      "ticker": "IGV",
+      "name": "iShares Expanded Tech-Software ETF",
+      "market": "US",
+      "category": "sector",
+      "in_stage1_broad_gate": false,
+      "raw_start_date": "2016-08-24",
+      "raw_end_date": "2026-08-24",
+      "evaluable_start_10y": "2017-09-27",
+      "evaluable_end_10y": "2026-08-24",
+      "window_10y": {
+        "total": 4,
+        "in_sample": 1,
+        "oos": 3,
+        "by_year": {
+          "2021": 1,
+          "2024": 2,
+          "2025": 1
+        },
+        "funnel": {
+          "evaluable_bars": 2238,
+          "squeeze_setup": 424,
+          "plus_box_amp": 406,
+          "plus_strong_pause": 357,
+          "plus_breakout_close": 29,
+          "plus_volume_ok": 4,
+          "plus_positive_trend": 4,
+          "plus_negative_restraint": 4,
+          "no_squeeze_breakout_diagnostic": 6
+        },
+        "triggers": [
+          {
+            "date": "2021-08-05",
+            "split": "IS",
+            "close": 82.294,
+            "box_high": 81.776,
+            "box_low": 76.664,
+            "box_amp": 0.0667,
+            "bbw_pctl_prev": 0.1091,
+            "atr20_pct_pctl_prev": 0.125
+          },
+          {
+            "date": "2024-09-16",
+            "split": "OOS",
+            "close": 88.02,
+            "box_high": 87.76,
+            "box_low": 82.83,
+            "box_amp": 0.0595,
+            "bbw_pctl_prev": 0.0893,
+            "atr20_pct_pctl_prev": 0.4187
+          },
+          {
+            "date": "2024-11-06",
+            "split": "OOS",
+            "close": 97.71,
+            "box_high": 94.55,
+            "box_low": 90.32,
+            "box_amp": 0.0468,
+            "bbw_pctl_prev": 0.002,
+            "atr20_pct_pctl_prev": 0.0853
+          },
+          {
+            "date": "2025-09-10",
+            "split": "OOS",
+            "close": 112.24,
+            "box_high": 110.74,
+            "box_low": 104.48,
+            "box_amp": 0.0599,
+            "bbw_pctl_prev": 0.0655,
+            "atr20_pct_pctl_prev": 0.2758
+          }
+        ]
+      },
+      "supplemental_full_history": {
+        "evaluable_bars": 2238,
+        "evaluable_start": "2017-09-27",
+        "evaluable_end": "2026-08-24",
+        "total": 4,
+        "in_sample": 1,
+        "oos": 3,
+        "by_year": {
+          "2021": 1,
+          "2024": 2,
+          "2025": 1
+        }
+      }
+    }
+  ]
+}
